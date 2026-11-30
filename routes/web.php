@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentLookupController;
 use Illuminate\Http\Request;
@@ -43,10 +43,8 @@ Route::middleware([
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return Inertia::render('admin/Dashboard');
-        })
-            ->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'admin'])
+    ->name('dashboard');
 
         require __DIR__.'/admin.php';
     });
@@ -65,10 +63,9 @@ Route::middleware([
     ->name('teacher.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return Inertia::render('teacher/Dashboard');
-        })
-            ->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'teacher'])
+    ->name('dashboard');
+
     });
 
 require __DIR__.'/settings.php';
