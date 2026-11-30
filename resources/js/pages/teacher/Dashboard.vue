@@ -77,23 +77,28 @@ function clearFilters(): void {
         },
     );
 }
+
+const selectClass =
+    'h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 shadow-sm outline-none transition hover:border-slate-400 focus:border-red-700 focus:ring-2 focus:ring-red-700/15';
+
+const optionClass = 'bg-white text-slate-800';
 </script>
 
 <template>
     <Head title="Teacher Dashboard" />
 
-    <div class="space-y-8 p-6">
+    <div class="min-h-full space-y-8 bg-slate-50 p-6 text-slate-900 sm:p-8">
         <!-- Dashboard Header -->
         <div>
-            <h1 class="text-2xl font-bold tracking-tight">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
                 Teacher Dashboard
             </h1>
 
-            <p class="mt-1 text-sm text-muted-foreground">
+            <p class="mt-1 text-sm text-slate-500">
                 View students enrolled in your assigned sections.
             </p>
 
-            <p class="mt-2 text-sm font-medium">
+            <p class="mt-2 text-sm font-medium text-slate-700">
                 School Year: {{ schoolYear }}
             </p>
         </div>
@@ -101,18 +106,18 @@ function clearFilters(): void {
         <!-- Student Overview -->
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold">
+                <h2 class="text-lg font-semibold text-slate-900">
                     Student Overview
                 </h2>
 
-                <p class="text-sm text-muted-foreground">
+                <p class="text-sm text-slate-500">
                     Enrollment verification status for your assigned sections.
                 </p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-3">
-                <div class="rounded-lg border bg-card p-5">
-                    <p class="text-sm font-medium text-muted-foreground">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                    <p class="text-sm font-medium text-slate-500">
                         Verified
                     </p>
 
@@ -121,8 +126,8 @@ function clearFilters(): void {
                     </p>
                 </div>
 
-                <div class="rounded-lg border bg-card p-5">
-                    <p class="text-sm font-medium text-muted-foreground">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                    <p class="text-sm font-medium text-slate-500">
                         Pending
                     </p>
 
@@ -131,8 +136,8 @@ function clearFilters(): void {
                     </p>
                 </div>
 
-                <div class="rounded-lg border bg-card p-5">
-                    <p class="text-sm font-medium text-muted-foreground">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                    <p class="text-sm font-medium text-slate-500">
                         Rejected
                     </p>
 
@@ -146,20 +151,20 @@ function clearFilters(): void {
         <!-- Student Filters -->
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold">
+                <h2 class="text-lg font-semibold text-slate-900">
                     Student Records
                 </h2>
 
-                <p class="text-sm text-muted-foreground">
+                <p class="text-sm text-slate-500">
                     Filter students by grade level and verification status.
                 </p>
             </div>
 
-            <div class="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-end">
+            <div class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end">
                 <div class="grid flex-1 gap-2">
                     <label
                         for="grade-filter"
-                        class="text-sm font-medium"
+                        class="text-sm font-medium text-slate-700"
                     >
                         Grade Level
                     </label>
@@ -168,10 +173,10 @@ function clearFilters(): void {
                         id="grade-filter"
                         name="grade"
                         :value="filters.grade"
+                        :class="selectClass"
                         @change="applyFilters"
-                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
-                        <option value="all">
+                        <option value="all" :class="optionClass">
                             All Grades
                         </option>
 
@@ -179,6 +184,7 @@ function clearFilters(): void {
                             v-for="grade in grades"
                             :key="grade.value"
                             :value="grade.value"
+                            :class="optionClass"
                         >
                             {{ grade.label }}
                         </option>
@@ -188,7 +194,7 @@ function clearFilters(): void {
                 <div class="grid flex-1 gap-2">
                     <label
                         for="status-filter"
-                        class="text-sm font-medium"
+                        class="text-sm font-medium text-slate-700"
                     >
                         Verification Status
                     </label>
@@ -197,22 +203,22 @@ function clearFilters(): void {
                         id="status-filter"
                         name="status"
                         :value="filters.status"
+                        :class="selectClass"
                         @change="applyFilters"
-                        class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
-                        <option value="all">
+                        <option value="all" :class="optionClass">
                             All Statuses
                         </option>
 
-                        <option value="verified">
+                        <option value="verified" :class="optionClass">
                             Verified
                         </option>
 
-                        <option value="pending">
+                        <option value="pending" :class="optionClass">
                             Pending
                         </option>
 
-                        <option value="rejected">
+                        <option value="rejected" :class="optionClass">
                             Rejected
                         </option>
                     </select>
@@ -221,7 +227,7 @@ function clearFilters(): void {
                 <button
                     type="button"
                     @click="clearFilters"
-                    class="h-10 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-accent"
+                    class="h-10 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                 >
                     Clear Filters
                 </button>
@@ -230,16 +236,15 @@ function clearFilters(): void {
 
         <!-- Student Groups -->
         <section class="space-y-4">
-
             <!-- Verified Students -->
-            <div class="overflow-hidden rounded-lg border">
-                <div class="flex items-center justify-between border-b bg-muted/40 p-4">
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4">
                     <div>
                         <h3 class="font-semibold text-green-700">
                             Verified Students
                         </h3>
 
-                        <p class="text-xs text-muted-foreground">
+                        <p class="text-xs text-slate-500">
                             Students with verified enrollment records.
                         </p>
                     </div>
@@ -249,18 +254,18 @@ function clearFilters(): void {
                     </span>
                 </div>
 
-                <div v-if="groups.verified.length" class="divide-y">
+                <div v-if="groups.verified.length" class="divide-y divide-slate-100">
                     <div
                         v-for="student in groups.verified"
                         :key="student.id"
-                        class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div>
-                            <p class="font-medium">
+                            <p class="font-medium text-slate-800">
                                 {{ student.student_name }}
                             </p>
 
-                            <p class="text-sm text-muted-foreground">
+                            <p class="text-sm text-slate-500">
                                 {{ student.grade_label }}
                                 <span v-if="student.section_name">
                                     · {{ student.section_name }}
@@ -277,7 +282,7 @@ function clearFilters(): void {
                                 type="button"
                                 disabled
                                 title="Available in a future update"
-                                class="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
                             >
                                 View Enrollment
                             </button>
@@ -286,7 +291,7 @@ function clearFilters(): void {
                                 type="button"
                                 disabled
                                 title="Available in Slice 11"
-                                class="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
                             >
                                 Download PDF
                             </button>
@@ -296,21 +301,21 @@ function clearFilters(): void {
 
                 <p
                     v-else
-                    class="p-6 text-center text-sm text-muted-foreground"
+                    class="p-6 text-center text-sm text-slate-500"
                 >
                     No verified students found.
                 </p>
             </div>
 
             <!-- Pending Students -->
-            <div class="overflow-hidden rounded-lg border">
-                <div class="flex items-center justify-between border-b bg-muted/40 p-4">
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4">
                     <div>
                         <h3 class="font-semibold text-yellow-700">
                             Pending Students
                         </h3>
 
-                        <p class="text-xs text-muted-foreground">
+                        <p class="text-xs text-slate-500">
                             Students awaiting enrollment verification.
                         </p>
                     </div>
@@ -320,18 +325,18 @@ function clearFilters(): void {
                     </span>
                 </div>
 
-                <div v-if="groups.pending.length" class="divide-y">
+                <div v-if="groups.pending.length" class="divide-y divide-slate-100">
                     <div
                         v-for="student in groups.pending"
                         :key="student.id"
-                        class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div>
-                            <p class="font-medium">
+                            <p class="font-medium text-slate-800">
                                 {{ student.student_name }}
                             </p>
 
-                            <p class="text-sm text-muted-foreground">
+                            <p class="text-sm text-slate-500">
                                 {{ student.grade_label }}
                                 <span v-if="student.section_name">
                                     · {{ student.section_name }}
@@ -348,7 +353,7 @@ function clearFilters(): void {
                                 type="button"
                                 disabled
                                 title="Available in a future update"
-                                class="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
                             >
                                 View Enrollment
                             </button>
@@ -357,7 +362,7 @@ function clearFilters(): void {
                                 type="button"
                                 disabled
                                 title="Available in Slice 11"
-                                class="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
                             >
                                 Download PDF
                             </button>
@@ -367,21 +372,21 @@ function clearFilters(): void {
 
                 <p
                     v-else
-                    class="p-6 text-center text-sm text-muted-foreground"
+                    class="p-6 text-center text-sm text-slate-500"
                 >
                     No pending students found.
                 </p>
             </div>
 
             <!-- Rejected Students -->
-            <div class="overflow-hidden rounded-lg border">
-                <div class="flex items-center justify-between border-b bg-muted/40 p-4">
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4">
                     <div>
                         <h3 class="font-semibold text-red-700">
                             Rejected Students
                         </h3>
 
-                        <p class="text-xs text-muted-foreground">
+                        <p class="text-xs text-slate-500">
                             Students with rejected enrollment records.
                         </p>
                     </div>
@@ -391,18 +396,18 @@ function clearFilters(): void {
                     </span>
                 </div>
 
-                <div v-if="groups.rejected.length" class="divide-y">
+                <div v-if="groups.rejected.length" class="divide-y divide-slate-100">
                     <div
                         v-for="student in groups.rejected"
                         :key="student.id"
-                        class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div>
-                            <p class="font-medium">
+                            <p class="font-medium text-slate-800">
                                 {{ student.student_name }}
                             </p>
 
-                            <p class="text-sm text-muted-foreground">
+                            <p class="text-sm text-slate-500">
                                 {{ student.grade_label }}
                                 <span v-if="student.section_name">
                                     · {{ student.section_name }}
@@ -419,7 +424,7 @@ function clearFilters(): void {
                                 type="button"
                                 disabled
                                 title="Available in a future update"
-                                class="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
                             >
                                 View Enrollment
                             </button>
@@ -428,7 +433,7 @@ function clearFilters(): void {
                                 type="button"
                                 disabled
                                 title="Available in Slice 11"
-                                class="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
                             >
                                 Download PDF
                             </button>
@@ -438,7 +443,7 @@ function clearFilters(): void {
 
                 <p
                     v-else
-                    class="p-6 text-center text-sm text-muted-foreground"
+                    class="p-6 text-center text-sm text-slate-500"
                 >
                     No rejected students found.
                 </p>

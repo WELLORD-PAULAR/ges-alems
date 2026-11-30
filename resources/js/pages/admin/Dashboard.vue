@@ -45,9 +45,9 @@ const modules = [
 <template>
     <Head title="Admin Dashboard" />
 
-    <div class="space-y-8 p-6">
+    <div class="min-h-full space-y-8 bg-slate-50 p-6 text-slate-900 sm:p-8">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
                 Admin Dashboard
             </h1>
 
@@ -62,7 +62,7 @@ const modules = [
 
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold">
+                <h2 class="text-lg font-semibold text-slate-900">
                     Enrollment Overview
                 </h2>
 
@@ -72,7 +72,7 @@ const modules = [
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="rounded-lg border bg-card p-5">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
                     <p class="text-sm font-medium text-muted-foreground">
                         Total Enrollments
                     </p>
@@ -82,7 +82,7 @@ const modules = [
                     </p>
                 </div>
 
-                <div class="rounded-lg border bg-card p-5">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
                     <p class="text-sm font-medium text-muted-foreground">
                         Pending
                     </p>
@@ -92,7 +92,7 @@ const modules = [
                     </p>
                 </div>
 
-                <div class="rounded-lg border bg-card p-5">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
                     <p class="text-sm font-medium text-muted-foreground">
                         Verified
                     </p>
@@ -102,7 +102,7 @@ const modules = [
                     </p>
                 </div>
 
-                <div class="rounded-lg border bg-card p-5">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
                     <p class="text-sm font-medium text-muted-foreground">
                         Rejected
                     </p>
@@ -122,7 +122,7 @@ const modules = [
 
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold">
+                <h2 class="text-lg font-semibold text-slate-900">
                     Administration Modules
                 </h2>
 
@@ -136,7 +136,7 @@ const modules = [
                     v-for="module in modules"
                     :key="module.title"
                     :href="module.href"
-                    class="rounded-lg border bg-card p-5 transition-colors hover:bg-accent"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-red-200 hover:bg-red-50/50 hover:shadow-md"
                 >
                     <h3 class="font-semibold">
                         {{ module.title }}
