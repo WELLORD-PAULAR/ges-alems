@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 
 type DashboardCounts = {
@@ -14,6 +14,12 @@ defineProps<{
 }>();
 
 const modules = [
+    {
+        title: 'Masterlist',
+        description:
+            'View student records, customize CSV columns, and export enrollment data.',
+        href: '/admin/masterlist',
+    },
     {
         title: 'Subjects',
         description: 'Manage school subjects and offered terms.',
@@ -72,7 +78,9 @@ const modules = [
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                <div
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                >
                     <p class="text-sm font-medium text-muted-foreground">
                         Total Enrollments
                     </p>
@@ -82,7 +90,9 @@ const modules = [
                     </p>
                 </div>
 
-                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                <div
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                >
                     <p class="text-sm font-medium text-muted-foreground">
                         Pending
                     </p>
@@ -92,7 +102,9 @@ const modules = [
                     </p>
                 </div>
 
-                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                <div
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                >
                     <p class="text-sm font-medium text-muted-foreground">
                         Verified
                     </p>
@@ -102,7 +114,9 @@ const modules = [
                     </p>
                 </div>
 
-                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                <div
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                >
                     <p class="text-sm font-medium text-muted-foreground">
                         Rejected
                     </p>
@@ -114,9 +128,9 @@ const modules = [
             </div>
 
             <p class="text-xs text-muted-foreground">
-                Note: Total enrollments may exceed the sum of the three
-                status counts because withdrawn, transferred, and dropped
-                enrollments are included in the total.
+                Note: Total enrollments may exceed the sum of the three status
+                counts because withdrawn, transferred, and dropped enrollments
+                are included in the total.
             </p>
         </section>
 
@@ -146,8 +160,8 @@ const modules = [
                         {{ module.description }}
                     </p>
 
-                    <p class="mt-4 text-sm font-medium">
-                        Open module →
+                    <p class="mt-4 text-sm font-medium text-red-600">
+                        Open module ->
                     </p>
                 </Link>
             </div>
