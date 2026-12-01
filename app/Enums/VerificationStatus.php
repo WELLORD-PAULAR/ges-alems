@@ -66,22 +66,37 @@ enum VerificationStatus: string
     }
 
     /**
-     * Provisional transition table. This must be confirmed with the team
-     * before Slice 4 (verification workflow) is built.
+     * The statuses a student may be changed to from this one, as agreed with
+     * the team for Slice 4. Staying on the same status is always allowed and
+     * is not listed here.
+     *
+     * Three paths were added to the first draft: Verified back to Processing
+     * (to undo a mistaken verification), Processing to Transferred In (so the
+     * screen can set it at all), and Transferred In back to Processing (so that
+     * one is never a dead end either).
      *
      * @return list<self>
      */
     public function allowedTransitions(): array
     {
         return match ($this) {
-            self::Processing => [self::Verified, self::Rejected, self::Withdrawn, self::Dropped],
-            self::Verified => [self::Withdrawn, self::TransferredOut, self::Dropped],
+            self::Processing => [self::Verified, self::Rejected, self::Withdrawn, self::TransferredIn, self::Dropped],
+            self::Verified => [self::Processing, self::Withdrawn, self::TransferredOut, self::Dropped],
             self::Rejected => [self::Processing, self::Withdrawn],
             self::Withdrawn => [self::Processing],
-            self::TransferredIn => [self::Verified, self::Withdrawn, self::TransferredOut, self::Dropped],
+            self::TransferredIn => [self::Processing, self::Verified, self::Withdrawn, self::TransferredOut, self::Dropped],
             self::TransferredOut => [self::Processing],
             self::Dropped => [self::Processing],
         };
+    }
+
+    /**
+     * A student who has left the school keeps no section. Becoming one of
+     * these statuses clears their section assignment.
+     */
+    public function releasesSection(): bool
+    {
+        return in_array($this, [self::Withdrawn, self::Dropped, self::TransferredOut], true);
     }
 
     public function canTransitionTo(self $status): bool
