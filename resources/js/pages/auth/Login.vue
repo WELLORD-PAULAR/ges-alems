@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -43,35 +43,20 @@ defineProps<{
         <!-- Form Heading -->
         <div class="mb-6">
             <h2 class="text-lg font-semibold text-slate-900">Log in</h2>
+        </div>
 
-    <Form
-        v-bind="store.form()"
-        :reset-on-success="['password']"
-        v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
-    >
-        <div class="grid gap-6">
-            <!-- Email -->
-            <div class="grid gap-2">
-                <Label for="email"> Email </Label>
+        <PasskeyVerify />
 
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="email"
-                    placeholder="Enter your email"
-                />
-
-                <InputError :message="errors.email" />
-            </div>
-            <!-- Password -->
-            <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password"> Password </Label>
+        <Form
+            v-bind="store.form()"
+            :reset-on-success="['password']"
+            v-slot="{ errors, processing }"
+            class="flex flex-col gap-6"
+        >
+            <div class="grid gap-6">
+                <!-- Email -->
+                <div class="grid gap-2">
+                    <Label for="email">Email</Label>
 
                     <Input
                         id="email"
@@ -81,7 +66,7 @@ defineProps<{
                         v-focus
                         :tabindex="1"
                         autocomplete="email"
-                        placeholder="name@example.com"
+                        placeholder="Enter your email"
                         class="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-red-700 focus-visible:ring-red-700/20"
                     />
 
@@ -120,13 +105,26 @@ defineProps<{
                     <InputError :message="errors.password" />
                 </div>
 
-            <!-- Remember me -->
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                <!-- Remember me -->
+                <div class="flex items-center justify-between">
+                    <Label for="remember" class="flex items-center space-x-3">
+                        <Checkbox id="remember" name="remember" :tabindex="3" />
 
-                    <span> Remember me </span>
-                </Label>
+                        <span>Remember me</span>
+                    </Label>
+                </div>
+
+                <!-- Login button -->
+                <Button
+                    type="submit"
+                    class="mt-4 w-full"
+                    :tabindex="4"
+                    :disabled="processing"
+                    data-test="login-button"
+                >
+                    <Spinner v-if="processing" />
+                    Log in
+                </Button>
             </div>
 
             <!-- Registration -->
@@ -135,7 +133,14 @@ defineProps<{
             >
                 Don't have an account?
 
-            <TextLink :href="register()" :tabindex="5"> Sign up </TextLink>
-        </div>
-    </Form>
+                <TextLink
+                    :href="register()"
+                    :tabindex="5"
+                    class="font-medium text-red-700 hover:text-red-800 hover:underline"
+                >
+                    Sign up
+                </TextLink>
+            </div>
+        </Form>
+    </div>
 </template>

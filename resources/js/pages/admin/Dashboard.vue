@@ -70,7 +70,7 @@ const modules = [
             <p class="mt-2 text-sm text-muted-foreground">
                 Admin-only dashboard. Modules will be added in later slices.
             </p>
-        </section>
+        </div>
 
         <section class="space-y-4">
             <div>
@@ -98,9 +98,7 @@ const modules = [
                         {{ module.description }}
                     </p>
 
-                    <p class="mt-4 text-sm font-medium text-red-600">
-                        Open module ->
-                    </p>
+                    <p class="mt-4 text-sm font-medium">Open module →</p>
                 </Link>
             </div>
         </section>
