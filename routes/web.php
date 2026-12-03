@@ -28,10 +28,6 @@ Route::get('/dashboard', function (Request $request) {
         abort(401);
     }
 
-    if (! $user->role) {
-        abort(403);
-    }
-
     return redirect(
         $user->role->homePath()
     );
