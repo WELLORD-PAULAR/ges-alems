@@ -2,9 +2,11 @@
 
 use App\Enums\VerificationStatus;
 use App\Models\Enrollment;
+use App\Models\EnrollmentMedical;
+use App\Models\EnrollmentSpecialNeed;
 use App\Models\Student;
+use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia as Assert;
-use function Pest\Laravel\assertDatabaseCount;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -188,7 +190,6 @@ test('the honeypot field must remain empty', function () {
     expect(Student::query()->count())->toBe(0);
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Medical and special needs persistence
@@ -232,11 +233,11 @@ test('medical and special needs information is saved correctly', function () {
 
     $enrollment = Enrollment::query()->firstOrFail();
 
-    $medical = \App\Models\EnrollmentMedical::query()
+    $medical = EnrollmentMedical::query()
         ->where('enrollment_id', $enrollment->id)
         ->firstOrFail();
 
-    $specialNeeds = \App\Models\EnrollmentSpecialNeed::query()
+    $specialNeeds = EnrollmentSpecialNeed::query()
         ->where('enrollment_id', $enrollment->id)
         ->firstOrFail();
 
@@ -266,7 +267,6 @@ test('medical and special needs information is saved correctly', function () {
         ->and($specialNeeds->has_pwd_id)->toBeTrue();
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Enrollment transaction rollback
@@ -285,7 +285,7 @@ test('the entire enrollment is rolled back when saving special needs fails', fun
     expect(fn () => $this
         ->withoutExceptionHandling()
         ->post(route('enrollment.store'), enrollmentPayload())
-    )->toThrow(\Illuminate\Database\QueryException::class);
+    )->toThrow(QueryException::class);
 
     expect(Student::query()->count())->toBe(0)
         ->and(Enrollment::query()->count())->toBe(0)
