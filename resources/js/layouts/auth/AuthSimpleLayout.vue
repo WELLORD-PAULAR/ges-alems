@@ -14,7 +14,6 @@ defineProps<{
         class="flex min-h-svh w-full flex-col items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 sm:px-6"
     >
         <div class="flex w-full max-w-md flex-col gap-7">
-
             <!-- Branding -->
             <div class="flex flex-col items-center gap-4">
                 <Link
@@ -29,7 +28,9 @@ defineProps<{
                 </Link>
 
                 <div class="space-y-2 text-center">
-                    <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                    <h1
+                        class="text-2xl font-bold tracking-tight text-slate-900"
+                    >
                         {{ title }}
                     </h1>
 

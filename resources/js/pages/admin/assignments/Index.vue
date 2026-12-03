@@ -112,14 +112,17 @@ function resetForm(): void {
     formKey.value++;
 }
 
-function applyFilters(
-    changes: Partial<Record<keyof Filters, string>>,
-): void {
+function applyFilters(changes: Partial<Record<keyof Filters, string>>): void {
     const merged: Record<string, string> = {
         school_year: props.filters.school_year,
     };
 
-    for (const key of ['term', 'teacher_id', 'section_id', 'subject_id'] as const) {
+    for (const key of [
+        'term',
+        'teacher_id',
+        'section_id',
+        'subject_id',
+    ] as const) {
         const current = props.filters[key];
 
         if (current !== null) {
@@ -231,7 +234,8 @@ function removeForSection(): void {
                 Assignment Management
             </h1>
             <p class="mt-1 text-sm text-slate-500">
-                Assign teachers to subjects and sections for each school year and term.
+                Assign teachers to subjects and sections for each school year
+                and term.
             </p>
         </div>
 
@@ -298,7 +302,8 @@ function removeForSection(): void {
                             required
                             :class="selectClass"
                             @change="
-                                formYear = ($event.target as HTMLSelectElement).value
+                                formYear = ($event.target as HTMLSelectElement)
+                                    .value
                             "
                         >
                             <option
@@ -314,16 +319,15 @@ function removeForSection(): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="term" class="text-slate-700">
-                            Term
-                        </Label>
+                        <Label for="term" class="text-slate-700"> Term </Label>
                         <select
                             id="term"
                             name="term"
                             required
                             :class="selectClass"
                             @change="
-                                formTerm = ($event.target as HTMLSelectElement).value
+                                formTerm = ($event.target as HTMLSelectElement)
+                                    .value
                             "
                         >
                             <option value="" :selected="formTerm === ''">
@@ -388,20 +392,24 @@ function removeForSection(): void {
                             </option>
                         </select>
                         <p class="text-xs text-slate-500">
-                            Pick a term first to see only the subjects offered in
-                            it.
+                            Pick a term first to see only the subjects offered
+                            in it.
                         </p>
                         <InputError :message="errors.subject_id" />
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                    <div
+                        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4"
+                    >
                         <Button
                             type="submit"
                             :disabled="processing"
                             data-test="save-assignment-button"
                             class="bg-red-700 text-white hover:bg-red-800"
                         >
-                            {{ editing ? 'Update assignment' : 'Add assignment' }}
+                            {{
+                                editing ? 'Update assignment' : 'Add assignment'
+                            }}
                         </Button>
                         <Button
                             v-if="editing"
@@ -430,7 +438,10 @@ function removeForSection(): void {
 
                     <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         <div class="grid gap-1.5">
-                            <Label for="f_year" class="text-xs font-medium text-slate-600">
+                            <Label
+                                for="f_year"
+                                class="text-xs font-medium text-slate-600"
+                            >
                                 School year
                             </Label>
                             <select
@@ -450,12 +461,19 @@ function removeForSection(): void {
                         </div>
 
                         <div class="grid gap-1.5">
-                            <Label for="f_term" class="text-xs font-medium text-slate-600">
+                            <Label
+                                for="f_term"
+                                class="text-xs font-medium text-slate-600"
+                            >
                                 Term
                             </Label>
                             <select
                                 id="f_term"
-                                :value="filters.term === null ? '' : String(filters.term)"
+                                :value="
+                                    filters.term === null
+                                        ? ''
+                                        : String(filters.term)
+                                "
                                 :class="selectClass"
                                 @change="onFilter('term', $event)"
                             >
@@ -471,7 +489,10 @@ function removeForSection(): void {
                         </div>
 
                         <div class="grid gap-1.5">
-                            <Label for="f_teacher" class="text-xs font-medium text-slate-600">
+                            <Label
+                                for="f_teacher"
+                                class="text-xs font-medium text-slate-600"
+                            >
                                 Teacher
                             </Label>
                             <select
@@ -496,7 +517,10 @@ function removeForSection(): void {
                         </div>
 
                         <div class="grid gap-1.5">
-                            <Label for="f_section" class="text-xs font-medium text-slate-600">
+                            <Label
+                                for="f_section"
+                                class="text-xs font-medium text-slate-600"
+                            >
                                 Section
                             </Label>
                             <select
@@ -515,13 +539,18 @@ function removeForSection(): void {
                                     :key="section.id"
                                     :value="String(section.id)"
                                 >
-                                    {{ section.name }} ({{ section.grade_label }})
+                                    {{ section.name }} ({{
+                                        section.grade_label
+                                    }})
                                 </option>
                             </select>
                         </div>
 
                         <div class="grid gap-1.5">
-                            <Label for="f_subject" class="text-xs font-medium text-slate-600">
+                            <Label
+                                for="f_subject"
+                                class="text-xs font-medium text-slate-600"
+                            >
                                 Subject
                             </Label>
                             <select
@@ -567,7 +596,8 @@ function removeForSection(): void {
                             Bulk assignment actions
                         </h3>
                         <p class="mt-1 text-xs text-slate-500">
-                            These actions permanently delete multiple assignments.
+                            These actions permanently delete multiple
+                            assignments.
                         </p>
                     </div>
 
@@ -576,34 +606,41 @@ function removeForSection(): void {
                             v-if="teacherTotal !== null"
                             type="button"
                             size="sm"
-                            variant="destructive" class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
+                            variant="destructive"
+                            class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
                             :disabled="teacherTotal === 0"
                             @click="removeForTeacher"
                         >
-                            Delete this teacher's {{ teacherTotal }} assignment(s) in
+                            Delete this teacher's
+                            {{ teacherTotal }} assignment(s) in
                             {{ filters.school_year }}
                         </Button>
                         <Button
                             v-if="sectionTotal !== null"
                             type="button"
                             size="sm"
-                            variant="destructive" class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
+                            variant="destructive"
+                            class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
                             :disabled="sectionTotal === 0"
                             @click="removeForSection"
                         >
-                            Delete this section's {{ sectionTotal }} assignment(s)
+                            Delete this section's
+                            {{ sectionTotal }} assignment(s)
                         </Button>
                     </div>
                 </div>
 
-                <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                >
                     <div class="mb-4 flex items-center justify-between gap-3">
                         <div>
                             <h3 class="text-base font-semibold text-slate-900">
                                 Assignment records
                             </h3>
                             <p class="mt-1 text-xs text-slate-500">
-                                Showing assignments matching the selected filters.
+                                Showing assignments matching the selected
+                                filters.
                             </p>
                         </div>
                         <Badge
@@ -614,17 +651,29 @@ function removeForSection(): void {
                         </Badge>
                     </div>
 
-                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                    <div
+                        class="overflow-x-auto rounded-lg border border-slate-200"
+                    >
                         <table class="w-full text-sm">
                             <thead
-                                class="bg-red-50/70 text-left text-xs uppercase tracking-wide text-slate-600"
+                                class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
                             >
                                 <tr>
-                                    <th class="px-4 py-3 font-semibold">Term</th>
-                                    <th class="px-4 py-3 font-semibold">Section</th>
-                                    <th class="px-4 py-3 font-semibold">Subject</th>
-                                    <th class="px-4 py-3 font-semibold">Teacher</th>
-                                    <th class="px-4 py-3 text-right font-semibold">
+                                    <th class="px-4 py-3 font-semibold">
+                                        Term
+                                    </th>
+                                    <th class="px-4 py-3 font-semibold">
+                                        Section
+                                    </th>
+                                    <th class="px-4 py-3 font-semibold">
+                                        Subject
+                                    </th>
+                                    <th class="px-4 py-3 font-semibold">
+                                        Teacher
+                                    </th>
+                                    <th
+                                        class="px-4 py-3 text-right font-semibold"
+                                    >
                                         Actions
                                     </th>
                                 </tr>
@@ -650,7 +699,7 @@ function removeForSection(): void {
                                     :key="row.id"
                                     class="transition-colors hover:bg-red-50/30"
                                 >
-                                    <td class="whitespace-nowrap px-4 py-3">
+                                    <td class="px-4 py-3 whitespace-nowrap">
                                         <Badge
                                             variant="secondary"
                                             class="bg-red-50 text-red-800"
@@ -670,19 +719,24 @@ function removeForSection(): void {
                                         <div class="font-medium text-slate-900">
                                             {{ row.subject_name }}
                                         </div>
-                                        <span class="font-mono text-xs text-slate-500">
+                                        <span
+                                            class="font-mono text-xs text-slate-500"
+                                        >
                                             {{ row.subject_code }}
                                         </span>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+                                    <td
+                                        class="px-4 py-3 whitespace-nowrap text-slate-700"
+                                    >
                                         {{ row.teacher_name }}
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3">
+                                    <td class="px-4 py-3 whitespace-nowrap">
                                         <div class="flex justify-end gap-2">
                                             <Button
                                                 type="button"
                                                 size="sm"
-                                                variant="default" class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
+                                                variant="default"
+                                                class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
                                                 @click="startEdit(row)"
                                             >
                                                 Edit
@@ -690,7 +744,8 @@ function removeForSection(): void {
                                             <Button
                                                 type="button"
                                                 size="sm"
-                                                variant="destructive" class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
+                                                variant="destructive"
+                                                class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
                                                 @click="remove(row)"
                                             >
                                                 Delete

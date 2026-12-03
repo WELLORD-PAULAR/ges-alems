@@ -195,7 +195,9 @@ function remove(section: SectionRow): void {
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                    <div
+                        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4"
+                    >
                         <Button
                             type="submit"
                             :disabled="processing"
@@ -267,20 +269,16 @@ function remove(section: SectionRow): void {
                 <div class="overflow-x-auto rounded-lg border border-slate-200">
                     <table class="w-full text-sm">
                         <thead
-                            class="bg-red-50/70 text-left text-xs uppercase tracking-wide text-slate-600"
+                            class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
                         >
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Grade</th>
-                                <th class="px-4 py-3 font-semibold">
-                                    Section
-                                </th>
+                                <th class="px-4 py-3 font-semibold">Section</th>
                                 <th class="px-4 py-3 font-semibold">
                                     School year
                                 </th>
                                 <th class="px-4 py-3 font-semibold">In use</th>
-                                <th
-                                    class="px-4 py-3 text-right font-semibold"
-                                >
+                                <th class="px-4 py-3 text-right font-semibold">
                                     Actions
                                 </th>
                             </tr>
@@ -307,17 +305,17 @@ function remove(section: SectionRow): void {
                                 class="transition-colors hover:bg-red-50/30"
                             >
                                 <td
-                                    class="whitespace-nowrap px-4 py-3 font-medium text-slate-700"
+                                    class="px-4 py-3 font-medium whitespace-nowrap text-slate-700"
                                 >
                                     {{ section.grade_label }}
                                 </td>
                                 <td
-                                    class="whitespace-nowrap px-4 py-3 font-semibold text-slate-900"
+                                    class="px-4 py-3 font-semibold whitespace-nowrap text-slate-900"
                                 >
                                     {{ section.name }}
                                 </td>
                                 <td
-                                    class="whitespace-nowrap px-4 py-3 text-slate-600"
+                                    class="px-4 py-3 whitespace-nowrap text-slate-600"
                                 >
                                     {{ section.school_year }}
                                 </td>
@@ -340,12 +338,13 @@ function remove(section: SectionRow): void {
                                         </Badge>
                                     </div>
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3">
+                                <td class="px-4 py-3 whitespace-nowrap">
                                     <div class="flex justify-end gap-2">
                                         <Button
                                             type="button"
                                             size="sm"
-                                            variant="default" class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
+                                            variant="default"
+                                            class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
                                             @click="editing = section"
                                         >
                                             Edit
@@ -353,7 +352,8 @@ function remove(section: SectionRow): void {
                                         <Button
                                             type="button"
                                             size="sm"
-                                            variant="destructive" class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
+                                            variant="destructive"
+                                            class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
                                             :disabled="inUse(section)"
                                             :title="
                                                 inUse(section)

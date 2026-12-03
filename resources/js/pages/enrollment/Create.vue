@@ -1,5 +1,4 @@
-﻿
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import InputError from '@/components/InputError.vue';
@@ -55,9 +54,7 @@ const motherTongueOptions = ref<LookupOption[]>([
     ...props.lookups.motherTongues,
 ]);
 
-const religionOptions = ref<LookupOption[]>([
-    ...props.lookups.religions,
-]);
+const religionOptions = ref<LookupOption[]>([...props.lookups.religions]);
 
 const indigenousGroupOptions = ref<LookupOption[]>([
     ...props.lookups.indigenousGroups,
@@ -171,11 +168,9 @@ function uppercaseTextFields(event: Event): void {
 
     if (
         target instanceof HTMLInputElement &&
-        (
-            target.name === 'lrn' ||
+        (target.name === 'lrn' ||
             target.name === 'website' ||
-            target.type !== 'text'
-        )
+            target.type !== 'text')
     ) {
         return;
     }
@@ -223,24 +218,20 @@ function copyCurrentAddress(event: Event): void {
     ];
 
     addressFields.forEach((field) => {
-        const current = form.querySelector<HTMLInputElement | HTMLSelectElement>(
-            `[name="current_${field}"]`,
-        );
+        const current = form.querySelector<
+            HTMLInputElement | HTMLSelectElement
+        >(`[name="current_${field}"]`);
 
-        const permanent = form.querySelector<HTMLInputElement | HTMLSelectElement>(
-            `[name="permanent_${field}"]`,
-        );
+        const permanent = form.querySelector<
+            HTMLInputElement | HTMLSelectElement
+        >(`[name="permanent_${field}"]`);
 
         if (current && permanent) {
             permanent.value = current.value;
 
-            permanent.dispatchEvent(
-                new Event('input', { bubbles: true }),
-            );
+            permanent.dispatchEvent(new Event('input', { bubbles: true }));
 
-            permanent.dispatchEvent(
-                new Event('change', { bubbles: true }),
-            );
+            permanent.dispatchEvent(new Event('change', { bubbles: true }));
         }
     });
 }
@@ -252,19 +243,17 @@ function copyCurrentAddress(event: Event): void {
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <!-- Page Header -->
         <div class="mb-8">
-            <h1 class="text-lg font-bold text-red-700">
-                Student Enrollment
-            </h1>
+            <h1 class="text-lg font-bold text-red-700">Student Enrollment</h1>
 
             <p class="mt-1 text-sm text-slate-900">
-                Please complete the enrollment form. Fields marked with
-                an asterisk (*) are required.
+                Please complete the enrollment form. Fields marked with an
+                asterisk (*) are required.
             </p>
         </div>
 
         <!-- Enrollment Progress -->
         <div class="mb-10">
-            <p class="text-sm font-semibold leading-none text-slate-900">
+            <p class="text-sm leading-none font-semibold text-slate-900">
                 Step {{ currentStep }} of {{ totalSteps }}
             </p>
 
@@ -390,9 +379,7 @@ function copyCurrentAddress(event: Event): void {
                     </div>
 
                     <div>
-                        <Label for="middle_name">
-                            Middle Name
-                        </Label>
+                        <Label for="middle_name"> Middle Name </Label>
 
                         <Input
                             id="middle_name"
@@ -423,9 +410,7 @@ function copyCurrentAddress(event: Event): void {
                     </div>
 
                     <div>
-                        <Label for="extension">
-                            Name Extension
-                        </Label>
+                        <Label for="extension"> Name Extension </Label>
 
                         <Input
                             id="extension"
@@ -483,9 +468,7 @@ function copyCurrentAddress(event: Event): void {
                     </div>
 
                     <div class="md:col-span-2">
-                        <Label for="place_of_birth">
-                            Place of Birth
-                        </Label>
+                        <Label for="place_of_birth"> Place of Birth </Label>
 
                         <Input
                             id="place_of_birth"
@@ -519,9 +502,7 @@ function copyCurrentAddress(event: Event): void {
                             name="mother_tongue_id"
                             :class="selectClass"
                         >
-                            <option value="">
-                                Select mother tongue
-                            </option>
+                            <option value="">Select mother tongue</option>
 
                             <option
                                 v-for="item in motherTongueOptions"
@@ -544,9 +525,7 @@ function copyCurrentAddress(event: Event): void {
 
                     <!-- Religion -->
                     <div>
-                        <Label for="religion_search">
-                            Religion
-                        </Label>
+                        <Label for="religion_search"> Religion </Label>
 
                         <Input
                             id="religion_search"
@@ -562,9 +541,7 @@ function copyCurrentAddress(event: Event): void {
                             name="religion_id"
                             :class="selectClass"
                         >
-                            <option value="">
-                                Select religion
-                            </option>
+                            <option value="">Select religion</option>
 
                             <option
                                 v-for="item in religionOptions"
@@ -605,9 +582,7 @@ function copyCurrentAddress(event: Event): void {
                             name="indigenous_group_id"
                             :class="selectClass"
                         >
-                            <option value="">
-                                Select indigenous group
-                            </option>
+                            <option value="">Select indigenous group</option>
 
                             <option
                                 v-for="item in indigenousGroupOptions"
@@ -664,7 +639,9 @@ function copyCurrentAddress(event: Event): void {
                                 :class="fieldClass"
                             />
 
-                            <InputError :message="errors.current_house_number" />
+                            <InputError
+                                :message="errors.current_house_number"
+                            />
                         </div>
 
                         <div>
@@ -683,9 +660,7 @@ function copyCurrentAddress(event: Event): void {
                         </div>
 
                         <div>
-                            <Label for="current_barangay">
-                                Barangay
-                            </Label>
+                            <Label for="current_barangay"> Barangay </Label>
 
                             <Input
                                 id="current_barangay"
@@ -711,7 +686,9 @@ function copyCurrentAddress(event: Event): void {
                                 :class="fieldClass"
                             />
 
-                            <InputError :message="errors.current_municipality" />
+                            <InputError
+                                :message="errors.current_municipality"
+                            />
                         </div>
 
                         <div>
@@ -731,9 +708,7 @@ function copyCurrentAddress(event: Event): void {
                         </div>
 
                         <div>
-                            <Label for="current_country">
-                                Country
-                            </Label>
+                            <Label for="current_country"> Country </Label>
 
                             <Input
                                 id="current_country"
@@ -747,9 +722,7 @@ function copyCurrentAddress(event: Event): void {
                         </div>
 
                         <div>
-                            <Label for="current_zip_code">
-                                ZIP Code
-                            </Label>
+                            <Label for="current_zip_code"> ZIP Code </Label>
 
                             <Input
                                 id="current_zip_code"
@@ -771,16 +744,16 @@ function copyCurrentAddress(event: Event): void {
                                 name="current_address_status"
                                 :class="selectClass"
                             >
-                                <option value="">
-                                    Select address status
-                                </option>
+                                <option value="">Select address status</option>
                                 <option value="OWNED">Owned</option>
                                 <option value="RENTED">Rented</option>
                                 <option value="SHARED">Shared</option>
                                 <option value="OTHER">Other</option>
                             </select>
 
-                            <InputError :message="errors.current_address_status" />
+                            <InputError
+                                :message="errors.current_address_status"
+                            />
                         </div>
                     </div>
                 </div>
@@ -816,7 +789,9 @@ function copyCurrentAddress(event: Event): void {
                                 :class="fieldClass"
                             />
 
-                            <InputError :message="errors.permanent_house_number" />
+                            <InputError
+                                :message="errors.permanent_house_number"
+                            />
                         </div>
 
                         <div>
@@ -831,13 +806,13 @@ function copyCurrentAddress(event: Event): void {
                                 :class="fieldClass"
                             />
 
-                            <InputError :message="errors.permanent_street_name" />
+                            <InputError
+                                :message="errors.permanent_street_name"
+                            />
                         </div>
 
                         <div>
-                            <Label for="permanent_barangay">
-                                Barangay
-                            </Label>
+                            <Label for="permanent_barangay"> Barangay </Label>
 
                             <Input
                                 id="permanent_barangay"
@@ -861,13 +836,13 @@ function copyCurrentAddress(event: Event): void {
                                 :class="fieldClass"
                             />
 
-                            <InputError :message="errors.permanent_municipality" />
+                            <InputError
+                                :message="errors.permanent_municipality"
+                            />
                         </div>
 
                         <div>
-                            <Label for="permanent_province">
-                                Province
-                            </Label>
+                            <Label for="permanent_province"> Province </Label>
 
                             <Input
                                 id="permanent_province"
@@ -880,9 +855,7 @@ function copyCurrentAddress(event: Event): void {
                         </div>
 
                         <div>
-                            <Label for="permanent_country">
-                                Country
-                            </Label>
+                            <Label for="permanent_country"> Country </Label>
 
                             <Input
                                 id="permanent_country"
@@ -896,9 +869,7 @@ function copyCurrentAddress(event: Event): void {
                         </div>
 
                         <div>
-                            <Label for="permanent_zip_code">
-                                ZIP Code
-                            </Label>
+                            <Label for="permanent_zip_code"> ZIP Code </Label>
 
                             <Input
                                 id="permanent_zip_code"
@@ -920,16 +891,16 @@ function copyCurrentAddress(event: Event): void {
                                 name="permanent_address_status"
                                 :class="selectClass"
                             >
-                                <option value="">
-                                    Select address status
-                                </option>
+                                <option value="">Select address status</option>
                                 <option value="OWNED">Owned</option>
                                 <option value="RENTED">Rented</option>
                                 <option value="SHARED">Shared</option>
                                 <option value="OTHER">Other</option>
                             </select>
 
-                            <InputError :message="errors.permanent_address_status" />
+                            <InputError
+                                :message="errors.permanent_address_status"
+                            />
                         </div>
                     </div>
                 </div>
@@ -965,44 +936,92 @@ function copyCurrentAddress(event: Event): void {
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
                             <Label for="father_first_name">First Name</Label>
-                            <Input id="father_first_name" name="father_first_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="father_first_name"
+                                name="father_first_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.father_first_name" />
                         </div>
 
                         <div>
                             <Label for="father_middle_name">Middle Name</Label>
-                            <Input id="father_middle_name" name="father_middle_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="father_middle_name"
+                                name="father_middle_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.father_middle_name" />
                         </div>
 
                         <div>
                             <Label for="father_last_name">Last Name</Label>
-                            <Input id="father_last_name" name="father_last_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="father_last_name"
+                                name="father_last_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.father_last_name" />
                         </div>
 
                         <div>
-                            <Label for="father_contact_number">Contact Number</Label>
-                            <Input id="father_contact_number" name="father_contact_number" type="tel" maxlength="20" :class="fieldClass" />
-                            <InputError :message="errors.father_contact_number" />
+                            <Label for="father_contact_number"
+                                >Contact Number</Label
+                            >
+                            <Input
+                                id="father_contact_number"
+                                name="father_contact_number"
+                                type="tel"
+                                maxlength="20"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.father_contact_number"
+                            />
                         </div>
 
                         <div>
                             <Label for="father_occupation">Occupation</Label>
-                            <Input id="father_occupation" name="father_occupation" maxlength="100" :class="fieldClass" />
+                            <Input
+                                id="father_occupation"
+                                name="father_occupation"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.father_occupation" />
                         </div>
 
                         <div>
-                            <Label for="father_relationship_status">Relationship Status</Label>
-                            <Input id="father_relationship_status" name="father_relationship_status" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.father_relationship_status" />
+                            <Label for="father_relationship_status"
+                                >Relationship Status</Label
+                            >
+                            <Input
+                                id="father_relationship_status"
+                                name="father_relationship_status"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.father_relationship_status"
+                            />
                         </div>
 
                         <div>
-                            <Label for="father_communication">Preferred Communication</Label>
-                            <Input id="father_communication" name="father_communication" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.father_communication" />
+                            <Label for="father_communication"
+                                >Preferred Communication</Label
+                            >
+                            <Input
+                                id="father_communication"
+                                name="father_communication"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.father_communication"
+                            />
                         </div>
                     </div>
                 </div>
@@ -1016,44 +1035,92 @@ function copyCurrentAddress(event: Event): void {
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
                             <Label for="mother_first_name">First Name</Label>
-                            <Input id="mother_first_name" name="mother_first_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="mother_first_name"
+                                name="mother_first_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.mother_first_name" />
                         </div>
 
                         <div>
                             <Label for="mother_middle_name">Middle Name</Label>
-                            <Input id="mother_middle_name" name="mother_middle_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="mother_middle_name"
+                                name="mother_middle_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.mother_middle_name" />
                         </div>
 
                         <div>
                             <Label for="mother_last_name">Last Name</Label>
-                            <Input id="mother_last_name" name="mother_last_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="mother_last_name"
+                                name="mother_last_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.mother_last_name" />
                         </div>
 
                         <div>
-                            <Label for="mother_contact_number">Contact Number</Label>
-                            <Input id="mother_contact_number" name="mother_contact_number" type="tel" maxlength="20" :class="fieldClass" />
-                            <InputError :message="errors.mother_contact_number" />
+                            <Label for="mother_contact_number"
+                                >Contact Number</Label
+                            >
+                            <Input
+                                id="mother_contact_number"
+                                name="mother_contact_number"
+                                type="tel"
+                                maxlength="20"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.mother_contact_number"
+                            />
                         </div>
 
                         <div>
                             <Label for="mother_occupation">Occupation</Label>
-                            <Input id="mother_occupation" name="mother_occupation" maxlength="100" :class="fieldClass" />
+                            <Input
+                                id="mother_occupation"
+                                name="mother_occupation"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.mother_occupation" />
                         </div>
 
                         <div>
-                            <Label for="mother_relationship_status">Relationship Status</Label>
-                            <Input id="mother_relationship_status" name="mother_relationship_status" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.mother_relationship_status" />
+                            <Label for="mother_relationship_status"
+                                >Relationship Status</Label
+                            >
+                            <Input
+                                id="mother_relationship_status"
+                                name="mother_relationship_status"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.mother_relationship_status"
+                            />
                         </div>
 
                         <div>
-                            <Label for="mother_communication">Preferred Communication</Label>
-                            <Input id="mother_communication" name="mother_communication" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.mother_communication" />
+                            <Label for="mother_communication"
+                                >Preferred Communication</Label
+                            >
+                            <Input
+                                id="mother_communication"
+                                name="mother_communication"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.mother_communication"
+                            />
                         </div>
                     </div>
                 </div>
@@ -1067,49 +1134,109 @@ function copyCurrentAddress(event: Event): void {
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
                             <Label for="guardian_first_name">First Name</Label>
-                            <Input id="guardian_first_name" name="guardian_first_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="guardian_first_name"
+                                name="guardian_first_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.guardian_first_name" />
                         </div>
 
                         <div>
-                            <Label for="guardian_middle_name">Middle Name</Label>
-                            <Input id="guardian_middle_name" name="guardian_middle_name" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.guardian_middle_name" />
+                            <Label for="guardian_middle_name"
+                                >Middle Name</Label
+                            >
+                            <Input
+                                id="guardian_middle_name"
+                                name="guardian_middle_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.guardian_middle_name"
+                            />
                         </div>
 
                         <div>
                             <Label for="guardian_last_name">Last Name</Label>
-                            <Input id="guardian_last_name" name="guardian_last_name" maxlength="50" :class="fieldClass" />
+                            <Input
+                                id="guardian_last_name"
+                                name="guardian_last_name"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.guardian_last_name" />
                         </div>
 
                         <div>
-                            <Label for="guardian_contact_number">Contact Number</Label>
-                            <Input id="guardian_contact_number" name="guardian_contact_number" type="tel" maxlength="20" :class="fieldClass" />
-                            <InputError :message="errors.guardian_contact_number" />
+                            <Label for="guardian_contact_number"
+                                >Contact Number</Label
+                            >
+                            <Input
+                                id="guardian_contact_number"
+                                name="guardian_contact_number"
+                                type="tel"
+                                maxlength="20"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.guardian_contact_number"
+                            />
                         </div>
 
                         <div>
                             <Label for="guardian_occupation">Occupation</Label>
-                            <Input id="guardian_occupation" name="guardian_occupation" maxlength="100" :class="fieldClass" />
+                            <Input
+                                id="guardian_occupation"
+                                name="guardian_occupation"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.guardian_occupation" />
                         </div>
 
                         <div>
-                            <Label for="guardian_relationship_status">Relationship Status</Label>
-                            <Input id="guardian_relationship_status" name="guardian_relationship_status" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.guardian_relationship_status" />
+                            <Label for="guardian_relationship_status"
+                                >Relationship Status</Label
+                            >
+                            <Input
+                                id="guardian_relationship_status"
+                                name="guardian_relationship_status"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.guardian_relationship_status"
+                            />
                         </div>
 
                         <div>
-                            <Label for="guardian_communication">Preferred Communication</Label>
-                            <Input id="guardian_communication" name="guardian_communication" maxlength="50" :class="fieldClass" />
-                            <InputError :message="errors.guardian_communication" />
+                            <Label for="guardian_communication"
+                                >Preferred Communication</Label
+                            >
+                            <Input
+                                id="guardian_communication"
+                                name="guardian_communication"
+                                maxlength="50"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.guardian_communication"
+                            />
                         </div>
 
                         <div>
-                            <Label for="emergency_contact">Emergency Contact Number</Label>
-                            <Input id="emergency_contact" name="emergency_contact" type="tel" maxlength="10" :class="fieldClass" />
+                            <Label for="emergency_contact"
+                                >Emergency Contact Number</Label
+                            >
+                            <Input
+                                id="emergency_contact"
+                                name="emergency_contact"
+                                type="tel"
+                                maxlength="10"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.emergency_contact" />
                         </div>
                     </div>
@@ -1128,8 +1255,8 @@ function copyCurrentAddress(event: Event): void {
 
                     <p class="mt-1 text-sm text-slate-900">
                         Please provide relevant medical information to help the
-                        school support your child's health and safety. All fields
-                        in this section are optional.
+                        school support your child's health and safety. All
+                        fields in this section are optional.
                     </p>
                 </div>
 
@@ -1141,26 +1268,48 @@ function copyCurrentAddress(event: Event): void {
 
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
-                            <Label for="allergy_medicine">Medicine Allergies</Label>
-                            <Input id="allergy_medicine" name="allergy_medicine" maxlength="100" :class="fieldClass" />
+                            <Label for="allergy_medicine"
+                                >Medicine Allergies</Label
+                            >
+                            <Input
+                                id="allergy_medicine"
+                                name="allergy_medicine"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.allergy_medicine" />
                         </div>
 
                         <div>
                             <Label for="allergy_pollen">Pollen Allergies</Label>
-                            <Input id="allergy_pollen" name="allergy_pollen" maxlength="100" :class="fieldClass" />
+                            <Input
+                                id="allergy_pollen"
+                                name="allergy_pollen"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.allergy_pollen" />
                         </div>
 
                         <div>
                             <Label for="allergy_food">Food Allergies</Label>
-                            <Input id="allergy_food" name="allergy_food" maxlength="100" :class="fieldClass" />
+                            <Input
+                                id="allergy_food"
+                                name="allergy_food"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.allergy_food" />
                         </div>
 
                         <div>
                             <Label for="allergy_others">Other Allergies</Label>
-                            <Input id="allergy_others" name="allergy_others" maxlength="100" :class="fieldClass" />
+                            <Input
+                                id="allergy_others"
+                                name="allergy_others"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.allergy_others" />
                         </div>
                     </div>
@@ -1177,36 +1326,80 @@ function copyCurrentAddress(event: Event): void {
                     </p>
 
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="medical_conditions[]" value="Asthma" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="medical_conditions[]"
+                                value="Asthma"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Asthma
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="medical_conditions[]" value="Diabetes" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="medical_conditions[]"
+                                value="Diabetes"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Diabetes
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="medical_conditions[]" value="Epilepsy" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="medical_conditions[]"
+                                value="Epilepsy"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Epilepsy / Seizures
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="medical_conditions[]" value="Heart Condition" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="medical_conditions[]"
+                                value="Heart Condition"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Heart Condition
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="medical_conditions[]" value="Hypertension" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="medical_conditions[]"
+                                value="Hypertension"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Hypertension
                         </label>
                     </div>
 
                     <div class="mt-4">
-                        <Label for="medical_conditions_others">Other Medical Conditions</Label>
-                        <Input id="medical_conditions_others" name="medical_conditions_others" maxlength="100" :class="fieldClass" />
-                        <InputError :message="errors.medical_conditions_others" />
+                        <Label for="medical_conditions_others"
+                            >Other Medical Conditions</Label
+                        >
+                        <Input
+                            id="medical_conditions_others"
+                            name="medical_conditions_others"
+                            maxlength="100"
+                            :class="fieldClass"
+                        />
+                        <InputError
+                            :message="errors.medical_conditions_others"
+                        />
                     </div>
                 </div>
 
@@ -1219,19 +1412,38 @@ function copyCurrentAddress(event: Event): void {
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
                             <Label for="surgery_date">Date of Surgery</Label>
-                            <Input id="surgery_date" name="surgery_date" type="date" :class="fieldClass" />
+                            <Input
+                                id="surgery_date"
+                                name="surgery_date"
+                                type="date"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.surgery_date" />
                         </div>
 
                         <div>
-                            <Label for="surgery_hospital">Hospital or Medical Facility</Label>
-                            <Input id="surgery_hospital" name="surgery_hospital" maxlength="100" :class="fieldClass" />
+                            <Label for="surgery_hospital"
+                                >Hospital or Medical Facility</Label
+                            >
+                            <Input
+                                id="surgery_hospital"
+                                name="surgery_hospital"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.surgery_hospital" />
                         </div>
 
                         <div class="md:col-span-2">
-                            <Label for="surgery_body_part">Surgery Performed / Body Part</Label>
-                            <Input id="surgery_body_part" name="surgery_body_part" maxlength="100" :class="fieldClass" />
+                            <Label for="surgery_body_part"
+                                >Surgery Performed / Body Part</Label
+                            >
+                            <Input
+                                id="surgery_body_part"
+                                name="surgery_body_part"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.surgery_body_part" />
                         </div>
                     </div>
@@ -1245,15 +1457,31 @@ function copyCurrentAddress(event: Event): void {
 
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
-                            <Label for="medication_type">Medication Name / Type</Label>
-                            <Input id="medication_type" name="medication_type" maxlength="100" :class="fieldClass" />
+                            <Label for="medication_type"
+                                >Medication Name / Type</Label
+                            >
+                            <Input
+                                id="medication_type"
+                                name="medication_type"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.medication_type" />
                         </div>
 
                         <div>
-                            <Label for="medication_dosage_schedule">Dosage and Schedule</Label>
-                            <Input id="medication_dosage_schedule" name="medication_dosage_schedule" maxlength="100" :class="fieldClass" />
-                            <InputError :message="errors.medication_dosage_schedule" />
+                            <Label for="medication_dosage_schedule"
+                                >Dosage and Schedule</Label
+                            >
+                            <Input
+                                id="medication_dosage_schedule"
+                                name="medication_dosage_schedule"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.medication_dosage_schedule"
+                            />
                         </div>
                     </div>
                 </div>
@@ -1269,43 +1497,94 @@ function copyCurrentAddress(event: Event): void {
                     </p>
 
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="chronic_conditions[]" value="Cancer" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="chronic_conditions[]"
+                                value="Cancer"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Cancer
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="chronic_conditions[]" value="Kidney Disease" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="chronic_conditions[]"
+                                value="Kidney Disease"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Kidney Disease
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="chronic_conditions[]" value="Liver Disease" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="chronic_conditions[]"
+                                value="Liver Disease"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Liver Disease
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="chronic_conditions[]" value="Chronic Respiratory Disease" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="chronic_conditions[]"
+                                value="Chronic Respiratory Disease"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Chronic Respiratory Disease
                         </label>
 
-                        <label class="flex items-center gap-2 text-sm text-slate-900">
-                            <input type="checkbox" name="chronic_conditions[]" value="Chronic Heart Disease" class="h-4 w-4 accent-red-700" />
+                        <label
+                            class="flex items-center gap-2 text-sm text-slate-900"
+                        >
+                            <input
+                                type="checkbox"
+                                name="chronic_conditions[]"
+                                value="Chronic Heart Disease"
+                                class="h-4 w-4 accent-red-700"
+                            />
                             Chronic Heart Disease
                         </label>
                     </div>
 
                     <div class="mt-4 grid gap-5 md:grid-cols-2">
                         <div>
-                            <Label for="cancer_type">Cancer Type (if applicable)</Label>
-                            <Input id="cancer_type" name="cancer_type" maxlength="100" :class="fieldClass" />
+                            <Label for="cancer_type"
+                                >Cancer Type (if applicable)</Label
+                            >
+                            <Input
+                                id="cancer_type"
+                                name="cancer_type"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
                             <InputError :message="errors.cancer_type" />
                         </div>
 
                         <div>
-                            <Label for="chronic_conditions_others">Other Chronic Conditions</Label>
-                            <Input id="chronic_conditions_others" name="chronic_conditions_others" maxlength="100" :class="fieldClass" />
-                            <InputError :message="errors.chronic_conditions_others" />
+                            <Label for="chronic_conditions_others"
+                                >Other Chronic Conditions</Label
+                            >
+                            <Input
+                                id="chronic_conditions_others"
+                                name="chronic_conditions_others"
+                                maxlength="100"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.chronic_conditions_others"
+                            />
                         </div>
                     </div>
                 </div>
@@ -1350,7 +1629,7 @@ function copyCurrentAddress(event: Event): void {
                             name="pertinent_information"
                             maxlength="255"
                             rows="4"
-                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600"
+                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
                             placeholder="Enter any other relevant information..."
                         ></textarea>
 
@@ -1370,8 +1649,9 @@ function copyCurrentAddress(event: Event): void {
                     </h2>
 
                     <p class="mt-1 text-sm text-slate-700">
-                        Please provide the following information if the learner has
-                        special needs or a diagnosed condition. All fields are optional.
+                        Please provide the following information if the learner
+                        has special needs or a diagnosed condition. All fields
+                        are optional.
                     </p>
                 </div>
 
@@ -1383,7 +1663,8 @@ function copyCurrentAddress(event: Event): void {
                         </Label>
 
                         <p class="mb-3 text-sm text-slate-700">
-                            Select all that apply. Select None if there is no diagnosed condition.
+                            Select all that apply. Select None if there is no
+                            diagnosed condition.
                         </p>
 
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1429,19 +1710,23 @@ function copyCurrentAddress(event: Event): void {
                                 type="text"
                                 maxlength="100"
                                 placeholder="Specify other diagnosis"
-                                class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600"
+                                class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
                             />
                         </div>
                     </div>
 
                     <!-- SHPCD Subtype -->
                     <div>
-                        <Label for="shpcd_subtype" class="font-semibold text-slate-900">
+                        <Label
+                            for="shpcd_subtype"
+                            class="font-semibold text-slate-900"
+                        >
                             SHPCD Subtype
                         </Label>
 
                         <p class="text-sm text-slate-700">
-                            Enter the subtype if applicable. Enter NONE if not applicable.
+                            Enter the subtype if applicable. Enter NONE if not
+                            applicable.
                         </p>
 
                         <input
@@ -1450,18 +1735,22 @@ function copyCurrentAddress(event: Event): void {
                             type="text"
                             maxlength="20"
                             placeholder="Enter subtype or NONE"
-                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600"
+                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
                         />
                     </div>
 
                     <!-- Visual Impairment Subtype -->
                     <div>
-                        <Label for="vi_subtype" class="font-semibold text-slate-900">
+                        <Label
+                            for="vi_subtype"
+                            class="font-semibold text-slate-900"
+                        >
                             Visual Impairment (VI) Subtype
                         </Label>
 
                         <p class="text-sm text-slate-700">
-                            Enter the subtype if applicable. Enter NONE if not applicable.
+                            Enter the subtype if applicable. Enter NONE if not
+                            applicable.
                         </p>
 
                         <input
@@ -1470,7 +1759,7 @@ function copyCurrentAddress(event: Event): void {
                             type="text"
                             maxlength="20"
                             placeholder="Enter subtype or NONE"
-                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600"
+                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
                         />
                     </div>
 
@@ -1495,7 +1784,10 @@ function copyCurrentAddress(event: Event): void {
                         </label>
 
                         <div class="mt-3">
-                            <Label for="manifestations_other" class="text-slate-900">
+                            <Label
+                                for="manifestations_other"
+                                class="text-slate-900"
+                            >
                                 Other Manifestations
                             </Label>
 
@@ -1505,14 +1797,17 @@ function copyCurrentAddress(event: Event): void {
                                 type="text"
                                 maxlength="100"
                                 placeholder="Specify manifestations"
-                                class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600"
+                                class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
                             />
                         </div>
                     </div>
 
                     <!-- PWD ID -->
                     <div>
-                        <Label for="has_pwd_id" class="font-semibold text-slate-900">
+                        <Label
+                            for="has_pwd_id"
+                            class="font-semibold text-slate-900"
+                        >
                             Does the learner have a PWD ID?
                         </Label>
 
@@ -1530,12 +1825,10 @@ function copyCurrentAddress(event: Event): void {
 
             <!-- Honeypot field: leave hidden -->
             <div
-                class="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
+                class="absolute top-auto left-[-9999px] h-px w-px overflow-hidden"
                 aria-hidden="true"
             >
-                <Label for="website">
-                    Website
-                </Label>
+                <Label for="website"> Website </Label>
 
                 <Input
                     id="website"
@@ -1547,7 +1840,9 @@ function copyCurrentAddress(event: Event): void {
             </div>
 
             <!-- Wizard Navigation -->
-            <div class="flex flex-col-reverse justify-between gap-3 sm:flex-row">
+            <div
+                class="flex flex-col-reverse justify-between gap-3 sm:flex-row"
+            >
                 <Button
                     v-if="currentStep > 1"
                     type="button"
