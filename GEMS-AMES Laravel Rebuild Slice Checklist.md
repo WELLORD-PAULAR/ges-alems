@@ -138,15 +138,15 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 2: Auth and roles (Lane B)
 
-- [ ] Username login (Fortify or starter kit), logout
-- [ ] Inactive accounts (`is_active = 0`) cannot log in
-- [ ] Login rate limiting on
-- [ ] Role middleware and Policies for Admin and Teacher
-- [ ] Post-login redirect by role (admin dashboard / teacher dashboard)
-- [ ] D5 handled so no role can get into a redirect loop
-- [ ] Seeded admin and teacher accounts for dev only, passwords from `.env`
-- [ ] Tests: login success/fail, inactive user, each role blocked from the other's pages
-- [ ] Parity check: same pages accessible to same roles as the old app
+- [x] Username login (Fortify or starter kit), logout
+- [x] Inactive accounts (`is_active = 0`) cannot log in
+- [x] Login rate limiting on
+- [x] Role middleware and Policies for Admin and Teacher
+- [x] Post-login redirect by role (admin dashboard / teacher dashboard)
+- [x] D5 handled so no role can get into a redirect loop
+- [x] Seeded admin and teacher accounts for dev only, passwords from `.env`
+- [x] Tests: login success/fail, inactive user, each role blocked from the other's pages
+- [x] Parity check: same pages accessible to same roles as the old app
 
 ### Prep notes
 
