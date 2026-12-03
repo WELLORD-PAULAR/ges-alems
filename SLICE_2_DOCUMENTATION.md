@@ -1,4 +1,5 @@
 # Slice 2 — Authentication and Roles
+
 ## Development and Troubleshooting Report
 
 **Project:** GES-ALEMS
@@ -25,6 +26,7 @@ The implementation also preserves email verification, two-factor authentication,
 ## 2. Implemented Features
 
 ### Authentication
+
 - Changed login to use email and password instead of a separate username.
 - Configured Laravel Fortify to authenticate using email.
 - Normalized email addresses to lowercase.
@@ -34,6 +36,7 @@ The implementation also preserves email verification, two-factor authentication,
 - Preserved logout and protected-route behavior.
 
 ### User Accounts and Database
+
 - Removed `username` from the User model's fillable attributes.
 - Created a new migration to remove the `username` column and its unique index.
 - Kept the historical migration unchanged.
@@ -41,6 +44,7 @@ The implementation also preserves email verification, two-factor authentication,
 - Added development Admin and Teacher accounts using passwords supplied through environment variables.
 
 ### Roles and Access Control
+
 - Added `EnsureUserHasRole` middleware.
 - Registered the role middleware alias in `bootstrap/app.php`.
 - Restricted the Admin dashboard to Admin users.
@@ -48,6 +52,7 @@ The implementation also preserves email verification, two-factor authentication,
 - Configured `/dashboard` to redirect users to their role-specific dashboard.
 
 ### Security and Compatibility
+
 - Preserved email verification.
 - Preserved two-factor authentication.
 - Preserved passkey functionality.
@@ -62,6 +67,7 @@ The implementation also preserves email verification, two-factor authentication,
 **Issue:** The application originally had a separate username field, but the intended login design uses email as the only identifier.
 
 **Fix:**
+
 - Updated Fortify configuration to use email.
 - Updated custom authentication logic to look up users by email.
 - Updated the login Vue page to display and submit an email field.
@@ -75,6 +81,7 @@ The implementation also preserves email verification, two-factor authentication,
 **Issue:** The legacy database still contains username information, even though the new application no longer uses a separate username field.
 
 **Fix:**
+
 - Kept the old legacy database structure supported.
 - Mapped legacy username information into the new user's name field.
 - Updated import tests to locate new users using email.
@@ -110,12 +117,14 @@ Result: 5 tests passed with 88 assertions.
 **Issue:** Dashboard routes needed to prevent users from accessing dashboards belonging to another role.
 
 **Fix:**
+
 - Added role middleware.
 - Registered the middleware alias.
 - Applied the appropriate middleware to Admin and Teacher routes.
 - Added role-based dashboard redirects.
 
 **Verification:**
+
 - Teacher attempting to access the Admin dashboard received HTTP 403.
 - Admin attempting to access the Teacher dashboard received HTTP 403.
 - A guest attempting to access a protected dashboard was redirected to login.
@@ -146,6 +155,7 @@ Added:
 `database/migrations/2026_11_24_163315_remove_username_from_users_table.php`
 
 The migration:
+
 - Drops the `users_username_unique` index.
 - Removes the `username` column.
 - Provides a rollback method that restores a nullable unique username column.
@@ -159,6 +169,7 @@ The migration was successfully applied using:
 ## 5. Important Files Changed
 
 ### Application
+
 - `app/Models/User.php`
 - `app/Providers/AppServiceProvider.php`
 - `app/Providers/FortifyServiceProvider.php`
@@ -169,33 +180,36 @@ The migration was successfully applied using:
 - `routes/web.php`
 
 ### Database
+
 - `database/migrations/2026_11_24_163315_remove_username_from_users_table.php`
 - `database/factories/UserFactory.php`
 - `database/seeders/DatabaseSeeder.php`
 - `database/seeders/DevUserSeeder.php`
 
 ### Frontend
+
 - `resources/js/pages/auth/Login.vue`
 - `resources/js/pages/settings/Profile.vue`
 - `resources/js/pages/admin/Dashboard.vue`
 - `resources/js/pages/teacher/Dashboard.vue`
 
 ### Tests
+
 - `tests/Feature/DashboardTest.php`
 - `tests/Feature/Legacy/LegacyImportTest.php`
 
 ## 6. Test Results
 
-| Test file | Result |
-|---|---:|
-| Legacy import | 5 passed, 88 assertions |
-| Authentication | 6 passed, 13 assertions |
-| Email verification | 7 passed, 18 assertions |
-| Two-factor challenge | 2 passed, 10 assertions |
-| Profile update | 7 passed, 30 assertions |
-| Security settings | 5 passed, 41 assertions |
-| Dashboard | 3 passed, 6 assertions |
-| Full test suite | 136 passed, 359 assertions |
+| Test file            |                     Result |
+| -------------------- | -------------------------: |
+| Legacy import        |    5 passed, 88 assertions |
+| Authentication       |    6 passed, 13 assertions |
+| Email verification   |    7 passed, 18 assertions |
+| Two-factor challenge |    2 passed, 10 assertions |
+| Profile update       |    7 passed, 30 assertions |
+| Security settings    |    5 passed, 41 assertions |
+| Dashboard            |     3 passed, 6 assertions |
+| Full test suite      | 136 passed, 359 assertions |
 
 **Final automated test result: 136 passed, 0 failures, 359 assertions.**
 
@@ -204,6 +218,7 @@ The migration was successfully applied using:
 Slice 2's implementation and automated testing are complete.
 
 The following have been verified:
+
 - Email-only authentication.
 - Inactive-account login restriction.
 - Login rate limiting.
@@ -222,4 +237,4 @@ The Intelephense warning remains an editor-only issue and did not prevent the te
 
 ---
 
-*End of Slice 2 documentation report.*
+_End of Slice 2 documentation report._
