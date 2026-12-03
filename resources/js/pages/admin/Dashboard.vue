@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 
 type DashboardCounts = {
@@ -14,6 +14,12 @@ defineProps<{
 }>();
 
 const modules = [
+    {
+        title: 'Masterlist',
+        description:
+            'View student records, customize CSV columns, and export enrollment data.',
+        href: '/admin/masterlist',
+    },
     {
         title: 'Subjects',
         description: 'Manage school subjects and offered terms.',

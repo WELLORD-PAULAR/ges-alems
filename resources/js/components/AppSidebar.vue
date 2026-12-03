@@ -4,6 +4,7 @@ import {
     BadgeCheck,
     BookOpen,
     ClipboardList,
+    FileSpreadsheet,
     FolderGit2,
     Layers,
     LayoutGrid,
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as assignmentsIndex } from '@/routes/admin/assignments';
+import { index as masterlistIndex } from '@/routes/admin/masterlist';
 import { index as sectioningIndex } from '@/routes/admin/sectioning';
 import { index as sectionsIndex } from '@/routes/admin/sections';
 import { index as subjectsIndex } from '@/routes/admin/subjects';
@@ -60,6 +62,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         : []),
     ...(isAdmin.value
         ? [
+              {
+                  title: 'Masterlist',
+                  href: masterlistIndex(),
+                  icon: FileSpreadsheet,
+              },
               {
                   title: 'Subjects',
                   href: subjectsIndex(),

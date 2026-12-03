@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AssignmentController;
+use App\Http\Controllers\Admin\MasterlistController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SectioningController;
 use App\Http\Controllers\Admin\SubjectController;
@@ -38,3 +39,9 @@ Route::delete('teachers/{teacher}/assignments', [AssignmentController::class, 'd
     ->name('teachers.assignments.destroy');
 Route::delete('sections/{section}/assignments', [AssignmentController::class, 'destroyForSection'])
     ->name('sections.assignments.destroy');
+
+Route::get('masterlist', [MasterlistController::class, 'index'])
+    ->name('masterlist.index');
+
+Route::get('masterlist/download', [MasterlistController::class, 'download'])
+    ->name('masterlist.download');
