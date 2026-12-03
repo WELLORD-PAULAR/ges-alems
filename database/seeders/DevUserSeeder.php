@@ -22,10 +22,15 @@ class DevUserSeeder extends Seeder
             return;
         }
 
-        $adminPassword = env('DEV_ADMIN_PASSWORD');
-        $teacherPassword = env('DEV_TEACHER_PASSWORD');
+        $adminPassword = config('dev-users.admin_password');
+        $teacherPassword = config('dev-users.teacher_password');
 
-        if (! $adminPassword || ! $teacherPassword) {
+        if (
+            ! is_string($adminPassword)
+            || ! is_string($teacherPassword)
+            || $adminPassword === ''
+            || $teacherPassword === ''
+        ) {
             throw new RuntimeException(
                 'DEV_ADMIN_PASSWORD and DEV_TEACHER_PASSWORD '
                 .'must be set in .env.'

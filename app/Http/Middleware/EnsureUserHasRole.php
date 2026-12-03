@@ -11,7 +11,7 @@ class EnsureUserHasRole
     /**
      * Handle an incoming request.
      *
-     * @param Closure(Request): Response $next
+     * @param  Closure(Request): Response  $next
      */
     public function handle(
         Request $request,
@@ -22,10 +22,6 @@ class EnsureUserHasRole
 
         if (! $user) {
             abort(401);
-        }
-
-        if (! $user->role) {
-            abort(403);
         }
 
         if (! in_array(
