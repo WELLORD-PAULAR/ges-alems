@@ -14,13 +14,11 @@ use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
- * @property Role $role
+ * @property Role|null $role
  */
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
-    /**
-     * @use HasFactory<UserFactory>
-     */
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
 
     use Notifiable;
