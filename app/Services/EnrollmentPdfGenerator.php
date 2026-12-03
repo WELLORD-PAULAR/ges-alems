@@ -24,7 +24,7 @@ class EnrollmentPdfGenerator
 
     private const PW = 210;    // A4 page width
 
-    private const W = 186;    // usable width  (210 - 12 - 12)
+    private const W = self::PW - self::L - self::R;    // usable width
 
     private const FS = 7;      // base font size
 
@@ -34,6 +34,9 @@ class EnrollmentPdfGenerator
 
     // ── Entry point ──────────────────────────────────────────────────────
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function generate(array $data): string
     {
         if (! class_exists('TCPDF')) {
@@ -47,6 +50,9 @@ class EnrollmentPdfGenerator
         return $pdf->Output($filename, 'S');
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function filename(array $data): string
     {
         return $this->buildFilename($data);
@@ -54,6 +60,9 @@ class EnrollmentPdfGenerator
 
     // ── Build all pages ──────────────────────────────────────────────────
 
+    /**
+     * @param  array<string, mixed>  $d
+     */
     private function buildPdf(array $d): \TCPDF
     {
         $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
@@ -81,6 +90,9 @@ class EnrollmentPdfGenerator
     //  ENROLLMENT — PAGE 1   (Sections 1-4)
     // ════════════════════════════════════════════════════════════════════
 
+    /**
+     * @param  array<string, mixed>  $d
+     */
     private function renderEnrollmentPage1(\TCPDF $pdf, array $d): void
     {
         $L = self::L;
@@ -230,8 +242,9 @@ class EnrollmentPdfGenerator
         $this->colHead($pdf, $L + 108, $ry, 78, 'Mother Tongue');
         $this->box($pdf, $d['mother_tongue_name'] ?? '', $L + 108, $ry + 3.5, 78, 5.5);
 
-        $isIP = ! empty($d['indigenous_group_name']) &&
-                ! in_array(strtoupper($d['indigenous_group_name'] ?? ''), ['NONE', 'N/A', 'NOT APPLICABLE', '']);
+        $indigenousGroupName = $d['indigenous_group_name'] ?? '';
+        $isIP = ! empty($indigenousGroupName) &&
+                ! in_array(strtoupper($indigenousGroupName), ['NONE', 'N/A', 'NOT APPLICABLE', '']);
         $ry += 7.5;
         $this->cb($pdf, $L + $p, $ry, 'Yes', $isIP, 13);
         $this->cb($pdf, $L + 20, $ry, 'No', ! $isIP, 13);
@@ -294,8 +307,9 @@ class EnrollmentPdfGenerator
         $y = $bY + 108 + 1;
         $pdf->Rect($L, $y, $W, 23, 'D');
 
-        $sameAddr = ($d['ca_barangay'] ?? '') !== '' &&
-                    ($d['ca_barangay'] ?? '') === ($d['pa_barangay'] ?? '') &&
+        $currentBarangay = $d['ca_barangay'] ?? '';
+        $sameAddr = $currentBarangay !== '' &&
+                    $currentBarangay === ($d['pa_barangay'] ?? '') &&
                     ($d['ca_municipality'] ?? '') === ($d['pa_municipality'] ?? '');
 
         $this->font($pdf, 'B', self::FSS);
@@ -381,6 +395,9 @@ class EnrollmentPdfGenerator
     //  ENROLLMENT — PAGE 2   (Sections 5-8 + Certification)
     // ════════════════════════════════════════════════════════════════════
 
+    /**
+     * @param  array<string, mixed>  $d
+     */
     private function renderEnrollmentPage2(\TCPDF $pdf, array $d): void
     {
         $L = self::L;
@@ -388,8 +405,9 @@ class EnrollmentPdfGenerator
         $y = 10;
 
         // ── Section 5 — Special Needs ─────────────────────────────────
-        $snep = ! empty($d['snep_a1_diagnosis']) &&
-                ! in_array(strtoupper($d['snep_a1_diagnosis'] ?? ''), ['NONE', '']);
+        $diagnosis = $d['snep_a1_diagnosis'] ?? '';
+        $snep = ! empty($diagnosis) &&
+                ! in_array(strtoupper($diagnosis), ['NONE', '']);
         $this->font($pdf, 'B', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(130, 5, '5. Is the Learner under the Special Needs Education Program?');
@@ -599,6 +617,9 @@ class EnrollmentPdfGenerator
     //  MEDICAL PAGE   (SHD Form 1 — exact match to official form)
     // ════════════════════════════════════════════════════════════════════
 
+    /**
+     * @param  array<string, mixed>  $d
+     */
     private function renderMedicalPage(\TCPDF $pdf, array $d): void
     {
         $L = self::L;
@@ -1059,6 +1080,9 @@ class EnrollmentPdfGenerator
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $d
+     */
     private function buildFilename(array $d): string
     {
         $name = preg_replace('/[^A-Za-z0-9_\-]/', '_',
