@@ -44,29 +44,34 @@ defineProps<{
         <div class="mb-6">
             <h2 class="text-lg font-semibold text-slate-900">Log in</h2>
 
-            <p class="mt-1 text-sm text-slate-500">
-                Enter your credentials to access your account.
-            </p>
-        </div>
+    <Form
+        v-bind="store.form()"
+        :reset-on-success="['password']"
+        v-slot="{ errors, processing }"
+        class="flex flex-col gap-6"
+    >
+        <div class="grid gap-6">
+            <!-- Email -->
+            <div class="grid gap-2">
+                <Label for="email"> Email </Label>
 
-        <!-- Passkey Verification -->
-        <div class="mb-5">
-            <PasskeyVerify />
-        </div>
+                <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    required
+                    v-focus
+                    :tabindex="1"
+                    autocomplete="email"
+                    placeholder="Enter your email"
+                />
 
-        <!-- Login Form -->
-        <Form
-            v-bind="store.form()"
-            :reset-on-success="['password']"
-            v-slot="{ errors, processing }"
-            class="flex flex-col gap-6"
-        >
-            <div class="grid gap-5">
-                <!-- Email -->
-                <div class="grid gap-2">
-                    <Label for="email" class="font-medium text-slate-700">
-                        Email address
-                    </Label>
+                <InputError :message="errors.email" />
+            </div>
+            <!-- Password -->
+            <div class="grid gap-2">
+                <div class="flex items-center justify-between">
+                    <Label for="password"> Password </Label>
 
                     <Input
                         id="email"
@@ -115,29 +120,13 @@ defineProps<{
                     <InputError :message="errors.password" />
                 </div>
 
-                <!-- Remember Me -->
-                <div class="flex items-center">
-                    <Label
-                        for="remember"
-                        class="flex cursor-pointer items-center gap-3 text-sm font-normal text-slate-600"
-                    >
-                        <Checkbox id="remember" name="remember" :tabindex="3" />
+            <!-- Remember me -->
+            <div class="flex items-center justify-between">
+                <Label for="remember" class="flex items-center space-x-3">
+                    <Checkbox id="remember" name="remember" :tabindex="3" />
 
-                        Remember me
-                    </Label>
-                </div>
-
-                <!-- Submit -->
-                <Button
-                    type="submit"
-                    class="mt-1 h-11 w-full bg-red-700 font-semibold text-white shadow-sm transition hover:bg-red-800 focus-visible:ring-red-700/30"
-                    :tabindex="4"
-                    :disabled="processing"
-                    data-test="login-button"
-                >
-                    <Spinner v-if="processing" />
-                    {{ processing ? 'Signing in...' : 'Sign in' }}
-                </Button>
+                    <span> Remember me </span>
+                </Label>
             </div>
 
             <!-- Registration -->
@@ -146,14 +135,7 @@ defineProps<{
             >
                 Don't have an account?
 
-                <TextLink
-                    :href="register()"
-                    :tabindex="6"
-                    class="font-semibold text-red-700 hover:text-red-800 hover:underline"
-                >
-                    Create an account
-                </TextLink>
-            </div>
-        </Form>
-    </div>
+            <TextLink :href="register()" :tabindex="5"> Sign up </TextLink>
+        </div>
+    </Form>
 </template>

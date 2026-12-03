@@ -82,19 +82,21 @@ const optionClass = 'bg-white text-slate-800';
 <template>
     <Head title="Teacher Dashboard" />
 
-    <div class="min-h-full space-y-8 bg-slate-50 p-6 text-slate-900 sm:p-8">
-        <!-- Dashboard Header -->
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-                Teacher Dashboard
-            </h1>
+    <div class="p-6">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold">Teacher Dashboard</h1>
 
             <p class="mt-1 text-sm text-slate-500">
                 View students enrolled in your assigned sections.
             </p>
+        </div>
 
-            <p class="mt-2 text-sm font-medium text-slate-700">
-                School Year: {{ schoolYear }}
+        <div class="rounded-lg border p-6">
+            <h2 class="text-lg font-semibold">Teacher Area</h2>
+
+            <p class="mt-2 text-sm text-muted-foreground">
+                Student verification and teacher features will be added in later
+                slices.
             </p>
         </div>
 
