@@ -31,6 +31,7 @@ function statusPayload(Enrollment $enrollment, ?string $status, array $overrides
 
 test('a teacher cannot change a status, even by sending the field by hand', function () {
     $enrollment = Enrollment::factory()->create(['verification' => VerificationStatus::Processing]);
+    assignTeacherToEnrollment($this->teacher, $enrollment);
 
     $this->actingAs($this->teacher)
         ->put(route('verification.update', $enrollment), statusPayload($enrollment, 'VERIFIED'))
@@ -42,6 +43,7 @@ test('a teacher cannot change a status, even by sending the field by hand', func
 
 test('a teacher can still save details, with the status left out, blank or unchanged', function (?string $status) {
     $enrollment = Enrollment::factory()->create(['verification' => VerificationStatus::Verified]);
+    assignTeacherToEnrollment($this->teacher, $enrollment);
 
     $this->actingAs($this->teacher)
         ->put(route('verification.update', $enrollment), statusPayload($enrollment, $status, [
@@ -234,6 +236,7 @@ test('a student who is coming back is not placed back in a section', function ()
 
 test('changing the grade level clears a section that no longer fits', function () {
     $enrollment = verifPlaced(VerificationStatus::Verified, GradeLevel::Grade3);
+    assignTeacherToEnrollment($this->teacher, $enrollment);
 
     $this->actingAs($this->teacher)
         ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
@@ -265,6 +268,7 @@ test('changing the school year clears a section that no longer fits', function (
 
 test('other edits keep the section and write nothing to the audit log', function () {
     $enrollment = verifPlaced(VerificationStatus::Verified, GradeLevel::Grade3);
+    assignTeacherToEnrollment($this->teacher, $enrollment);
     $sectionId = $enrollment->section_id;
 
     $this->actingAs($this->teacher)
@@ -345,6 +349,8 @@ test('the recent changes on the edit page read clearly, newest first, and stop a
             'created_at' => now()->subDays(13 - $day),
         ]);
     }
+
+    assignTeacherToEnrollment($this->teacher, $enrollment);
 
     $this->actingAs($this->teacher)
         ->get(route('verification.edit', $enrollment))

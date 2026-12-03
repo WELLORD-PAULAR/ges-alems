@@ -2,6 +2,8 @@
 
 One checklist per vertical slice. A slice is done only when every box in it is ticked, including tests and the parity check against the old app. Each slice = one branch = one PR.
 
+**Status reconciled 4 Dec 2026:** Slice 3–10 implementation and automated-test items below reflect the merged code. Manual parity checks remain unchecked where no side-by-side evidence is recorded. Slice 12 repository hardening is implemented; production cutover tasks remain operational.
+
 ## How the team works
 
 - [ ] Repo created, branch protection on `main`, PRs need 1 review
@@ -122,7 +124,7 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 **Still manual**
 
-- Confirm the provisional status-transition table in `VerificationStatus` before Slice 4 begins (decision D7).
+- Status transitions are agreed and tested in `VerificationStatus`; no remaining decision is recorded for D7.
 - Point the legacy connection at the real MySQL database on a dev machine with the old app running read-only, then re-run the import and compare counts.
 - Push the Slice 1 branch and open the PR; merge Slice 0 and Slice 1 before Lanes B/C start.
 
@@ -156,30 +158,30 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 - **Watch out:** a `PARENT` account bounces between the two dashboards forever. Decision D5 settles this.
 - **Test with:** the access matrix below, as a data-driven test.
 
-| Area                                                                               | Admin               | Teacher | Guest |
-| ---------------------------------------------------------------------------------- | ------------------- | ------- | ----- |
-| Enrollment form                                                                    | yes                 | yes     | yes   |
-| Verification list and edit                                                         | yes                 | yes     | no    |
-| PDF download                                                                       | yes                 | yes     | no    |
-| Teacher dashboard                                                                  | redirected to admin | yes     | no    |
-| Admin dashboard, sectioning, sections, subjects, teachers, assignments, masterlist | yes                 | no      | no    |
+| Area                                                                               | Admin               | Teacher                 | Guest |
+| ---------------------------------------------------------------------------------- | ------------------- | ----------------------- | ----- |
+| Enrollment form                                                                    | yes                 | yes                     | yes   |
+| Verification list and edit                                                         | yes                 | yes (assigned sections) | no    |
+| PDF download                                                                       | yes                 | yes (assigned sections) | no    |
+| Teacher dashboard                                                                  | redirected to admin | yes                     | no    |
+| Admin dashboard, sectioning, sections, subjects, teachers, assignments, masterlist | yes                 | no                      | no    |
 
 ## Slice 3: Public enrollment form (Lane B)
 
-- [ ] Route and controller for the public form, plus success page
-- [ ] `StoreEnrollmentRequest` validates every field server-side (LRN, dates, enums, required fields)
-- [ ] Section 1 Enrollment details (grade, LRN, school year, last school)
-- [ ] Section 2 Personal information (name, birth date, sex, mother tongue, religion, indigenous group, 4Ps)
-- [ ] Section 3 Address (current and permanent, copy-address button)
-- [ ] Section 4 Medical (allergies, conditions, surgery, treatment, comorbidities)
-- [ ] Section 5 Parents/guardian (father, mother, guardian, emergency contact)
-- [ ] Section 6 Special needs (diagnosis, sub-types, manifestations, PWD ID)
-- [ ] Uppercase-on-input and searchable selects working
-- [ ] Lookup endpoint (`/lookups/{type}`) authenticated or throttled, no stack traces in errors
-- [ ] All 5 records saved in one DB transaction, new enrollments start as `PROCESSING`
-- [ ] Throttling and honeypot on the form
-- [ ] "Fill Dummy Data" removed (or only in local env)
-- [ ] Tests: valid submit, each validation rule, rollback if a child record fails
+- [x] Route and controller for the public form, plus success page
+- [x] `StoreEnrollmentRequest` validates every field server-side (LRN, dates, enums, required fields)
+- [x] Section 1 Enrollment details (grade, LRN, school year, last school)
+- [x] Section 2 Personal information (name, birth date, sex, mother tongue, religion, indigenous group, 4Ps)
+- [x] Section 3 Address (current and permanent, copy-address button)
+- [x] Section 4 Medical (allergies, conditions, surgery, treatment, comorbidities)
+- [x] Section 5 Parents/guardian (father, mother, guardian, emergency contact)
+- [x] Section 6 Special needs (diagnosis, sub-types, manifestations, PWD ID)
+- [x] Uppercase-on-input and searchable selects working
+- [x] Lookup endpoint (`/lookups/{type}`) authenticated or throttled, no stack traces in errors
+- [x] All 5 records saved in one DB transaction, new enrollments start as `PROCESSING`
+- [x] Throttling and honeypot on the form
+- [x] "Fill Dummy Data" removed (or only in local env)
+- [x] Tests: valid submit, each validation rule, rollback if a child record fails
 - [ ] Parity check: submit the same sample on old and new app, compare saved data
 
 ### Prep notes
@@ -194,16 +196,16 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 4: Verification workflow (Lane C)
 
-- [ ] List page with status tabs and counts (all 7 statuses)
-- [ ] Filters: grade level, school year, search by name/LRN
-- [ ] Sorting on columns, pagination
-- [ ] Edit form loads all 5 record groups for one student
-- [ ] Update saves all 5 record groups in one transaction
-- [ ] Status change allowed only to valid next statuses (rules written down and agreed)
-- [ ] Blank/unknown status shown as pending, same as old app
-- [ ] Audit log records who changed status and when
-- [ ] Only Teacher and Admin can access
-- [ ] Tests: status transitions, update persistence, access control
+- [x] List page with status tabs and counts (all 7 statuses)
+- [x] Filters: grade level, school year, search by name/LRN
+- [x] Sorting on columns, pagination
+- [x] Edit form loads all 5 record groups for one student
+- [x] Update saves all 5 record groups in one transaction
+- [x] Status change allowed only to valid next statuses (rules written down and agreed)
+- [x] Blank/unknown status shown as pending, same as old app
+- [x] Audit log records who changed status and when
+- [x] Only Teacher and Admin can access; teachers are limited to assigned sections
+- [x] Tests: status transitions, update persistence, access control
 - [ ] Parity check: edit the same record on both apps, compare results
 
 ### Prep notes
@@ -213,20 +215,20 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 - **Edit form payload:** enrollment, address, medical, parents and special needs together. Multi-select fields come back as arrays.
 - **Old save rules:** 23 enrollment fields are whitelisted. Child records are updated if they exist and inserted if not. An invalid status is silently ignored.
 - **Watch out:** the old code skips empty values, so a field can never be cleared. Decide to allow clearing. Return a validation error for an invalid status instead of ignoring it.
-- **Access:** Teacher and Admin.
+- **Access:** Admin, and Teachers assigned to the enrollment's section for its school year.
 - **Test with:** edit then reload shows all five groups, clearing a field persists, an invalid status is rejected, and saving creates a missing child record.
 
 ## Slice 5: Sections and sectioning (Lane C)
 
-- [ ] Section CRUD (name, grade level, school year) with validation
-- [ ] Cannot delete a section that still has students or assignments
-- [ ] Sectioning screen with grade tabs and student list
-- [ ] Assign one student to a section
-- [ ] Bulk assign and save all
-- [ ] Section must match the student's grade level
-- [ ] Filter by verification status and search by name
-- [ ] Admin only
-- [ ] Tests: CRUD, bulk assign, grade mismatch rejected
+- [x] Section CRUD (name, grade level, school year) with validation
+- [x] Cannot delete a section that still has students or assignments
+- [x] Sectioning screen with grade tabs and student list
+- [x] Assign one student to a section
+- [x] Bulk assign and save all
+- [x] Section must match the student's grade level
+- [x] Filter by verification status and search by name
+- [x] Admin only
+- [x] Tests: CRUD, bulk assign, grade mismatch rejected
 - [ ] Parity check: same students and sections as the old sectioning screen
 
 ### Prep notes
@@ -240,11 +242,12 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 6: Subjects (Lane C)
 
-- [ ] Subject CRUD (code, name, offered term or all terms)
-- [ ] Unique subject code
-- [ ] Cannot delete a subject that is assigned to a teacher
-- [ ] Term labels come from `config/school.php`
-- [ ] Admin only, tests for CRUD and uniqueness
+- [x] Subject CRUD (code, name, offered term or all terms)
+- [x] Unique subject code
+- [x] Cannot delete a subject that is assigned to a teacher
+- [x] Term labels come from `config/school.php`
+- [x] Admin only, tests for CRUD and uniqueness
+- [ ] Parity check: compare term filters, all-term subjects and CRUD behavior with the old app
 
 ### Prep notes
 
@@ -256,11 +259,12 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 7: Teachers (Lane C)
 
-- [ ] Teacher CRUD (first, middle, last name, employee number)
-- [ ] Link each teacher to a user account with the Teacher role
-- [ ] Option to create the login account at the same time
-- [ ] Cannot delete a teacher that still has assignments
-- [ ] Admin only, tests for CRUD and linking
+- [x] Teacher CRUD (first, middle, last name, employee number)
+- [x] Link each teacher to a user account with the Teacher role
+- [x] Option to create the login account at the same time
+- [x] Cannot delete a teacher that still has assignments
+- [x] Admin only, tests for CRUD and linking
+- [ ] Parity check: compare teacher records and assignment protections with the old app
 
 ### Prep notes
 
@@ -273,12 +277,13 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 8: Teacher assignments (Lane C)
 
-- [ ] Assignment CRUD (teacher, subject, section, school year, term)
-- [ ] Duplicate assignment rejected (unique index plus friendly message)
-- [ ] Term must be 1 to 3, school year format validated
-- [ ] List filters by school year and term, default is the current school year from config
-- [ ] Delete by assignment, by teacher, and by section (fix the old broken bulk deletes)
-- [ ] Admin only, tests for all of the above
+- [x] Assignment CRUD (teacher, subject, section, school year, term)
+- [x] Duplicate assignment rejected (unique index plus friendly message)
+- [x] Term must be 1 to 3, school year format validated
+- [x] List filters by school year and term, default is the current school year from config
+- [x] Delete by assignment, by teacher, and by section (fix the old broken bulk deletes)
+- [x] Admin only, tests for all of the above
+- [ ] Parity check: compare assignment filters and actions with the old app
 
 ### Prep notes
 
@@ -291,12 +296,12 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 9: Dashboards (Lane B)
 
-- [ ] Admin dashboard: total, pending, verified, rejected counts
-- [ ] Admin dashboard links to every admin module
-- [ ] Teacher dashboard: students grouped by Verified / Pending / Rejected, sorted by grade
-- [ ] Teacher dashboard filters (grade, status)
-- [ ] D4 applied (all students or only assigned sections)
-- [ ] Tests for counts and grouping
+- [x] Admin dashboard: total, pending, verified, rejected counts
+- [x] Admin dashboard links to every admin module
+- [x] Teacher dashboard: students grouped by Verified / Pending / Rejected, sorted by grade
+- [x] Teacher dashboard filters (grade, status)
+- [x] D4 applied (only assigned sections)
+- [x] Tests for counts and grouping
 
 ### Prep notes
 
@@ -309,16 +314,16 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 10: Masterlist export (Lane B)
 
-- [ ] Column picker grouped by category (personal, learning, status, address, parents, medical, special needs)
-- [ ] Column whitelist enforced server-side (no raw column names from the request)
-- [ ] Section filter
-- [ ] Lookup ids exported as names (mother tongue, religion, indigenous group)
-- [ ] Summary totals: 4Ps beneficiaries
-- [ ] Summary totals: indigenous group, mother tongue, religion, each split male/female
-- [ ] CSV streamed (no memory blowup), filename with timestamp
-- [ ] Enrollment date uses a real created-at column, not an auto-updating one
-- [ ] Admin only
-- [ ] Tests with a small fixture and known expected counts
+- [x] Column picker grouped by category (personal, learning, status, address, parents, medical, special needs)
+- [x] Column whitelist enforced server-side (no raw column names from the request)
+- [x] Section filter
+- [x] Lookup ids exported as names (mother tongue, religion, indigenous group)
+- [x] Summary totals: 4Ps beneficiaries
+- [x] Summary totals: indigenous group, mother tongue, religion, each split male/female
+- [x] CSV streamed (no memory blowup), filename with timestamp
+- [x] Enrollment date uses a real created-at column, not an auto-updating one
+- [x] Admin only
+- [x] Tests with a small fixture and known expected counts
 - [ ] Parity check: same filters on old and new app give the same CSV totals
 
 ### Prep notes
@@ -355,10 +360,11 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 12: Hardening and cutover (Lane A)
 
-- [ ] Medical and special-needs fields encrypted or access restricted
-- [ ] Audit log covers medical data views
-- [ ] Custom error pages, debug off in production
-- [ ] Debug files, `composer.phar`, committed `vendor/` not carried over
+- [x] Medical and special-needs fields access restricted to admins and teachers assigned to the enrollment's section
+- [x] Audit log covers medical data views, PDFs and sensitive masterlist exports
+- [x] Custom error pages added; application and example configuration default to `APP_DEBUG=false`
+- [ ] Confirm deployed production environment has `APP_DEBUG=false`
+- [x] Debug files and `composer.phar` absent; `vendor/` ignored and untracked
 - [ ] Backups scheduled and a restore tested
 - [ ] Parity checklist from the old app fully reviewed (every screen and action)
 - [ ] Staff walkthrough and sign-off
@@ -370,7 +376,11 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 - **Before the final import:** freeze the old app (read-only), take a backup of the old database and of the new one, run `--dry-run` and read the reject report.
 - **After the import:** reconcile counts per table and per status, compare masterlist totals on both systems, and spot-check about 20 students.
-- **Security clean-up:** rotate the two seeded passwords (admin and teacher), delete `debug_status.php` and `inspect_status_values.php`, set `APP_DEBUG=false`, keep real data out of the repo.
+- **Security clean-up:** rotate the two seeded passwords (admin and teacher), confirm `debug_status.php` and `inspect_status_values.php` remain absent, verify production uses `APP_DEBUG=false`, and keep real data out of the repo.
 - **Privacy:** the data includes minors' medical and special-needs records. Restrict who can open those fields and check the old git remote is private.
 - **Rollback plan:** keep the old app available read-only for an agreed number of days, and write down who decides to switch back.
 - **Test with:** a full dress rehearsal on a copy of production data at least one day before cutover.
+
+### Slice 12 status (4 Dec 2026)
+
+Repository hardening is implemented: assigned-section authorization now applies to teacher verification lists, edits, updates and PDFs; medical/special-needs access is audited; custom error pages are present; and the example environment defaults debug off. The remaining unchecked items require production infrastructure, a real-data rehearsal, or staff decisions and must be completed before cutover.

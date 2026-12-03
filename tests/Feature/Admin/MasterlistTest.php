@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\IndigenousGroup;
 use App\Models\MotherTongue;
@@ -298,4 +299,21 @@ test('CSV export protects spreadsheet formulas from execution', function () {
     $lines = preg_split('/\r\n|\r|\n/', trim($csv));
 
     expect(str_getcsv($lines[1]))->toBe(["'=1+1"]);
+});
+
+test('CSV exports log access when medical or special-needs columns are selected', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.masterlist.download', [
+            'school_year' => $this->year,
+            'columns' => ['medical.allergy_food', 'special_needs.diagnosis'],
+        ]))
+        ->assertOk();
+
+    $log = AuditLog::query()->sole();
+
+    expect($log->user_id)->toBe($this->admin->id)
+        ->and($log->enrollment_id)->toBeNull()
+        ->and($log->event)->toBe(AuditLog::EVENT_MEDICAL_DATA_VIEWED)
+        ->and($log->meta['access_point'])->toBe('admin.masterlist.download')
+        ->and($log->meta['columns'])->toBe(['medical.allergy_food', 'special_needs.diagnosis']);
 });

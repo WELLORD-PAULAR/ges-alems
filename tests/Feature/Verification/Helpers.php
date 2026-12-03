@@ -9,6 +9,9 @@ use App\Enums\GradeLevel;
 use App\Enums\VerificationStatus;
 use App\Models\Enrollment;
 use App\Models\Section;
+use App\Models\Teacher;
+use App\Models\TeacherAssignment;
+use App\Models\User;
 
 /**
  * A complete, valid form for an enrollment as it stands. Override any group's
@@ -59,5 +62,27 @@ function verifPlaced(VerificationStatus $status, GradeLevel $grade = GradeLevel:
         'grade_level' => $grade,
         'section_id' => $section->id,
         'verification' => $status,
+    ]);
+}
+
+function assignTeacherToEnrollment(User $user, Enrollment $enrollment): void
+{
+    $section = $enrollment->section_id === null
+        ? Section::factory()
+            ->forGrade($enrollment->grade_level)
+            ->forSchoolYear($enrollment->school_year)
+            ->create()
+        : $enrollment->section()->firstOrFail();
+
+    if ($enrollment->section_id === null) {
+        $enrollment->update(['section_id' => $section->id]);
+    }
+
+    $teacher = Teacher::factory()->create(['user_id' => $user->id]);
+
+    TeacherAssignment::factory()->create([
+        'teacher_id' => $teacher->id,
+        'section_id' => $section->id,
+        'school_year' => $enrollment->school_year,
     ]);
 }

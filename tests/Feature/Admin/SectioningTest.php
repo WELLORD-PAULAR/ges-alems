@@ -2,6 +2,7 @@
 
 use App\Enums\GradeLevel;
 use App\Enums\VerificationStatus;
+use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\Section;
 use App\Models\Student;
@@ -279,6 +280,8 @@ test('an admin can verify a processing enrollment', function () {
 
     expect($enrollment->fresh()->verification)
         ->toBe(VerificationStatus::Verified);
+    expect(AuditLog::query()->sole()->event)
+        ->toBe(AuditLog::EVENT_STATUS_CHANGED);
 });
 
 test('an admin can reject a processing enrollment', function () {

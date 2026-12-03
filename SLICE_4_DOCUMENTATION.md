@@ -228,28 +228,16 @@ Everything else uses the Slice 1 tables: the students, enrollments, address, par
 - **A group that is sent replaces that group.** The form always sends everything, so nothing is lost by accident.
 - **Old stored values are never dropped by an edit.** They show as extra choices and are accepted.
 - **Editing is a page, not a pop-up.** It is simpler and can be linked to.
-- **The audit log covers status changes and section clearing,** as the checklist asks, not every field edit.
+- **The audit log covers status changes and section clearing,** as the checklist asks, not every field edit. Slice 12 also records when medical and special-needs data is viewed or exported, without storing those values in the log.
 
 ## 11. Open Items and Notes for Other Lanes
 
-- **Lane B (tracking): the sectioning `review` action goes around the status rules.** Slice 9's `PUT /admin/sectioning/{enrollment}/review`, in `SectioningController`, sets a student to Verified or Rejected directly. It writes no audit entry and keeps its own copy of the rules. It should call `EnrollmentUpdater::changeStatus()` from this slice instead. That applies the agreed rules, clears the section when a student leaves, and writes the same audit entry as the edit form. A call looks like this:
-
-    ```php
-    try {
-        $result = $updater->changeStatus($enrollment, VerificationStatus::from($status), $user);
-    } catch (StatusChangeNotAllowed $exception) {
-        Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
-
-        return back();
-    }
-    ```
-
-    `$result['status_changed']` is false when the student already had that status, so the toast should say so instead of reporting a change. Lane B's slice should be built after Slice 4 merges, or stacked on it.
+- **Resolved in Slice 12: the sectioning `review` action now uses `EnrollmentUpdater::changeStatus()`.** The `PUT /admin/sectioning/{enrollment}/review` endpoint applies the shared status-transition rules and writes the same audit entry as the verification edit form. Feature coverage asserts that this action is audited.
 
 - **Lane A (tracking): the `audit_logs` migration is in this slice.** Slice 1 did not create an audit table, and the team agreed it would be added here as an overlook from Lane A. The migration, model and factory are in this PR, so Lane A should review the table design before it merges: the columns, the nullable links set to null on delete, and the indexes. A later change to its shape needs a new migration. The migration's own comment records this.
 - **School year helpers (tidy-up for later).** Lane A's `App\Support\SchoolYear` checks the format and normalizes old spellings. The `App\Rules\SchoolYear` validation rule (Slice 8) adds the consecutive-years check, and `SectionRequest` (Slice 5) still has its own copy of that check. They do not clash. A later clean-up could make the rule use the helper for the format check, and make `SectionRequest` use the rule.
 - **Parity check.** Unlike Slices 5 to 8, the old verification page can run against the old database dump, because its tables exist there. This is the one slice where a real side-by-side is possible. Compare the status counts, search, sorting, and editing and saving each group, using the differences in section 5.
-- **What teachers see.** Teachers see every enrollment on this page, as in the old app. Slices 9 and 10 limit a teacher's other views to their own sections. Confirm with the school that this page should stay open to all.
+- **What teachers see.** Slice 12 applies D4 to verification: teachers see and edit only enrollments in sections assigned to them for that school year. Admins retain access to every enrollment.
 - **Checklist.** Tick the Slice 4 boxes when the PR is merged.
 - **Shared files.** `AppSidebar.vue` and `routes/web.php` are shared with the other slices, so expect small merge conflicts.
 

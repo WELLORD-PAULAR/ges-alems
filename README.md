@@ -124,3 +124,17 @@ choose the report path.
 Old typo'd columns are renamed during import: `ca_provice` →
 `current_province`, `pi__attended_early_learning_program_name` →
 `attended_early_learning_program_name`, `pa_zip_code` → `permanent_zip_code`.
+
+## Production hardening
+
+Medical and special-needs data is available only through the authenticated
+verification and PDF routes for admins and teachers, and through the admin-only
+masterlist export. Reads and exports of these fields are recorded in
+`audit_logs` without copying the medical values into the log.
+
+For production, set `APP_ENV=production` and `APP_DEBUG=false`, provide a unique
+`APP_KEY`, serve the app over HTTPS, and enable secure session cookies. The
+`.env.example` uses `APP_DEBUG=false` as the safe default; local developers can
+override it in their untracked `.env`. Complete the backup/restore rehearsal,
+legacy-data reconciliation, staff sign-off and rollback plan in the slice
+checklist before switching traffic.
