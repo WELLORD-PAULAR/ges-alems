@@ -6,7 +6,6 @@ use App\Enums\GradeLevel;
 use App\Models\TeacherAssignment;
 use App\Support\SchoolYear;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -79,7 +78,10 @@ class DashboardController extends Controller
                 'students.extension',
             ])
             ->get()
-            ->map(fn (object $student): array => $this->formatStudent($student));
+            ->map(function (object $student): array {
+                /** @var object{id: int|string, grade_level: string|null, verification: string|null, section_name: string|null, first_name: string|null, middle_name: string|null, last_name: string|null, extension: string|null} $student */
+                return $this->formatStudent($student);
+            });
 
         // Keep only the three dashboard groups.
         $students = $students->filter(
@@ -137,6 +139,16 @@ class DashboardController extends Controller
     /**
      * Normalize legacy database values before passing them to Vue.
      *
+     * @param object{
+     *     id: int|string,
+     *     grade_level: string|null,
+     *     verification: string|null,
+     *     section_name: string|null,
+     *     first_name: string|null,
+     *     middle_name: string|null,
+     *     last_name: string|null,
+     *     extension: string|null
+     * } $student
      * @return array{
      *     id: int,
      *     grade: string|null,

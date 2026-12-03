@@ -380,26 +380,6 @@ function removeForSection(): void {
                             name="subject_id"
                             required
                             :class="selectClass"
-                            {{ year }}
-                        </option>
-                    </select>
-                </div>
-
-                <div class="grid gap-1">
-                    <Label for="f_term">Term</Label>
-                    <select
-                        id="f_term"
-                        :value="
-                            filters.term === null ? '' : String(filters.term)
-                        "
-                        :class="selectClass"
-                        @change="onFilter('term', $event)"
-                    >
-                        <option value="">All terms</option>
-                        <option
-                            v-for="term in terms"
-                            :key="term.value"
-                            :value="String(term.value)"
                         >
                             <option value="">Select a subject</option>
                             <option
@@ -648,19 +628,6 @@ function removeForSection(): void {
                             {{ sectionTotal }} assignment(s)
                         </Button>
                     </div>
-                            {{ subject.code }} - {{ subject.name }}
-                        </option>
-                    </select>
-                </div>
-
-                <div class="flex items-end">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        @click="clearFilters"
-                    >
-                        Reset filters
-                    </Button>
                 </div>
 
                 <div

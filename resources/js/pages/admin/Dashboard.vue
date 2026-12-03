@@ -64,7 +64,7 @@ const modules = [
             <p class="mt-2 text-sm text-muted-foreground">
                 Admin-only dashboard. Modules will be added in later slices.
             </p>
-        </section>
+        </div>
 
         <section class="space-y-4">
             <div>

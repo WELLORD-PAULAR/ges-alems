@@ -184,19 +184,6 @@ function remove(section: SectionRow): void {
                             </option>
                         </select>
                         <InputError :message="errors.school_year" />
-                            {{ year }}
-                        </option>
-                    </select>
-                    <InputError :message="errors.school_year" />
-                    <p
-                        v-if="editing && inUse(editing)"
-                        class="text-xs text-muted-foreground"
-                    >
-                        The grade level and school year are locked while
-                        students or assignments use this section. You can still
-                        rename it.
-                    </p>
-                </div>
 
                         <p
                             v-if="editing && inUse(editing)"
