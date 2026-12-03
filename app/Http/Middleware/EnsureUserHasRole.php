@@ -24,10 +24,6 @@ class EnsureUserHasRole
             abort(401);
         }
 
-        if (! $user->role) {
-            abort(403);
-        }
-
         if (! in_array(
             $user->role->value,
             $roles,
