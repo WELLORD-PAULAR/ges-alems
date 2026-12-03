@@ -98,9 +98,7 @@ const modules = [
                         {{ module.description }}
                     </p>
 
-                    <p class="mt-4 text-sm font-medium text-red-600">
-                        Open module ->
-                    </p>
+                    <p class="mt-4 text-sm font-medium">Open module →</p>
                 </Link>
             </div>
         </section>

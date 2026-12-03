@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentLookupController;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -20,7 +21,12 @@ Route::inertia('/', 'Welcome')
 */
 
 Route::get('/dashboard', function (Request $request) {
+    /** @var User|null $user */
     $user = $request->user();
+
+    if (! $user) {
+        abort(401);
+    }
 
     return redirect(
         $user->role->homePath()
@@ -68,6 +74,7 @@ Route::middleware([
 
     });
 
+require __DIR__.'/verification.php';
 require __DIR__.'/settings.php';
 
 /*

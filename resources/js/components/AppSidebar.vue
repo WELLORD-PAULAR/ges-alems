@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    BadgeCheck,
     BookOpen,
     ClipboardList,
     FileSpreadsheet,
@@ -32,10 +33,17 @@ import { index as sectioningIndex } from '@/routes/admin/sectioning';
 import { index as sectionsIndex } from '@/routes/admin/sections';
 import { index as subjectsIndex } from '@/routes/admin/subjects';
 import { index as teachersIndex } from '@/routes/admin/teachers';
+import { index as verificationIndex } from '@/routes/verification';
 import type { NavItem } from '@/types';
 
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user.role === 'admin');
+// Teachers and admins both work with enrollment verification.
+const isStaff = computed(
+    () =>
+        page.props.auth.user.role === 'admin' ||
+        page.props.auth.user.role === 'teacher',
+);
 
 const mainNavItems = computed<NavItem[]>(() => [
     {
@@ -43,6 +51,15 @@ const mainNavItems = computed<NavItem[]>(() => [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    ...(isStaff.value
+        ? [
+              {
+                  title: 'Verification',
+                  href: verificationIndex(),
+                  icon: BadgeCheck,
+              },
+          ]
+        : []),
     ...(isAdmin.value
         ? [
               {
