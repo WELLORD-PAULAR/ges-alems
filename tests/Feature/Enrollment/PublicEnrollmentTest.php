@@ -3,10 +3,9 @@
 use App\Enums\VerificationStatus;
 use App\Models\Enrollment;
 use App\Models\Student;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * @param  array<string, mixed>  $overrides

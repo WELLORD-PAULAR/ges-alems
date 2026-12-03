@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\GradeLevel;
 use App\Enums\Sex;
-use App\Enums\VerificationStatus;
 use App\Models\Enrollment;
 use App\Models\Section;
 use App\Support\SchoolYear;
@@ -13,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MasterlistController
@@ -96,9 +95,7 @@ class MasterlistController
             'enrollment.grade_level' => [
                 'label' => 'Grade Level',
                 'group' => 'learning',
-                'value' => fn (Enrollment $e) => $e->grade_level instanceof GradeLevel
-                    ? $e->grade_level->label()
-                    : $e->grade_level,
+                'value' => fn (Enrollment $e) => $e->grade_level->label(),
             ],
             'enrollment.section' => [
                 'label' => 'Section',
@@ -155,9 +152,7 @@ class MasterlistController
             'enrollment.verification' => [
                 'label' => 'Verification Status',
                 'group' => 'status',
-                'value' => fn (Enrollment $e) => $e->verification instanceof VerificationStatus
-                    ? $e->verification->label()
-                    : $e->verification,
+                'value' => fn (Enrollment $e) => $e->verification->label(),
             ],
             'enrollment.created_at' => [
                 'label' => 'Enrollment Date',
@@ -497,7 +492,7 @@ class MasterlistController
         ));
     }
 
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $schoolYears = $this->availableSchoolYears();
 
@@ -516,9 +511,7 @@ class MasterlistController
             ->map(fn (Section $section) => [
                 'id' => $section->id,
                 'name' => $section->name,
-                'grade_level' => $section->grade_level instanceof GradeLevel
-                    ? $section->grade_level->label()
-                    : $section->grade_level,
+                'grade_level' => $section->grade_level->label(),
             ]);
 
         if ($sectionId !== null && ! $sections->contains('id', (int) $sectionId)) {
@@ -636,6 +629,9 @@ class MasterlistController
         ]);
     }
 
+    /**
+     * @return Builder<Enrollment>
+     */
     private function filteredQuery(string $schoolYear, ?int $sectionId): Builder
     {
         return Enrollment::query()
@@ -650,9 +646,9 @@ class MasterlistController
      * @return array{
      *     total: int,
      *     fourPsBeneficiaries: int,
-     *     indigenousGroups: array,
-     *     motherTongues: array,
-     *     religions: array
+     *     indigenousGroups: list<array{name: string, male: int, female: int, total: int}>,
+     *     motherTongues: list<array{name: string, male: int, female: int, total: int}>,
+     *     religions: list<array{name: string, male: int, female: int, total: int}>
      * }
      */
     private function summary(string $schoolYear, ?int $sectionId): array
@@ -691,6 +687,8 @@ class MasterlistController
     /**
      * Lookup table and foreign-key names are fixed by the controller.
      *
+     * @param  'indigenous_groups'|'mother_tongues'|'religions'  $lookupTable
+     * @param  'indigenous_group_id'|'mother_tongue_id'|'religion_id'  $foreignKey
      * @return list<array{name: string, male: int, female: int, total: int}>
      */
     private function genderBreakdown(
@@ -707,7 +705,11 @@ class MasterlistController
                 $sectionId !== null,
                 fn ($query) => $query->where('enrollments.section_id', $sectionId),
             )
-            ->selectRaw("COALESCE({$lookupTable}.name, 'Not specified') as name")
+            ->selectRaw(match ($lookupTable) {
+                'indigenous_groups' => "COALESCE(indigenous_groups.name, 'Not specified') as name",
+                'mother_tongues' => "COALESCE(mother_tongues.name, 'Not specified') as name",
+                'religions' => "COALESCE(religions.name, 'Not specified') as name",
+            })
             ->selectRaw(
                 'SUM(CASE WHEN students.sex = ? THEN 1 ELSE 0 END) as male_count',
                 [Sex::Male->value],
@@ -721,17 +723,17 @@ class MasterlistController
             ->orderBy("{$lookupTable}.name")
             ->get();
 
-        return $rows->map(function ($row) {
+        return array_values($rows->map(function ($row): array {
             $male = (int) $row->male_count;
             $female = (int) $row->female_count;
 
             return [
-                'name' => $row->name,
+                'name' => (string) $row->name,
                 'male' => $male,
                 'female' => $female,
                 'total' => (int) $row->total_count,
             ];
-        })->all();
+        })->all());
     }
 
     /**
