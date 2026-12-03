@@ -12,6 +12,8 @@ use App\Models\IndigenousGroup;
 use App\Models\MotherTongue;
 use App\Models\Religion;
 use App\Models\User;
+use App\Services\EnrollmentAccess;
+use App\Services\EnrollmentMedicalDataAudit;
 use App\Services\EnrollmentUpdater;
 use App\Support\EnrollmentOptions;
 use BackedEnum;
@@ -47,8 +49,11 @@ class VerificationController extends Controller
      * sorted by any column. The tab counts follow the other filters, so they
      * always add up to what the filters would show with no tab chosen.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, EnrollmentAccess $enrollmentAccess): Response
     {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
         $status = VerificationStatus::tryFrom($this->text($request->query('status')) ?? '');
         $grade = GradeLevel::tryFrom($this->text($request->query('grade')) ?? '');
         $sex = Sex::tryFrom($this->text($request->query('sex')) ?? '');
@@ -65,8 +70,8 @@ class VerificationController extends Controller
             fn (string $term): bool => $term !== '',
         )), 0, 5);
 
-        $filtered = function () use ($grade, $schoolYear, $sex, $terms): Builder {
-            return Enrollment::query()
+        $filtered = function () use ($grade, $schoolYear, $sex, $terms, $user, $enrollmentAccess): Builder {
+            $query = Enrollment::query()
                 ->join('students', 'students.id', '=', 'enrollments.student_id')
                 ->when($grade, fn (Builder $query, GradeLevel $grade) => $query->where('enrollments.grade_level', $grade->value))
                 ->when($schoolYear, fn (Builder $query, string $year) => $query->where('enrollments.school_year', $year))
@@ -83,6 +88,8 @@ class VerificationController extends Controller
                         });
                     }
                 });
+
+            return $enrollmentAccess->constrain($query, $user);
         };
 
         $counts = $filtered()
@@ -153,15 +160,27 @@ class VerificationController extends Controller
             'total' => array_sum(array_column($statuses, 'count')),
             'grades' => GradeLevel::options(),
             'sexes' => Sex::options(),
-            'schoolYears' => Enrollment::query()->distinct()->orderByDesc('school_year')->pluck('school_year'),
+            'schoolYears' => $enrollmentAccess
+                ->constrain(Enrollment::query(), $user)
+                ->distinct()
+                ->orderByDesc('school_year')
+                ->pluck('school_year'),
         ]);
     }
 
-    public function edit(Request $request, Enrollment $enrollment): Response
-    {
+    public function edit(
+        Request $request,
+        Enrollment $enrollment,
+        EnrollmentMedicalDataAudit $medicalDataAudit,
+        EnrollmentAccess $enrollmentAccess,
+    ): Response {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+        abort_unless($enrollmentAccess->canView($user, $enrollment), 403);
+
         $enrollment->load(['student', 'section', 'address', 'parents', 'medical', 'specialNeeds']);
 
-        $isAdmin = $request->user()?->isAdmin() === true;
+        $isAdmin = $user->isAdmin();
         $current = $enrollment->verification;
 
         $history = AuditLog::query()
@@ -183,6 +202,8 @@ class VerificationController extends Controller
                 ];
             })
             ->values();
+
+        $medicalDataAudit->recordView($user, $enrollment, 'verification.edit');
 
         return Inertia::render('verification/Edit', [
             'enrollment' => [
@@ -219,8 +240,12 @@ class VerificationController extends Controller
         ]);
     }
 
-    public function update(UpdateEnrollmentRequest $request, Enrollment $enrollment, EnrollmentUpdater $updater): RedirectResponse
-    {
+    public function update(
+        UpdateEnrollmentRequest $request,
+        Enrollment $enrollment,
+        EnrollmentUpdater $updater,
+        EnrollmentAccess $enrollmentAccess,
+    ): RedirectResponse {
         /** @var array<string, mixed> $data */
         $data = $request->validated();
 
@@ -228,6 +253,7 @@ class VerificationController extends Controller
 
         // The request's authorize() already guarantees a signed-in admin or teacher.
         abort_unless($user instanceof User, 403);
+        abort_unless($enrollmentAccess->canView($user, $enrollment), 403);
 
         $result = $updater->update($enrollment, $data, $user);
 
@@ -237,6 +263,10 @@ class VerificationController extends Controller
                 ? __('Enrollment updated. The student\'s section was cleared.')
                 : __('Enrollment updated.'),
         ]);
+
+        if ($user->isTeacher() && $result['section_cleared']) {
+            return to_route('verification.index');
+        }
 
         return to_route('verification.edit', $enrollment);
     }
@@ -295,6 +325,10 @@ class VerificationController extends Controller
 
         if ($log->event === AuditLog::EVENT_SECTION_CLEARED) {
             return sprintf('Section %s was cleared because the grade level or school year changed.', $log->old_value);
+        }
+
+        if ($log->event === AuditLog::EVENT_MEDICAL_DATA_VIEWED) {
+            return 'Medical and special-needs data viewed.';
         }
 
         return $log->event;

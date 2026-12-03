@@ -2,6 +2,7 @@
 
 use App\Enums\GradeLevel;
 use App\Enums\VerificationStatus;
+use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\EnrollmentAddress;
 use App\Models\EnrollmentMedical;
@@ -51,6 +52,7 @@ test('the edit page carries every group, and an admin can change the status', fu
 
 test('a teacher sees the page but is not offered any status choices', function () {
     $enrollment = Enrollment::factory()->create();
+    assignTeacherToEnrollment($this->teacher, $enrollment);
 
     $this->actingAs($this->teacher)
         ->get(route('verification.edit', $enrollment))
@@ -58,6 +60,36 @@ test('a teacher sees the page but is not offered any status choices', function (
         ->assertInertia(fn (Assert $page) => $page
             ->where('canChangeStatus', false)
             ->where('statusOptions', []));
+});
+
+test('opening an enrollment edit logs access to medical and special-needs data', function () {
+    $enrollment = Enrollment::factory()->create();
+    assignTeacherToEnrollment($this->teacher, $enrollment);
+
+    $this->actingAs($this->teacher)
+        ->get(route('verification.edit', $enrollment))
+        ->assertOk();
+
+    $log = AuditLog::query()->sole();
+
+    expect($log->user_id)->toBe($this->teacher->id)
+        ->and($log->enrollment_id)->toBe($enrollment->id)
+        ->and($log->event)->toBe(AuditLog::EVENT_MEDICAL_DATA_VIEWED)
+        ->and($log->meta['access_point'])->toBe('verification.edit');
+});
+
+test('a teacher cannot view or update an enrollment outside assigned sections', function () {
+    $enrollment = Enrollment::factory()->create();
+
+    $this->actingAs($this->teacher)
+        ->get(route('verification.edit', $enrollment))
+        ->assertForbidden();
+
+    $this->actingAs($this->teacher)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment))
+        ->assertForbidden();
+
+    expect(AuditLog::query()->count())->toBe(0);
 });
 
 test('groups with no record yet still open with empty values', function () {
@@ -96,13 +128,21 @@ test('teachers and admins can both save the student and enrollment details', fun
     $user = $role === 'admin' ? $this->admin : $this->teacher;
     $enrollment = Enrollment::factory()->create(['grade_level' => GradeLevel::Grade3]);
 
+    if ($role === 'teacher') {
+        assignTeacherToEnrollment($user, $enrollment);
+    }
+
     $this->actingAs($user)
         ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
             'student' => ['first_name' => 'Anna', 'middle_name' => 'Dela', 'sex' => 'FEMALE', 'birth_date' => '2015-03-01'],
             'enrollment' => ['grade_level' => '4', 'lrn' => '123456789012'],
         ]))
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('verification.edit', $enrollment));
+        ->assertRedirect(
+            $role === 'teacher'
+                ? route('verification.index')
+                : route('verification.edit', $enrollment),
+        );
 
     $student = $enrollment->student->refresh();
     $enrollment->refresh();

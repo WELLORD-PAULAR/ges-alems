@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Sex;
 use App\Models\Enrollment;
 use App\Models\Section;
+use App\Models\User;
+use App\Services\EnrollmentMedicalDataAudit;
 use App\Support\SchoolYear;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -551,7 +553,7 @@ class MasterlistController
         ]);
     }
 
-    public function download(Request $request): StreamedResponse
+    public function download(Request $request, EnrollmentMedicalDataAudit $medicalDataAudit): StreamedResponse
     {
         $definitions = $this->columns();
         $allowedColumns = array_keys($definitions);
@@ -579,6 +581,30 @@ class MasterlistController
         }
 
         $selectedColumns = $validated['columns'];
+        $sensitiveColumns = array_values(array_filter(
+            $selectedColumns,
+            fn (string $column): bool => in_array(
+                $definitions[$column]['group'],
+                ['medical', 'special_needs'],
+                true,
+            ),
+        ));
+
+        if ($sensitiveColumns !== []) {
+            $user = $request->user();
+            abort_unless($user instanceof User, 403);
+
+            $medicalDataAudit->recordView(
+                $user,
+                null,
+                'admin.masterlist.download',
+                [
+                    'school_year' => $schoolYear,
+                    'section_id' => $sectionId,
+                    'columns' => $sensitiveColumns,
+                ],
+            );
+        }
 
         $query = $this->filteredQuery($schoolYear, $sectionId)
             ->with([

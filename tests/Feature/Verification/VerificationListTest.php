@@ -7,6 +7,8 @@ use App\Http\Controllers\VerificationController;
 use App\Models\Enrollment;
 use App\Models\Section;
 use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\TeacherAssignment;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -69,6 +71,30 @@ test('guests are redirected to the login page', function () {
 test('both admins and teachers can open the list', function () {
     $this->actingAs($this->admin)->get(route('verification.index'))->assertOk();
     $this->actingAs($this->teacher)->get(route('verification.index'))->assertOk();
+});
+
+test('teacher list only includes enrollments from assigned sections', function () {
+    $teacher = Teacher::factory()->create(['user_id' => $this->teacher->id]);
+    $section = Section::factory()->forGrade(GradeLevel::Grade3)->create();
+    $assigned = verifEnrollment('Assigned', 'Student', GradeLevel::Grade3, [
+        'section_id' => $section->id,
+    ]);
+    verifEnrollment('Unassigned', 'Student', GradeLevel::Grade3, [
+        'school_year' => '2025-2026',
+    ]);
+
+    TeacherAssignment::factory()->create([
+        'teacher_id' => $teacher->id,
+        'section_id' => $section->id,
+        'school_year' => $section->school_year,
+    ]);
+
+    $this->actingAs($this->teacher)
+        ->get(route('verification.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('enrollments', fn ($rows) => collect($rows)->pluck('id')->all() === [$assigned->id])
+            ->where('schoolYears', fn ($years) => collect($years)->all() === [$assigned->school_year])
+            ->where('total', 1));
 });
 
 /*

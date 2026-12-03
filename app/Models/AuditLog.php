@@ -38,6 +38,8 @@ class AuditLog extends Model
 
     public const EVENT_SECTION_CLEARED = 'enrollment.section_cleared';
 
+    public const EVENT_MEDICAL_DATA_VIEWED = 'enrollment.medical_data_viewed';
+
     /** A log entry is written once and never edited. */
     public const UPDATED_AT = null;
 

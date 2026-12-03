@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\GradeLevel;
 use App\Enums\VerificationStatus;
+use App\Exceptions\StatusChangeNotAllowed;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignSectionRequest;
 use App\Http\Requests\Admin\BulkAssignSectionsRequest;
 use App\Models\Enrollment;
 use App\Models\Section;
+use App\Models\User;
+use App\Services\EnrollmentUpdater;
 use App\Services\SectionAssigner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -93,28 +96,29 @@ class SectioningController extends Controller
         ]);
     }
 
-    public function review(Request $request, Enrollment $enrollment): RedirectResponse
+    public function review(Request $request, Enrollment $enrollment, EnrollmentUpdater $updater): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:VERIFIED,REJECTED'],
         ]);
 
-        $currentStatus = VerificationStatus::normalize(
-            $enrollment->getRawOriginal('verification')
-        );
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
 
-        if ($currentStatus !== VerificationStatus::Processing) {
+        try {
+            $updater->changeStatus(
+                $enrollment,
+                VerificationStatus::from($validated['status']),
+                $user,
+            );
+        } catch (StatusChangeNotAllowed $exception) {
             Inertia::flash('toast', [
                 'type' => 'error',
-                'message' => __('Only pending enrollments can be reviewed.'),
+                'message' => __($exception->getMessage()),
             ]);
 
             return back();
         }
-
-        $enrollment->update([
-            'verification' => VerificationStatus::from($validated['status']),
-        ]);
 
         Inertia::flash('toast', [
             'type' => 'success',
