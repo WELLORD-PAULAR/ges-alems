@@ -147,10 +147,7 @@ function remove(teacher: TeacherRow): void {
                     Login account: {{ editing.email }}
                 </p>
 
-                <fieldset
-                    v-else
-                    class="space-y-3 rounded-lg border p-3"
-                >
+                <fieldset v-else class="space-y-3 rounded-lg border p-3">
                     <legend class="px-1 text-sm font-medium">
                         Login account
                     </legend>
@@ -301,7 +298,9 @@ function remove(teacher: TeacherRow): void {
                                         type="button"
                                         size="sm"
                                         variant="destructive"
-                                        :disabled="teacher.assignments_count > 0"
+                                        :disabled="
+                                            teacher.assignments_count > 0
+                                        "
                                         :title="
                                             teacher.assignments_count > 0
                                                 ? 'Has assignments, so it cannot be deleted'

@@ -24,12 +24,12 @@ The submission is validated server-side and stored using the existing GES-AMES d
 
 The following routes were added to `routes/web.php`:
 
-| Method | URL | Purpose | Route name |
-|---|---|---|---|
-| GET | `/enroll` | Display the public enrollment form | `enrollment.create` |
-| POST | `/enroll` | Validate and submit an enrollment | `enrollment.store` |
-| GET | `/enroll/success` | Display the successful-submission page | `enrollment.success` |
-| GET | `/lookups/{type}` | Provide lookup data for the form | `enrollment.lookups.show` |
+| Method | URL               | Purpose                                | Route name                |
+| ------ | ----------------- | -------------------------------------- | ------------------------- |
+| GET    | `/enroll`         | Display the public enrollment form     | `enrollment.create`       |
+| POST   | `/enroll`         | Validate and submit an enrollment      | `enrollment.store`        |
+| GET    | `/enroll/success` | Display the successful-submission page | `enrollment.success`      |
+| GET    | `/lookups/{type}` | Provide lookup data for the form       | `enrollment.lookups.show` |
 
 The enrollment POST route uses `throttle:5,1`.
 
@@ -252,32 +252,32 @@ The project checklist file was modified as part of this work:
 
 The official checklist should still be compared line-by-line with the current implementation before declaring every official Slice 3 requirement complete.
 
-| Checklist area | Reported status | Evidence / notes |
-|---|---|---|
-| Public enrollment page route | **Completed** | `GET /enroll` |
-| Public enrollment submission route | **Completed** | `POST /enroll`, throttled |
-| Enrollment success route/page | **Completed** | `GET /enroll/success` and `Success.vue` |
-| Lookup endpoint | **Completed** | `GET /lookups/{type}`, throttled |
-| Dedicated enrollment controller | **Completed** | `EnrollmentController.php` |
-| Dedicated lookup controller | **Completed** | `EnrollmentLookupController.php` |
-| Dedicated Form Request validation | **Completed** | `StoreEnrollmentRequest.php` |
-| Transactional creation of related enrollment records | **Completed** | Student, enrollment, address, parent, medical, and special-needs records |
-| Server-controlled school year/status/section/encoded-by values | **Completed** | Covered by enrollment feature tests |
-| Public layout | **Completed** | `PublicLayout.vue` |
-| Six-step enrollment wizard | **Completed** | `Create.vue`; progress reads `Step X of 6` |
-| Searchable enrollment lookups | **Completed** | Mother Tongue, Religion, Indigenous Group |
-| Automatic uppercase text input behavior | **Completed** | Ordinary text inputs and textareas |
-| Enrollment success screen | **Completed** | `Success.vue` |
-| Public landing page enrollment/staff links | **Completed** | `Welcome.vue` |
-| Public form styling | **Completed** | `app.css` and `Input.vue` |
-| Enrollment feature tests | **Completed** | 14 passed, 107 assertions |
-| Transaction rollback test | **Completed** | Dedicated rollback test passed |
-| Full project test suite | **Completed** | 285 passed, 1,179 assertions |
-| Frontend production build | **Completed** | `npm run build` succeeded |
-| Basic manual browser functionality | **Completed** | User confirmed the implementation works |
-| Full responsive walkthrough across screen sizes | **Not verified** | No complete responsive QA record captured |
-| Official Slice 3 checklist fully reconciled | **Not verified** | Inspect every original checklist item |
-| Commit and remote push | **Pending** | Must be completed after final Git review |
+| Checklist area                                                 | Reported status  | Evidence / notes                                                         |
+| -------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
+| Public enrollment page route                                   | **Completed**    | `GET /enroll`                                                            |
+| Public enrollment submission route                             | **Completed**    | `POST /enroll`, throttled                                                |
+| Enrollment success route/page                                  | **Completed**    | `GET /enroll/success` and `Success.vue`                                  |
+| Lookup endpoint                                                | **Completed**    | `GET /lookups/{type}`, throttled                                         |
+| Dedicated enrollment controller                                | **Completed**    | `EnrollmentController.php`                                               |
+| Dedicated lookup controller                                    | **Completed**    | `EnrollmentLookupController.php`                                         |
+| Dedicated Form Request validation                              | **Completed**    | `StoreEnrollmentRequest.php`                                             |
+| Transactional creation of related enrollment records           | **Completed**    | Student, enrollment, address, parent, medical, and special-needs records |
+| Server-controlled school year/status/section/encoded-by values | **Completed**    | Covered by enrollment feature tests                                      |
+| Public layout                                                  | **Completed**    | `PublicLayout.vue`                                                       |
+| Six-step enrollment wizard                                     | **Completed**    | `Create.vue`; progress reads `Step X of 6`                               |
+| Searchable enrollment lookups                                  | **Completed**    | Mother Tongue, Religion, Indigenous Group                                |
+| Automatic uppercase text input behavior                        | **Completed**    | Ordinary text inputs and textareas                                       |
+| Enrollment success screen                                      | **Completed**    | `Success.vue`                                                            |
+| Public landing page enrollment/staff links                     | **Completed**    | `Welcome.vue`                                                            |
+| Public form styling                                            | **Completed**    | `app.css` and `Input.vue`                                                |
+| Enrollment feature tests                                       | **Completed**    | 14 passed, 107 assertions                                                |
+| Transaction rollback test                                      | **Completed**    | Dedicated rollback test passed                                           |
+| Full project test suite                                        | **Completed**    | 285 passed, 1,179 assertions                                             |
+| Frontend production build                                      | **Completed**    | `npm run build` succeeded                                                |
+| Basic manual browser functionality                             | **Completed**    | User confirmed the implementation works                                  |
+| Full responsive walkthrough across screen sizes                | **Not verified** | No complete responsive QA record captured                                |
+| Official Slice 3 checklist fully reconciled                    | **Not verified** | Inspect every original checklist item                                    |
+| Commit and remote push                                         | **Pending**      | Must be completed after final Git review                                 |
 
 ---
 

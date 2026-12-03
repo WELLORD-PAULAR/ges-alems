@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -22,10 +21,14 @@ defineOptions({
 
                 <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
                     Welcome to the
-                    <span class="text-primary">Enrollment Management System</span>
+                    <span class="text-primary"
+                        >Enrollment Management System</span
+                    >
                 </h1>
 
-                <p class="max-w-xl text-lg leading-relaxed text-muted-foreground">
+                <p
+                    class="max-w-xl text-lg leading-relaxed text-muted-foreground"
+                >
                     A convenient way to submit student enrollment information
                     and manage school enrollment records.
                 </p>
@@ -79,8 +82,8 @@ defineOptions({
                         <div>
                             <h3 class="font-semibold">Enrollment Processing</h3>
                             <p class="mt-1 text-sm text-muted-foreground">
-                                Submitted enrollment records can be reviewed
-                                and processed by authorized staff.
+                                Submitted enrollment records can be reviewed and
+                                processed by authorized staff.
                             </p>
                         </div>
                     </div>
@@ -94,8 +97,8 @@ defineOptions({
                         <div>
                             <h3 class="font-semibold">School Management</h3>
                             <p class="mt-1 text-sm text-muted-foreground">
-                                Authorized users can access the system's
-                                school management features.
+                                Authorized users can access the system's school
+                                management features.
                             </p>
                         </div>
                     </div>

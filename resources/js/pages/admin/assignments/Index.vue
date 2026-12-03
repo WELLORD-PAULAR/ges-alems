@@ -112,14 +112,17 @@ function resetForm(): void {
     formKey.value++;
 }
 
-function applyFilters(
-    changes: Partial<Record<keyof Filters, string>>,
-): void {
+function applyFilters(changes: Partial<Record<keyof Filters, string>>): void {
     const merged: Record<string, string> = {
         school_year: props.filters.school_year,
     };
 
-    for (const key of ['term', 'teacher_id', 'section_id', 'subject_id'] as const) {
+    for (const key of [
+        'term',
+        'teacher_id',
+        'section_id',
+        'subject_id',
+    ] as const) {
         const current = props.filters[key];
 
         if (current !== null) {
@@ -422,7 +425,9 @@ function removeForSection(): void {
                     <Label for="f_term">Term</Label>
                     <select
                         id="f_term"
-                        :value="filters.term === null ? '' : String(filters.term)"
+                        :value="
+                            filters.term === null ? '' : String(filters.term)
+                        "
                         :class="selectClass"
                         @change="onFilter('term', $event)"
                     >
@@ -507,7 +512,11 @@ function removeForSection(): void {
                 </div>
 
                 <div class="flex items-end">
-                    <Button type="button" variant="outline" @click="clearFilters">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="clearFilters"
+                    >
                         Reset filters
                     </Button>
                 </div>
