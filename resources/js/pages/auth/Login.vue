@@ -86,6 +86,14 @@ defineProps<{
                     />
 
                     <InputError :message="errors.email" />
+                    <TextLink
+                        v-if="canResetPassword"
+                        :href="request()"
+                        class="text-sm"
+                        :tabindex="5"
+                    >
+                        Forgot your password?
+                    </TextLink>
                 </div>
 
                 <!-- Password -->
@@ -134,6 +142,14 @@ defineProps<{
                 class="border-t border-slate-100 pt-5 text-center text-sm text-slate-500"
             >
                 Don't have an account?
+
+                Log in
+            </Button>
+        </div>
+
+        <!-- Registration -->
+        <div class="text-center text-sm text-muted-foreground">
+            Don't have an account?
 
             <TextLink :href="register()" :tabindex="5"> Sign up </TextLink>
         </div>

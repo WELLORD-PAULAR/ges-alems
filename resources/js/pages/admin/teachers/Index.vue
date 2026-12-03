@@ -128,6 +128,49 @@ function remove(teacher: TeacherRow): void {
                         />
                         <InputError :message="errors.first_name" />
                     </div>
+                <div class="grid gap-2">
+                    <Label for="middle_name">Middle name</Label>
+                    <Input
+                        id="middle_name"
+                        name="middle_name"
+                        :default-value="editing?.middle_name ?? ''"
+                        maxlength="50"
+                    />
+                    <InputError :message="errors.middle_name" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="last_name">Last name</Label>
+                    <Input
+                        id="last_name"
+                        name="last_name"
+                        :default-value="editing?.last_name ?? ''"
+                        required
+                        maxlength="50"
+                    />
+                    <InputError :message="errors.last_name" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="employee_no">Employee number</Label>
+                    <Input
+                        id="employee_no"
+                        name="employee_no"
+                        :default-value="editing?.employee_no ?? ''"
+                        maxlength="30"
+                        placeholder="Optional, must be unique"
+                    />
+                    <InputError :message="errors.employee_no" />
+                </div>
+
+                <p v-if="editing" class="text-sm text-muted-foreground">
+                    Login account: {{ editing.email }}
+                </p>
+
+                <fieldset v-else class="space-y-3 rounded-lg border p-3">
+                    <legend class="px-1 text-sm font-medium">
+                        Login account
+                    </legend>
 
                     <div class="grid gap-2">
                         <Label
@@ -469,5 +512,43 @@ function remove(teacher: TeacherRow): void {
                 </div>
             </section>
         </div>
+                            <td class="px-4 py-2">{{ teacher.full_name }}</td>
+                            <td class="px-4 py-2 font-mono">
+                                {{ teacher.employee_no ?? '-' }}
+                            </td>
+                            <td class="px-4 py-2">{{ teacher.email }}</td>
+                            <td class="px-4 py-2">
+                                <div class="flex justify-end gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        @click="editing = teacher"
+                                    >
+                                        Edit
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="destructive"
+                                        :disabled="
+                                            teacher.assignments_count > 0
+                                        "
+                                        :title="
+                                            teacher.assignments_count > 0
+                                                ? 'Has assignments, so it cannot be deleted'
+                                                : undefined
+                                        "
+                                        @click="remove(teacher)"
+                                    >
+                                        Delete
+                                    </Button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </template>

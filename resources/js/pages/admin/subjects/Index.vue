@@ -263,6 +263,30 @@ function remove(subject: SubjectRow): void {
                                             subject.offered_term === null
                                                 ? 'outline'
                                                 : 'secondary'
+                                    {{ subject.term_label }}
+                                </Badge>
+                            </td>
+                            <td class="px-4 py-2">
+                                <div class="flex justify-end gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        @click="editing = subject"
+                                    >
+                                        Edit
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="destructive"
+                                        :disabled="
+                                            subject.assignments_count > 0
+                                        "
+                                        :title="
+                                            subject.assignments_count > 0
+                                                ? 'Assigned to a teacher, so it cannot be deleted'
+                                                : undefined
                                         "
                                         class="!text-black"
                                         style="color: #000000"

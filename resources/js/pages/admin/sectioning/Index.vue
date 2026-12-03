@@ -392,6 +392,39 @@ function reviewStudent(
                 <table class="w-full text-sm">
                     <thead
                         class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
+            There are no sections for this grade in {{ schoolYear }} yet. Add
+            them on the Sections page first.
+        </p>
+
+        <div class="overflow-x-auto rounded-lg border">
+            <table class="w-full text-sm">
+                <thead class="bg-muted/50 text-left text-muted-foreground">
+                    <tr>
+                        <th class="px-4 py-2 font-medium">Student</th>
+                        <th class="px-4 py-2 font-medium">LRN</th>
+                        <th class="px-4 py-2 font-medium">Status</th>
+                        <th class="px-4 py-2 font-medium">Section</th>
+                        <th class="px-4 py-2 text-right font-medium">Save</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-if="visibleStudents.length === 0">
+                        <td
+                            colspan="5"
+                            class="px-4 py-6 text-center text-muted-foreground"
+                        >
+                            No students found for these filters.
+                        </td>
+                    </tr>
+                    <tr
+                        v-for="student in visibleStudents"
+                        :key="student.enrollment_id"
+                        class="border-t align-top"
+                        :class="
+                            rowErrors[student.enrollment_id]
+                                ? 'bg-destructive/5'
+                                : ''
+                        "
                     >
                         <tr>
                             <th class="px-5 py-3 font-semibold">Student</th>

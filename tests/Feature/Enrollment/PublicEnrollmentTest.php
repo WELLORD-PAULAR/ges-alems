@@ -2,7 +2,10 @@
 
 use App\Enums\VerificationStatus;
 use App\Models\Enrollment;
+use App\Models\EnrollmentMedical;
+use App\Models\EnrollmentSpecialNeed;
 use App\Models\Student;
+use Illuminate\Database\QueryException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -192,6 +195,90 @@ test('the honeypot field must remain empty', function () {
 
 it('rolls back the entire enrollment when saving special needs fails', function () {
     // Simulate a database failure when inserting special needs.
+/*
+|--------------------------------------------------------------------------
+| Medical and special needs persistence
+|--------------------------------------------------------------------------
+*/
+
+test('medical and special needs information is saved correctly', function () {
+    $this->post(route('enrollment.store'), enrollmentPayload([
+        // Section 5: Medical information
+        'allergy_medicine' => 'Penicillin',
+        'allergy_pollen' => 'Grass pollen',
+        'allergy_food' => 'Peanuts',
+        'allergy_others' => 'Dust',
+
+        'medical_conditions' => ['ASTHMA', 'OTHER'],
+        'medical_conditions_others' => 'Seasonal respiratory condition',
+
+        'surgery_date' => '2020-03-01',
+        'surgery_hospital' => 'Baguio General Hospital',
+        'surgery_body_part' => 'Left arm',
+
+        'medication_type' => 'Inhaler',
+        'medication_dosage_schedule' => 'Twice daily',
+
+        'chronic_conditions' => ['DIABETES'],
+        'cancer_type' => 'Not applicable',
+        'chronic_conditions_others' => 'Additional chronic condition',
+
+        'exposed_to_covid' => '1',
+        'pertinent_information' => 'Additional medical information',
+
+        // Section 6: Special needs information
+        'diagnosis' => ['ADHD', 'LD'],
+        'shpcd_subtype' => 'NONE',
+        'vi_subtype' => 'NONE',
+        'manifestations' => ['Difficulty concentrating'],
+        'has_pwd_id' => '1',
+    ]))
+        ->assertRedirect(route('enrollment.success'))
+        ->assertSessionHasNoErrors();
+
+    $enrollment = Enrollment::query()->firstOrFail();
+
+    $medical = EnrollmentMedical::query()
+        ->where('enrollment_id', $enrollment->id)
+        ->firstOrFail();
+
+    $specialNeeds = EnrollmentSpecialNeed::query()
+        ->where('enrollment_id', $enrollment->id)
+        ->firstOrFail();
+
+    // Verify Section 5: Medical information
+    expect($medical->allergy_medicine)->toBe('Penicillin')
+        ->and($medical->allergy_pollen)->toBe('Grass pollen')
+        ->and($medical->allergy_food)->toBe('Peanuts')
+        ->and($medical->allergy_others)->toBe('Dust')
+        ->and($medical->medical_conditions)->toBe(['ASTHMA', 'OTHER'])
+        ->and($medical->medical_conditions_others)->toBe('Seasonal respiratory condition')
+        ->and($medical->surgery_date->toDateString())->toBe('2020-03-01')
+        ->and($medical->surgery_hospital)->toBe('Baguio General Hospital')
+        ->and($medical->surgery_body_part)->toBe('Left arm')
+        ->and($medical->medication_type)->toBe('Inhaler')
+        ->and($medical->medication_dosage_schedule)->toBe('Twice daily')
+        ->and($medical->chronic_conditions)->toBe(['DIABETES'])
+        ->and($medical->cancer_type)->toBe('Not applicable')
+        ->and($medical->chronic_conditions_others)->toBe('Additional chronic condition')
+        ->and($medical->exposed_to_covid)->toBeTrue()
+        ->and($medical->pertinent_information)->toBe('Additional medical information');
+
+    // Verify Section 6: Special needs information
+    expect($specialNeeds->diagnosis)->toBe(['ADHD', 'LD'])
+        ->and($specialNeeds->shpcd_subtype)->toBe('NONE')
+        ->and($specialNeeds->vi_subtype)->toBe('NONE')
+        ->and($specialNeeds->manifestations)->toBe(['Difficulty concentrating'])
+        ->and($specialNeeds->has_pwd_id)->toBeTrue();
+});
+
+/*
+|--------------------------------------------------------------------------
+| Enrollment transaction rollback
+|--------------------------------------------------------------------------
+*/
+
+test('the entire enrollment is rolled back when saving special needs fails', function () {
     DB::statement(<<<'SQL'
         CREATE TRIGGER fail_enrollment_special_needs_insert
         BEFORE INSERT ON enrollment_special_needs
@@ -213,4 +300,14 @@ it('rolls back the entire enrollment when saving special needs fails', function 
     expect(DB::table('enrollment_parents')->count())->toBe(0);
     expect(DB::table('enrollment_medical')->count())->toBe(0);
     expect(DB::table('enrollment_special_needs')->count())->toBe(0);
+});
+        ->post(route('enrollment.store'), enrollmentPayload())
+    )->toThrow(QueryException::class);
+
+    expect(Student::query()->count())->toBe(0)
+        ->and(Enrollment::query()->count())->toBe(0)
+        ->and(DB::table('enrollment_addresses')->count())->toBe(0)
+        ->and(DB::table('enrollment_parents')->count())->toBe(0)
+        ->and(DB::table('enrollment_medical')->count())->toBe(0)
+        ->and(DB::table('enrollment_special_needs')->count())->toBe(0);
 });
