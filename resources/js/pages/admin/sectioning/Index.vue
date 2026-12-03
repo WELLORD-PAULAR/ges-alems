@@ -93,8 +93,7 @@ function go(changes: {
         grade: changes.grade ?? props.grade,
     };
 
-    const status =
-        changes.status === undefined ? props.status : changes.status;
+    const status = changes.status === undefined ? props.status : changes.status;
 
     if (status) {
         query.status = status;
@@ -320,9 +319,7 @@ async function saveAll(): Promise<void> {
                         <th class="px-4 py-2 font-medium">LRN</th>
                         <th class="px-4 py-2 font-medium">Status</th>
                         <th class="px-4 py-2 font-medium">Section</th>
-                        <th class="px-4 py-2 text-right font-medium">
-                            Save
-                        </th>
+                        <th class="px-4 py-2 text-right font-medium">Save</th>
                     </tr>
                 </thead>
                 <tbody>

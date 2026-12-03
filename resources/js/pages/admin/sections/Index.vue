@@ -168,8 +168,8 @@ function remove(section: SectionRow): void {
                         class="text-xs text-muted-foreground"
                     >
                         The grade level and school year are locked while
-                        students or assignments use this section. You can
-                        still rename it.
+                        students or assignments use this section. You can still
+                        rename it.
                     </p>
                 </div>
 
