@@ -28,10 +28,6 @@ Route::get('/dashboard', function (Request $request) {
         abort(401);
     }
 
-    if (! $user->role) {
-        abort(403);
-    }
-
     return redirect(
         $user->role->homePath()
     );
@@ -81,6 +77,7 @@ Route::middleware([
             ->name('dashboard');
     });
 
+require __DIR__.'/verification.php';
 require __DIR__.'/settings.php';
 
 /*
