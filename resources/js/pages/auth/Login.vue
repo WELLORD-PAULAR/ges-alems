@@ -45,12 +45,9 @@ defineProps<{
         class="flex flex-col gap-6"
     >
         <div class="grid gap-6">
-
             <!-- Email -->
             <div class="grid gap-2">
-                <Label for="email">
-                    Email
-                </Label>
+                <Label for="email"> Email </Label>
 
                 <Input
                     id="email"
@@ -68,9 +65,7 @@ defineProps<{
             <!-- Password -->
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">
-                    <Label for="password">
-                        Password
-                    </Label>
+                    <Label for="password"> Password </Label>
 
                     <TextLink
                         v-if="canResetPassword"
@@ -96,19 +91,10 @@ defineProps<{
 
             <!-- Remember me -->
             <div class="flex items-center justify-between">
-                <Label
-                    for="remember"
-                    class="flex items-center space-x-3"
-                >
-                    <Checkbox
-                        id="remember"
-                        name="remember"
-                        :tabindex="3"
-                    />
+                <Label for="remember" class="flex items-center space-x-3">
+                    <Checkbox id="remember" name="remember" :tabindex="3" />
 
-                    <span>
-                        Remember me
-                    </span>
+                    <span> Remember me </span>
                 </Label>
             </div>
 
@@ -130,12 +116,7 @@ defineProps<{
         <div class="text-center text-sm text-muted-foreground">
             Don't have an account?
 
-            <TextLink
-                :href="register()"
-                :tabindex="5"
-            >
-                Sign up
-            </TextLink>
+            <TextLink :href="register()" :tabindex="5"> Sign up </TextLink>
         </div>
     </Form>
 </template>
