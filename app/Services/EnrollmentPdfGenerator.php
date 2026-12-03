@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-if (file_exists(__DIR__ . '/vendor/autoload.php')) {
-    require_once __DIR__ . '/vendor/autoload.php';
+if (file_exists(__DIR__.'/vendor/autoload.php')) {
+    require_once __DIR__.'/vendor/autoload.php';
 }
 
 /**
@@ -18,19 +18,25 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
 class EnrollmentPdfGenerator
 {
     // ── Layout ───────────────────────────────────────────────────────────
-    private const L   = 12;     // left margin (mm)
-    private const R   = 12;     // right margin (mm)
-    private const PW  = 210;    // A4 page width
-    private const W   = 186;    // usable width  (210 - 12 - 12)
-    private const FS  = 7;      // base font size
+    private const L = 12;     // left margin (mm)
+
+    private const R = 12;     // right margin (mm)
+
+    private const PW = 210;    // A4 page width
+
+    private const W = 186;    // usable width  (210 - 12 - 12)
+
+    private const FS = 7;      // base font size
+
     private const FSS = 6.5;    // small font size
-    private const CB  = 3.0;    // checkbox square size
+
+    private const CB = 3.0;    // checkbox square size
 
     // ── Entry point ──────────────────────────────────────────────────────
 
     public function generate(array $data): string
     {
-        if (!class_exists('TCPDF')) {
+        if (! class_exists('TCPDF')) {
             throw new \RuntimeException(
                 'TCPDF is not installed.'
             );
@@ -106,7 +112,7 @@ class EnrollmentPdfGenerator
         $this->font($pdf, 'BI', 7.5);
         $pdf->SetXY($L, 25.5);
         $pdf->MultiCell($W, 3.8,
-            'Instructions: Print legibly all information required in CAPITAL letters and check all appropriate ' .
+            'Instructions: Print legibly all information required in CAPITAL letters and check all appropriate '.
             'boxes. Submit accomplished form to the Person-in-Charge/Registrar/Class Adviser. Use black or blue pen only.',
             0, 'J');
 
@@ -134,7 +140,7 @@ class EnrollmentPdfGenerator
         $this->box($pdf, $d['ed_grade_level'] ?? '', $L + 62, $y2 - 0.5, 16, 5);
 
         $y3 = $y2 + 6;
-        $this->cb($pdf, $L, $y3, 'Non-Graded (For Special Needs Education (SNEd) Only)', !$isGraded, 80);
+        $this->cb($pdf, $L, $y3, 'Non-Graded (For Special Needs Education (SNEd) Only)', ! $isGraded, 80);
 
         // Kindergarten block
         $kgX = $L + 100;
@@ -145,8 +151,8 @@ class EnrollmentPdfGenerator
         $earlyProg = $d['pi__attended_early_learning_program_name'] ?? '';
         $this->cb($pdf, $kgX, $y + 6.5,
             "Does the learner have attended any Early\nLearning Program? If yes, please specify:",
-            !empty($earlyProg), 84);
-        if (!empty($earlyProg)) {
+            ! empty($earlyProg), 84);
+        if (! empty($earlyProg)) {
             $pdf->SetXY($kgX, $y + 16);
             $this->font($pdf, '', self::FS);
             $pdf->Cell(86, 4, $earlyProg, 'B');
@@ -177,9 +183,11 @@ class EnrollmentPdfGenerator
         $this->colHead($pdf, $L + 108, $ry, 78, 'Birthdate (mm/dd/yyyy)');
         $ry += 3.5;
         $bdate = '';
-        if (!empty($d['pi_birth_date'])) {
+        if (! empty($d['pi_birth_date'])) {
             $ts = strtotime($d['pi_birth_date']);
-            if ($ts) $bdate = date('m/d/Y', $ts);
+            if ($ts) {
+                $bdate = date('m/d/Y', $ts);
+            }
         }
         $this->box($pdf, strtoupper($d['pi_last_name'] ?? ''), $L + $p, $ry, 104, 5.5);
         $this->box($pdf, $bdate, $L + 108, $ry, 78, 5.5);
@@ -190,7 +198,7 @@ class EnrollmentPdfGenerator
         $this->colHead($pdf, $L + 108, $ry, 20, 'Age');
         $this->colHead($pdf, $L + 130, $ry, 58, 'Sex');
         $ry += 3.5;
-        $age = !empty($d['pi_birth_date']) ? (string)$this->calcAge($d['pi_birth_date']) : '';
+        $age = ! empty($d['pi_birth_date']) ? (string) $this->calcAge($d['pi_birth_date']) : '';
         $sex = strtoupper($d['pi_sex'] ?? '');
         $this->box($pdf, strtoupper($d['pi_first_name'] ?? ''), $L + $p, $ry, 104, 5.5);
         $this->box($pdf, $age, $L + 108, $ry, 20, 5.5);
@@ -222,24 +230,24 @@ class EnrollmentPdfGenerator
         $this->colHead($pdf, $L + 108, $ry, 78, 'Mother Tongue');
         $this->box($pdf, $d['mother_tongue_name'] ?? '', $L + 108, $ry + 3.5, 78, 5.5);
 
-        $isIP = !empty($d['indigenous_group_name']) &&
-                !in_array(strtoupper($d['indigenous_group_name'] ?? ''), ['NONE', 'N/A', 'NOT APPLICABLE', '']);
+        $isIP = ! empty($d['indigenous_group_name']) &&
+                ! in_array(strtoupper($d['indigenous_group_name'] ?? ''), ['NONE', 'N/A', 'NOT APPLICABLE', '']);
         $ry += 7.5;
         $this->cb($pdf, $L + $p, $ry, 'Yes', $isIP, 13);
-        $this->cb($pdf, $L + 20, $ry, 'No', !$isIP, 13);
+        $this->cb($pdf, $L + 20, $ry, 'No', ! $isIP, 13);
         $this->font($pdf, '', self::FSS);
         $pdf->SetXY($L + 36, $ry + 0.3);
         $specifyVal = $isIP ? ($d['indigenous_group_name'] ?? '') : '';
-        $pdf->Cell(68, 3.5, 'If Yes, please specify: ' . $specifyVal, 'B');
+        $pdf->Cell(68, 3.5, 'If Yes, please specify: '.$specifyVal, 'B');
 
         // 4Ps
         $ry += 6.5;
-        $has4ps = !empty($d['ac_4ps_household_number']);
+        $has4ps = ! empty($d['ac_4ps_household_number']);
         $this->font($pdf, '', self::FSS);
         $pdf->SetXY($L + $p, $ry);
         $pdf->Cell(58, 3.5, 'Is your family a beneficiary of 4Ps?');
         $this->cb($pdf, $L + 60, $ry, 'Yes', $has4ps, 12);
-        $this->cb($pdf, $L + 74, $ry, 'No', !$has4ps, 12);
+        $this->cb($pdf, $L + 74, $ry, 'No', ! $has4ps, 12);
         $ry += 4.5;
         $this->font($pdf, '', self::FSS);
         $pdf->SetXY($L + $p, $ry);
@@ -254,9 +262,12 @@ class EnrollmentPdfGenerator
         $pdf->Cell(40, 3.5, 'Current Address');
         $ry += 4;
         $this->font($pdf, '', self::FSS);
-        $pdf->SetXY($L + $p, $ry);     $pdf->Cell(22, 3, 'House No.');
-        $pdf->SetXY($L + 27, $ry);     $pdf->Cell(42, 3, 'Sitio/Street Name');
-        $pdf->SetXY($L + 114, $ry);    $pdf->Cell(30, 3, 'Barangay');
+        $pdf->SetXY($L + $p, $ry);
+        $pdf->Cell(22, 3, 'House No.');
+        $pdf->SetXY($L + 27, $ry);
+        $pdf->Cell(42, 3, 'Sitio/Street Name');
+        $pdf->SetXY($L + 114, $ry);
+        $pdf->Cell(30, 3, 'Barangay');
         $ry += 3.2;
         $this->box($pdf, $d['ca_house_number'] ?? '', $L + $p, $ry, 22, 5.5);
         $this->box($pdf, $d['ca_street_name'] ?? '', $L + 27, $ry, 84, 5.5);
@@ -265,15 +276,19 @@ class EnrollmentPdfGenerator
         // Current Address row 2
         $ry += 7;
         $this->font($pdf, '', self::FSS);
-        $pdf->SetXY($L + $p, $ry);     $pdf->Cell(45, 3, 'Municipality/City');
-        $pdf->SetXY($L + 60, $ry);     $pdf->Cell(30, 3, 'Province');
-        $pdf->SetXY($L + 100, $ry);    $pdf->Cell(28, 3, 'Country');
-        $pdf->SetXY($L + 155, $ry);    $pdf->Cell(30, 3, 'Zip Code');
+        $pdf->SetXY($L + $p, $ry);
+        $pdf->Cell(45, 3, 'Municipality/City');
+        $pdf->SetXY($L + 60, $ry);
+        $pdf->Cell(30, 3, 'Province');
+        $pdf->SetXY($L + 100, $ry);
+        $pdf->Cell(28, 3, 'Country');
+        $pdf->SetXY($L + 155, $ry);
+        $pdf->Cell(30, 3, 'Zip Code');
         $ry += 3.2;
         $this->box($pdf, $d['ca_municipality'] ?? '', $L + $p, $ry, 55, 5.5);
         $this->box($pdf, $d['ca_provice'] ?? '', $L + 60, $ry, 36, 5.5);
         $this->box($pdf, $d['ca_country'] ?? 'Philippines', $L + 100, $ry, 50, 5.5);
-        $this->box($pdf, (string)($d['ca_zipcode'] ?? ''), $L + 155, $ry, 33, 5.5);
+        $this->box($pdf, (string) ($d['ca_zipcode'] ?? ''), $L + 155, $ry, 33, 5.5);
 
         // ── Permanent Address block ────────────────────────────────────
         $y = $bY + 108 + 1;
@@ -290,15 +305,18 @@ class EnrollmentPdfGenerator
         $pdf->SetXY($L + 40, $y + $p);
         $pdf->Cell(54, 3.5, 'Same with your Current Address?');
         $this->cb($pdf, $L + 96, $y + $p, 'Yes', $sameAddr, 12);
-        $this->cb($pdf, $L + 111, $y + $p, 'No', !$sameAddr, 40);
+        $this->cb($pdf, $L + 111, $y + $p, 'No', ! $sameAddr, 40);
         $pdf->SetXY($L + 127, $y + $p);
         $pdf->Cell(58, 3.5, 'If Yes, proceed to item 4');
 
         $ry = $y + 7;
         $this->font($pdf, '', self::FSS);
-        $pdf->SetXY($L + $p, $ry);     $pdf->Cell(22, 3, 'House No.');
-        $pdf->SetXY($L + 27, $ry);     $pdf->Cell(42, 3, 'Sitio/Street Name');
-        $pdf->SetXY($L + 114, $ry);    $pdf->Cell(30, 3, 'Barangay');
+        $pdf->SetXY($L + $p, $ry);
+        $pdf->Cell(22, 3, 'House No.');
+        $pdf->SetXY($L + 27, $ry);
+        $pdf->Cell(42, 3, 'Sitio/Street Name');
+        $pdf->SetXY($L + 114, $ry);
+        $pdf->Cell(30, 3, 'Barangay');
         $ry += 3.2;
         $this->box($pdf, $d['pa_house_number'] ?? '', $L + $p, $ry, 22, 5.5);
         $this->box($pdf, $d['pa_street_name'] ?? '', $L + 27, $ry, 84, 5.5);
@@ -306,15 +324,19 @@ class EnrollmentPdfGenerator
 
         $ry += 7;
         $this->font($pdf, '', self::FSS);
-        $pdf->SetXY($L + $p, $ry);     $pdf->Cell(45, 3, 'Municipality/City');
-        $pdf->SetXY($L + 60, $ry);     $pdf->Cell(30, 3, 'Province');
-        $pdf->SetXY($L + 100, $ry);    $pdf->Cell(28, 3, 'Country');
-        $pdf->SetXY($L + 155, $ry);    $pdf->Cell(30, 3, 'Zip Code');
+        $pdf->SetXY($L + $p, $ry);
+        $pdf->Cell(45, 3, 'Municipality/City');
+        $pdf->SetXY($L + 60, $ry);
+        $pdf->Cell(30, 3, 'Province');
+        $pdf->SetXY($L + 100, $ry);
+        $pdf->Cell(28, 3, 'Country');
+        $pdf->SetXY($L + 155, $ry);
+        $pdf->Cell(30, 3, 'Zip Code');
         $ry += 3.2;
         $this->box($pdf, $d['pa_municipality'] ?? '', $L + $p, $ry, 55, 5.5);
         $this->box($pdf, $d['pa_province'] ?? '', $L + 60, $ry, 36, 5.5);
         $this->box($pdf, $d['pa_country'] ?? 'Philippines', $L + 100, $ry, 50, 5.5);
-        $this->box($pdf, (string)($d['pa_zip_code'] ?? ''), $L + 155, $ry, 33, 5.5);
+        $this->box($pdf, (string) ($d['pa_zip_code'] ?? ''), $L + 155, $ry, 33, 5.5);
 
         // ── Section 4 — Parents/Guardian ──────────────────────────────
         $y = $y + 23 + 1;
@@ -366,13 +388,13 @@ class EnrollmentPdfGenerator
         $y = 10;
 
         // ── Section 5 — Special Needs ─────────────────────────────────
-        $snep = !empty($d['snep_a1_diagnosis']) &&
-                !in_array(strtoupper($d['snep_a1_diagnosis'] ?? ''), ['NONE', '']);
+        $snep = ! empty($d['snep_a1_diagnosis']) &&
+                ! in_array(strtoupper($d['snep_a1_diagnosis'] ?? ''), ['NONE', '']);
         $this->font($pdf, 'B', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(130, 5, '5. Is the Learner under the Special Needs Education Program?');
         $this->cb($pdf, $L + 133, $y + 1, 'Yes', $snep, 14);
-        $this->cb($pdf, $L + 150, $y + 1, 'No', !$snep, 14);
+        $this->cb($pdf, $L + 150, $y + 1, 'No', ! $snep, 14);
 
         $y += 6;
         $this->font($pdf, '', self::FS);
@@ -388,16 +410,16 @@ class EnrollmentPdfGenerator
         $diag = strtoupper($d['snep_a1_diagnosis'] ?? '');
 
         $leftDiag = [
-            'ADHD'  => 'Attention Deficit Hyperactivity Disorder',
-            'ASD'   => 'Autism Spectrum Disorder',
-            'CP'    => 'Cerebral Palsy',
+            'ADHD' => 'Attention Deficit Hyperactivity Disorder',
+            'ASD' => 'Autism Spectrum Disorder',
+            'CP' => 'Cerebral Palsy',
             'E-B D' => 'Emotional-Behavior Disorder',
-            'HI'    => 'Hearing Impairment',
+            'HI' => 'Hearing Impairment',
         ];
         $midDiag = [
-            'ID'    => 'Intellectual Disability',
-            'LD'    => 'Learning Disability',
-            'MD'    => 'Multiple Disabilities',
+            'ID' => 'Intellectual Disability',
+            'LD' => 'Learning Disability',
+            'MD' => 'Multiple Disabilities',
             'O/P H' => 'Orthopedic/Physical Handicap',
             'S/L D' => 'Speech/Language Disorder',
         ];
@@ -414,7 +436,7 @@ class EnrollmentPdfGenerator
 
         // Right column — SHP/CD + VI
         $shpSub = strtoupper($d['snep_a1_sub_shpcd'] ?? '');
-        $viSub  = strtoupper($d['snep_a1_sub_vi'] ?? '');
+        $viSub = strtoupper($d['snep_a1_sub_vi'] ?? '');
         $this->cb($pdf, $L + 132, $y, 'Special Health Problem/Chronic Disease',
             str_contains($diag, 'SHP/CD'), 56);
         $this->font($pdf, '', self::FSS);
@@ -435,16 +457,16 @@ class EnrollmentPdfGenerator
         $y += 5;
         $manif = strtoupper($d['snep_a2_manifestations'] ?? '');
         $leftManif = [
-            'DiAK'  => 'Difficulty in Applying Knowledge',
-            'DiC'   => 'Difficulty in Communicating',
+            'DiAK' => 'Difficulty in Applying Knowledge',
+            'DiC' => 'Difficulty in Communicating',
             'DiDIB' => 'Difficulty in Displaying Interpersonal Behavior\n(Emotional and Behavioral)',
-            'DiH'   => 'Difficulty in Hearing',
+            'DiH' => 'Difficulty in Hearing',
         ];
         $rightManif = [
-            'DiM'      => 'Difficulty in Mobility (Walking, Climbing and Grasping)',
-            'DiPAS'    => 'Difficulty in Performing Adaptive Skills (Self-Care)',
+            'DiM' => 'Difficulty in Mobility (Walking, Climbing and Grasping)',
+            'DiPAS' => 'Difficulty in Performing Adaptive Skills (Self-Care)',
             'DiRCPAaU' => 'Difficulty in Remembering, Concentrating,\nPaying Attention and Understanding',
-            'DiS'      => 'Difficulty in Seeing',
+            'DiS' => 'Difficulty in Seeing',
         ];
         $ry = $y;
         foreach ($leftManif as $k => $v) {
@@ -459,12 +481,12 @@ class EnrollmentPdfGenerator
 
         // PWD ID
         $y += 26;
-        $pwdId = !empty($d['snep_pwd_id']) && $d['snep_pwd_id'] != 0;
+        $pwdId = ! empty($d['snep_pwd_id']) && $d['snep_pwd_id'] != 0;
         $this->font($pdf, 'B', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(75, 5, 'b. Does the Learner have a PWD ID?');
         $this->cb($pdf, $L + 77, $y + 1, 'Yes', $pwdId, 14);
-        $this->cb($pdf, $L + 93, $y + 1, 'No', !$pwdId, 14);
+        $this->cb($pdf, $L + 93, $y + 1, 'No', ! $pwdId, 14);
 
         // ── Section 6 — Returning Learner ────────────────────────────
         $y += 7;
@@ -484,7 +506,7 @@ class EnrollmentPdfGenerator
         $pdf->SetXY($L + 95, $y + 13);
         $pdf->Cell(18, 3.5, 'School ID');
         $this->box($pdf, $d['rl_school_attended'] ?? '', $L + 1.5, $y + 17, 90, 4.5);
-        $this->box($pdf, (string)($d['rl_school_id'] ?? ''), $L + 115, $y + 13, 73, 9);
+        $this->box($pdf, (string) ($d['rl_school_id'] ?? ''), $L + 115, $y + 13, 73, 9);
 
         // ── Section 7 — Senior High School ───────────────────────────
         $y += 24;
@@ -514,7 +536,7 @@ class EnrollmentPdfGenerator
         $this->font($pdf, 'B', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->MultiCell($W, 4,
-            '8. If the school will implement other distance learning modalities aside from face-to-face ' .
+            '8. If the school will implement other distance learning modalities aside from face-to-face '.
             'instruction, what would you prefer for your child?', 0, 'L');
         $y += 9;
         $pdf->Rect($L, $y, $W, 15, 'D');
@@ -525,15 +547,15 @@ class EnrollmentPdfGenerator
 
         $mod = strtoupper($d['li_learning_modality'] ?? '');
         $row1 = [
-            'BLENDED (COMBINATION)'  => 'Blended (Combination)',
-            'HOMESCHOOLING'          => 'Homeschooling',
-            'MODULAR (PRINT)'        => 'Modular (Print)',
+            'BLENDED (COMBINATION)' => 'Blended (Combination)',
+            'HOMESCHOOLING' => 'Homeschooling',
+            'MODULAR (PRINT)' => 'Modular (Print)',
             'RADIO-BASED TELEVISION' => 'Radio-Based Television',
         ];
         $row2 = [
             'EDUCATIONAL TELEVISION' => 'Educational Television',
-            'MODULAR (DIGITAL)'      => 'Modular (Digital)',
-            'ONLINE'                 => 'Online',
+            'MODULAR (DIGITAL)' => 'Modular (Digital)',
+            'ONLINE' => 'Online',
         ];
         $r1x = [$L + 1.5, $L + 49, $L + 96, $L + 142];
         $r2x = [$L + 1.5, $L + 49, $L + 96];
@@ -553,8 +575,8 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', 7.5);
         $pdf->SetXY($L, $y);
         $pdf->MultiCell($W, 4,
-            'I hereby certify that the above information given are true and correct to the best of my knowledge ' .
-            'and I allow the Department of Education to process the learner\'s personal information to create ' .
+            'I hereby certify that the above information given are true and correct to the best of my knowledge '.
+            'and I allow the Department of Education to process the learner\'s personal information to create '.
             'and/or update his/her learner profile in the Learner Information System.', 0, 'J');
 
         $y += 14;
@@ -584,7 +606,7 @@ class EnrollmentPdfGenerator
         $p = 1.5;
 
         // ── Header ────────────────────────────────────────────────────
-        $logo = __DIR__ . '/../../style/logo.png';
+        $logo = __DIR__.'/../../style/logo.png';
         if (file_exists($logo)) {
             $pdf->Image($logo, $L, 6, 14, 14, 'PNG');
             $pdf->Image($logo, $L + $W - 14, 6, 14, 14, 'PNG');
@@ -611,10 +633,10 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', 6.3);
         $pdf->SetXY($L, $y);
         $pdf->MultiCell($W, 3.2,
-            "The Department of Education shall engage in the collection of health / medical information for the purposes of tracking, provision of necessary health / medical interventions, and educational purposes.\n" .
-            "This information shall be processed in accordance with the provisions of the Data Privacy Act and the Data Privacy Policies of the Department.\n" .
-            "This information shall be stored and held confidentially in accordance with the provisions of the Basic Education Act and may only be shared with other government agencies or third parties subject to Data sharing agreements and data privacy requirements for legitimate purposes only.\n" .
-            "For inquiries, requests and concerns regarding your data privacy rights, please contact the data privacy compliance officer, team of the school, schools division office or regional office concerned.",
+            "The Department of Education shall engage in the collection of health / medical information for the purposes of tracking, provision of necessary health / medical interventions, and educational purposes.\n".
+            "This information shall be processed in accordance with the provisions of the Data Privacy Act and the Data Privacy Policies of the Department.\n".
+            "This information shall be stored and held confidentially in accordance with the provisions of the Basic Education Act and may only be shared with other government agencies or third parties subject to Data sharing agreements and data privacy requirements for legitimate purposes only.\n".
+            'For inquiries, requests and concerns regarding your data privacy rights, please contact the data privacy compliance officer, team of the school, schools division office or regional office concerned.',
             0, 'J');
         $y += 17;
         $pdf->Line($L, $y, $L + $W, $y);
@@ -628,22 +650,24 @@ class EnrollmentPdfGenerator
 
         // ── Student info table ────────────────────────────────────────
         $bdate = '';
-        if (!empty($d['pi_birth_date'])) {
+        if (! empty($d['pi_birth_date'])) {
             $ts = strtotime($d['pi_birth_date']);
-            if ($ts) $bdate = date('m/d/Y', $ts);
+            if ($ts) {
+                $bdate = date('m/d/Y', $ts);
+            }
         }
-        $age  = !empty($d['pi_birth_date']) ? (string)$this->calcAge($d['pi_birth_date']) : '';
-        $sex  = strtoupper($d['pi_sex'] ?? '');
-        $name = trim(strtoupper($d['pi_first_name'] ?? '') . ' ' .
-                     strtoupper($d['pi_middle_name'] ?? '') . ' ' .
+        $age = ! empty($d['pi_birth_date']) ? (string) $this->calcAge($d['pi_birth_date']) : '';
+        $sex = strtoupper($d['pi_sex'] ?? '');
+        $name = trim(strtoupper($d['pi_first_name'] ?? '').' '.
+                     strtoupper($d['pi_middle_name'] ?? '').' '.
                      strtoupper($d['pi_last_name'] ?? ''));
         $guardian = trim(
-            strtoupper($d['fi_first_name'] ?? $d['gi_first_name'] ?? '') . ' ' .
-            strtoupper($d['fi_last_name']  ?? $d['gi_last_name']  ?? '')
+            strtoupper($d['fi_first_name'] ?? $d['gi_first_name'] ?? '').' '.
+            strtoupper($d['fi_last_name'] ?? $d['gi_last_name'] ?? '')
         );
         $address = trim(
-            ($d['ca_house_number'] ?? '') . ' ' . ($d['ca_street_name'] ?? '') .
-            ', ' . ($d['ca_barangay'] ?? '') . ', ' . ($d['ca_municipality'] ?? '')
+            ($d['ca_house_number'] ?? '').' '.($d['ca_street_name'] ?? '').
+            ', '.($d['ca_barangay'] ?? '').', '.($d['ca_municipality'] ?? '')
         );
         $contact = $d['fi_contact_number'] ?? $d['gi_contact_number'] ?? '';
 
@@ -652,29 +676,37 @@ class EnrollmentPdfGenerator
         $pdf->SetDrawColor(0, 0, 0);
         $pdf->Rect($L, $y, $W, $h, 'D');
         $this->font($pdf, '', self::FSS);
-        $pdf->SetXY($L + $p, $y + $p);  $pdf->Cell(22, 3.5, 'Name of learner');
+        $pdf->SetXY($L + $p, $y + $p);
+        $pdf->Cell(22, 3.5, 'Name of learner');
         $this->box($pdf, $name, $L + 22, $y + $p, 118, 5);
-        $pdf->SetXY($L + 143, $y + $p); $pdf->Cell(12, 3.5, 'Grade');
+        $pdf->SetXY($L + 143, $y + $p);
+        $pdf->Cell(12, 3.5, 'Grade');
         $this->box($pdf, $d['ed_grade_level'] ?? '', $L + 154, $y + $p, 30, 5);
         $y += $h;
 
         // Row 2: DOB | Age | Sex | Guardian
         $pdf->Rect($L, $y, $W, $h, 'D');
-        $pdf->SetXY($L + $p, $y + $p);  $pdf->Cell(20, 3.5, 'Date of Birth');
+        $pdf->SetXY($L + $p, $y + $p);
+        $pdf->Cell(20, 3.5, 'Date of Birth');
         $this->box($pdf, $bdate, $L + 20, $y + $p, 48, 5);
-        $pdf->SetXY($L + 70, $y + $p);  $pdf->Cell(8, 3.5, 'Age.');
+        $pdf->SetXY($L + 70, $y + $p);
+        $pdf->Cell(8, 3.5, 'Age.');
         $this->box($pdf, $age, $L + 77, $y + $p, 14, 5);
-        $pdf->SetXY($L + 93, $y + $p);  $pdf->Cell(8, 3.5, 'Sex');
+        $pdf->SetXY($L + 93, $y + $p);
+        $pdf->Cell(8, 3.5, 'Sex');
         $this->box($pdf, $sex, $L + 100, $y + $p, 18, 5);
-        $pdf->SetXY($L + 121, $y + $p); $pdf->Cell(28, 3.5, 'Name of parent/ guardian');
+        $pdf->SetXY($L + 121, $y + $p);
+        $pdf->Cell(28, 3.5, 'Name of parent/ guardian');
         $this->box($pdf, $guardian, $L + 149, $y + $p, 35, 5);
         $y += $h;
 
         // Row 3: Address | Contact
         $pdf->Rect($L, $y, $W, $h, 'D');
-        $pdf->SetXY($L + $p, $y + $p);  $pdf->Cell(16, 3.5, 'Address');
+        $pdf->SetXY($L + $p, $y + $p);
+        $pdf->Cell(16, 3.5, 'Address');
         $this->box($pdf, $address, $L + 16, $y + $p, 98, 5);
-        $pdf->SetXY($L + 117, $y + $p); $pdf->Cell(22, 3.5, 'Contact Number');
+        $pdf->SetXY($L + 117, $y + $p);
+        $pdf->Cell(22, 3.5, 'Contact Number');
         $this->box($pdf, $contact, $L + 138, $y + $p, 46, 5);
         $y += $h + 2;
 
@@ -689,10 +721,10 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(58, 4, '1.  Does your child/ward have an allergies?');
-        $hasAllergy = !empty($d['mf_a_medicine']) || !empty($d['mf_a_pollen']) ||
-                      !empty($d['mf_a_food'])    || !empty($d['mf_a_others']);
+        $hasAllergy = ! empty($d['mf_a_medicine']) || ! empty($d['mf_a_pollen']) ||
+                      ! empty($d['mf_a_food']) || ! empty($d['mf_a_others']);
         $this->cb($pdf, $L + 58, $y + 0.5, 'Yes', $hasAllergy, 10);
-        $this->cb($pdf, $L + 72, $y + 0.5, 'No', !$hasAllergy, 62);
+        $this->cb($pdf, $L + 72, $y + 0.5, 'No', ! $hasAllergy, 62);
         $pdf->SetXY($L + 82, $y);
         $pdf->Cell(100, 4, 'if Yes, please identify below.');
         $y += 5;
@@ -737,9 +769,9 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(106, 4, '2.  Does your child/ward have any ongoing medical condition?');
-        $hasMed = !empty($d['mf_o_medical_conditions']);
+        $hasMed = ! empty($d['mf_o_medical_conditions']);
         $this->cb($pdf, $L + 107, $y + 0.5, 'Yes', $hasMed, 12);
-        $this->cb($pdf, $L + 121, $y + 0.5, 'No.', !$hasMed, 30);
+        $this->cb($pdf, $L + 121, $y + 0.5, 'No.', ! $hasMed, 30);
         $y += 5;
         $this->font($pdf, '', self::FSS);
         $pdf->SetXY($L + 4, $y);
@@ -750,15 +782,15 @@ class EnrollmentPdfGenerator
         $conds = strtoupper($d['mf_o_medical_conditions'] ?? '');
         $condL = [
             'ERROR OF REFRACTION' => 'Error of refraction (Eye ailment)',
-            'ASTHMA'              => 'Asthma (Lung ailment)',
-            'SEIZURE'             => 'Seizure (Convulsions)',
-            'HEART ILLNESS'       => 'Heart illness',
+            'ASTHMA' => 'Asthma (Lung ailment)',
+            'SEIZURE' => 'Seizure (Convulsions)',
+            'HEART ILLNESS' => 'Heart illness',
         ];
         $condR = [
-            'ANEMIA'               => 'Anemia',
-            'BLEEDING DISORDER'    => 'Bleeding disorder',
+            'ANEMIA' => 'Anemia',
+            'BLEEDING DISORDER' => 'Bleeding disorder',
             'FRACTURE/DISLOCATION' => 'Fracture/dislocation',
-            'OTHERS'               => 'Others',
+            'OTHERS' => 'Others',
         ];
         $ry = $y + $p;
         foreach ($condL as $k => $v) {
@@ -776,14 +808,14 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(108, 4, '3.  Did your child/ward ever have surgery/ hospitalization?');
-        $hasSurg = !empty($d['mf_sh_hospital_name']) || !empty($d['mf_sh_surgery_date']);
+        $hasSurg = ! empty($d['mf_sh_hospital_name']) || ! empty($d['mf_sh_surgery_date']);
         $this->cb($pdf, $L + 109, $y + 0.5, 'Yes', $hasSurg, 12);
-        $this->cb($pdf, $L + 123, $y + 0.5, 'No.', !$hasSurg, 30);
+        $this->cb($pdf, $L + 123, $y + 0.5, 'No.', ! $hasSurg, 30);
         $y += 5;
 
         $surgDetail = trim(
-            ($d['mf_sh_surgery_date'] ?? '') . ' ' .
-            ($d['mf_sh_hospital_name'] ?? '') . ' ' .
+            ($d['mf_sh_surgery_date'] ?? '').' '.
+            ($d['mf_sh_hospital_name'] ?? '').' '.
             ($d['mf_sh_bodypart_affected'] ?? '')
         );
         $this->font($pdf, '', self::FSS);
@@ -799,9 +831,9 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(98, 4, '4.  Is your child currently taking treatment/medicines?');
-        $hasTreat = !empty($d['mf_tm_type']);
+        $hasTreat = ! empty($d['mf_tm_type']);
         $this->cb($pdf, $L + 99, $y + 0.5, 'Yes', $hasTreat, 12);
-        $this->cb($pdf, $L + 113, $y + 0.5, 'No.', !$hasTreat, 30);
+        $this->cb($pdf, $L + 113, $y + 0.5, 'No.', ! $hasTreat, 30);
         $y += 5;
 
         $this->font($pdf, '', self::FSS);
@@ -834,16 +866,16 @@ class EnrollmentPdfGenerator
         $famHist = strtoupper($d['mf_mc_conditions'] ?? '');
         $cancerType = $d['mf_mc_cancer_type'] ?? '';
         $histL = [
-            'TUBERCOLOSIS'    => 'Tuberculosis',
-            'CANCER'          => 'Cancer, what kind? ' . $cancerType,
+            'TUBERCOLOSIS' => 'Tuberculosis',
+            'CANCER' => 'Cancer, what kind? '.$cancerType,
             'DIABETES MELLITUS' => 'Diabetes Mellitus',
-            'HYPERTENSION'    => 'Hypertension',
+            'HYPERTENSION' => 'Hypertension',
         ];
         $histR = [
             'STROKE/ HEART ATTACK' => 'Stroke/ Heart attack',
-            'DEPRESSION'           => 'Depression',
-            'KIDNEY PROBLEMS'      => 'Kidney problems',
-            'OTHERS'               => 'Others: ' . ($d['mf_mc_others'] ?? ''),
+            'DEPRESSION' => 'Depression',
+            'KIDNEY PROBLEMS' => 'Kidney problems',
+            'OTHERS' => 'Others: '.($d['mf_mc_others'] ?? ''),
         ];
         $ry = $y + $p;
         foreach ($histL as $k => $v) {
@@ -861,9 +893,9 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->Cell(117, 4, '6.  Does your child/ward have exposure to cigarette/vape smoke at home?');
-        $hasExp = !empty($d['mf_exposure_c_v']) && $d['mf_exposure_c_v'] != 0;
+        $hasExp = ! empty($d['mf_exposure_c_v']) && $d['mf_exposure_c_v'] != 0;
         $this->cb($pdf, $L + 118, $y + 0.5, 'Yes', $hasExp, 10);
-        $this->cb($pdf, $L + 131, $y + 0.5, 'No', !$hasExp, 10);
+        $this->cb($pdf, $L + 131, $y + 0.5, 'No', ! $hasExp, 10);
         $y += 6;
 
         // ── Q7: Other Pertinent Info ──────────────────────────────────
@@ -883,7 +915,7 @@ class EnrollmentPdfGenerator
         $this->font($pdf, 'I', self::FS);
         $pdf->SetXY($L, $y);
         $pdf->MultiCell($W, 4,
-            'I certify that the above information is correct and I hereby authorize the Department of Education ' .
+            'I certify that the above information is correct and I hereby authorize the Department of Education '.
             'to use, collect, and process the information for the purposes of the above stated.', 0, 'J');
         $y += 12;
 
@@ -947,16 +979,16 @@ class EnrollmentPdfGenerator
         $this->font($pdf, '', self::FSS);
         $pdf->SetXY($L, $y);
         $pdf->MultiCell($W, 3.8,
-            'As the parent/ guardian of the abovementioned learner, I hereby acknowledge that I have been informed of the ' .
-            'details of these activities and voluntarily and freely elect to participate in this school health activities. ' .
-            'Furthermore, I understand the risks associated with any activity and agree that the rules and regulations ' .
-            'established for the said activities are for the safety and security of the participants, and thus agree to ' .
+            'As the parent/ guardian of the abovementioned learner, I hereby acknowledge that I have been informed of the '.
+            'details of these activities and voluntarily and freely elect to participate in this school health activities. '.
+            'Furthermore, I understand the risks associated with any activity and agree that the rules and regulations '.
+            'established for the said activities are for the safety and security of the participants, and thus agree to '.
             'instruct my child or children to obey them.', 0, 'J');
         $y += 16;
 
         $pdf->SetXY($L, $y);
         $pdf->MultiCell($W, 3.8,
-            'Having understood all the aforementioned, I hereby consent to allow my child or children to participate, ' .
+            'Having understood all the aforementioned, I hereby consent to allow my child or children to participate, '.
             'acknowledging all of the foregoing.', 0, 'J');
         $y += 10;
 
@@ -1003,7 +1035,7 @@ class EnrollmentPdfGenerator
 
     /** Checkbox square with X mark when checked, and label to the right */
     private function cb(\TCPDF $pdf, float $x, float $y, string $label,
-                        bool $checked = false, float $lw = 60): void
+        bool $checked = false, float $lw = 60): void
     {
         $s = self::CB;
         $pdf->SetDrawColor(0, 0, 0);
@@ -1021,7 +1053,7 @@ class EnrollmentPdfGenerator
     private function calcAge(string $birthDate): int
     {
         try {
-            return (int)(new \DateTime($birthDate))->diff(new \DateTime())->y;
+            return (int) (new \DateTime($birthDate))->diff(new \DateTime)->y;
         } catch (\Exception $e) {
             return 0;
         }
@@ -1030,10 +1062,11 @@ class EnrollmentPdfGenerator
     private function buildFilename(array $d): string
     {
         $name = preg_replace('/[^A-Za-z0-9_\-]/', '_',
-            ($d['pi_last_name'] ?? 'unknown') . '_' .
-            ($d['pi_first_name'] ?? '') . '_' .
+            ($d['pi_last_name'] ?? 'unknown').'_'.
+            ($d['pi_first_name'] ?? '').'_'.
             ($d['ed_school_year'] ?? date('Y'))
         );
-        return 'enrollment_' . $name . '.pdf';
+
+        return 'enrollment_'.$name.'.pdf';
     }
 }

@@ -3,10 +3,10 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentLookupController;
+use App\Http\Controllers\EnrollmentPdfController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\EnrollmentPdfController;
 
 Route::inertia('/', 'Welcome')
     ->name('home');

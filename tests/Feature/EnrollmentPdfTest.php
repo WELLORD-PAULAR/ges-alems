@@ -38,4 +38,3 @@ test('admin can download an enrollment pdf without optional detail records', fun
     $response->assertOk();
     expect($response->getContent())->toStartWith('%PDF-');
 });
-
