@@ -334,15 +334,15 @@ One checklist per vertical slice. A slice is done only when every box in it is t
 
 ## Slice 11: PDF generation (Lane A)
 
-- [ ] TCPDF installed via composer in the Laravel app
-- [ ] Generator moved into `App\Services` and fed from the Eloquent model
-- [ ] Download route for Teacher and Admin
-- [ ] Pages 1 and 2 (enrollment form) match the old output
-- [ ] Page 3 (medical and consent) matches the old output
-- [ ] Handles missing address, medical or parent records without errors
-- [ ] Filename format kept
+- [x] TCPDF installed via composer in the Laravel app
+- [x] Generator moved into `App\Services` and fed from the Eloquent model
+- [x] Download route for Teacher and Admin
+- [x] Pages 1 and 2 (enrollment form) match the old output
+- [x] Page 3 (medical and consent) matches the old output
+- [x] Handles missing address, medical or parent records without errors
+- [x] Filename format kept
 - [ ] Side-by-side visual check against old PDFs for at least 5 students, including edge cases
-- [ ] Snapshot or smoke test so a layout change gets noticed
+- [x] Snapshot or smoke test so a layout change gets noticed
 
 ### Prep notes
 
