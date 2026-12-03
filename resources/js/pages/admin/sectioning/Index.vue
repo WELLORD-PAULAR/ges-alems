@@ -90,8 +90,7 @@ function go(changes: {
         grade: changes.grade ?? props.grade,
     };
 
-    const status =
-        changes.status === undefined ? props.status : changes.status;
+    const status = changes.status === undefined ? props.status : changes.status;
 
     if (status) {
         query.status = status;
@@ -246,7 +245,9 @@ function reviewStudent(
 
     <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
         <!-- Page heading and filters -->
-        <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+        <div
+            class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between"
+        >
             <div>
                 <Heading
                     variant="small"
@@ -277,9 +278,7 @@ function reviewStudent(
                 </div>
 
                 <div class="grid min-w-36 gap-1.5">
-                    <Label for="status" class="text-slate-600">
-                        Status
-                    </Label>
+                    <Label for="status" class="text-slate-600"> Status </Label>
                     <select
                         id="status"
                         :value="status ?? ''"
@@ -298,9 +297,7 @@ function reviewStudent(
                 </div>
 
                 <div class="grid gap-1.5">
-                    <Label for="search" class="text-slate-600">
-                        Search
-                    </Label>
+                    <Label for="search" class="text-slate-600"> Search </Label>
                     <Input
                         id="search"
                         v-model="search"
@@ -322,7 +319,9 @@ function reviewStudent(
         </div>
 
         <!-- Grade tabs -->
-        <div class="rounded-xl border border-slate-200 bg-white px-4 pt-3 shadow-sm">
+        <div
+            class="rounded-xl border border-slate-200 bg-white px-4 pt-3 shadow-sm"
+        >
             <div class="flex flex-wrap gap-1">
                 <button
                     v-for="option in grades"
@@ -359,39 +358,52 @@ function reviewStudent(
             <div class="flex items-start gap-3">
                 <span class="mt-0.5 font-semibold">Notice</span>
                 <p>
-                    There are no sections for this grade in {{ schoolYear }} yet.
-                    Add them on the Sections page first.
+                    There are no sections for this grade in
+                    {{ schoolYear }} yet. Add them on the Sections page first.
                 </p>
             </div>
         </div>
 
         <!-- Student table -->
-        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+        <div
+            class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
+            <div
+                class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"
+            >
                 <div>
                     <h3 class="font-semibold text-slate-900">
                         Student assignments
                     </h3>
                     <p class="mt-0.5 text-xs text-slate-500">
-                        Select a section for each student, then save your changes.
+                        Select a section for each student, then save your
+                        changes.
                     </p>
                 </div>
 
-                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                <span
+                    class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"
+                >
                     {{ visibleStudents.length }} student(s)
                 </span>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead class="bg-red-50/70 text-left text-xs uppercase tracking-wide text-slate-600">
+                    <thead
+                        class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
+                    >
                         <tr>
                             <th class="px-5 py-3 font-semibold">Student</th>
                             <th class="px-5 py-3 font-semibold">LRN</th>
                             <th class="px-5 py-3 font-semibold">Status</th>
                             <th class="px-5 py-3 font-semibold">Section</th>
-                            <th class="px-5 py-3 text-right font-semibold">Save</th>
-                            <th class="px-5 py-3 text-right font-semibold">Review</th>
+                            <th class="px-5 py-3 text-right font-semibold">
+                                Save
+                            </th>
+                            <th class="px-5 py-3 text-right font-semibold">
+                                Review
+                            </th>
                         </tr>
                     </thead>
 
@@ -421,7 +433,9 @@ function reviewStudent(
                                 </span>
                             </td>
 
-                            <td class="px-5 py-4 font-mono text-xs text-slate-600">
+                            <td
+                                class="px-5 py-4 font-mono text-xs text-slate-600"
+                            >
                                 {{ student.lrn ?? '-' }}
                             </td>
 
@@ -509,10 +523,7 @@ function reviewStudent(
                                     </Button>
                                 </div>
 
-                                <span
-                                    v-else
-                                    class="text-xs text-slate-400"
-                                >
+                                <span v-else class="text-xs text-slate-400">
                                     Reviewed
                                 </span>
                             </td>

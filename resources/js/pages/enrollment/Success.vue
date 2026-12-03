@@ -7,9 +7,15 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
     <Head title="Enrollment Submitted" />
 
     <PublicLayout>
-        <main class="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4 py-12">
-            <section class="w-full rounded-xl border border-slate-200 bg-slate-100 p-8 text-center shadow-sm sm:p-12">
-                <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl font-bold text-green-700">
+        <main
+            class="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4 py-12"
+        >
+            <section
+                class="w-full rounded-xl border border-slate-200 bg-slate-100 p-8 text-center shadow-sm sm:p-12"
+            >
+                <div
+                    class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl font-bold text-green-700"
+                >
                     ?
                 </div>
 
@@ -18,8 +24,8 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
                 </h1>
 
                 <p class="mb-4 text-slate-900">
-                    Thank you for submitting your enrollment application.
-                    Your information has been received and is now awaiting
+                    Thank you for submitting your enrollment application. Your
+                    information has been received and is now awaiting
                     verification by the school.
                 </p>
 

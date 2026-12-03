@@ -62,7 +62,8 @@ function remove(subject: SubjectRow): void {
                 Subject Management
             </h1>
             <p class="mt-1 text-sm text-slate-500">
-                Manage academic subjects and the terms in which they are offered.
+                Manage academic subjects and the terms in which they are
+                offered.
             </p>
         </div>
 
@@ -139,13 +140,13 @@ function remove(subject: SubjectRow): void {
                         <select
                             id="offered_term"
                             name="offered_term"
-                            class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm !text-black shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
-                            style="color: #000000; background-color: #ffffff;"
+                            class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm !text-black shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+                            style="color: #000000; background-color: #ffffff"
                         >
                             <option
                                 value=""
                                 class="bg-white !text-black"
-                                style="color: #000000;"
+                                style="color: #000000"
                             >
                                 All terms (year-round)
                             </option>
@@ -156,7 +157,7 @@ function remove(subject: SubjectRow): void {
                                 :value="term.value"
                                 :selected="editing?.offered_term === term.value"
                                 class="bg-white !text-black"
-                                style="color: #000000;"
+                                style="color: #000000"
                             >
                                 {{ term.label }}
                             </option>
@@ -212,7 +213,7 @@ function remove(subject: SubjectRow): void {
                 <div class="overflow-x-auto rounded-lg border border-slate-200">
                     <table class="w-full text-left text-sm">
                         <thead
-                            class="bg-red-50/70 text-xs uppercase tracking-wide text-slate-600"
+                            class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase"
                         >
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Code</th>
@@ -245,16 +246,18 @@ function remove(subject: SubjectRow): void {
                                 class="transition hover:bg-red-50/30"
                             >
                                 <td
-                                    class="whitespace-nowrap px-4 py-3 font-mono font-medium text-slate-700"
+                                    class="px-4 py-3 font-mono font-medium whitespace-nowrap text-slate-700"
                                 >
                                     {{ subject.code }}
                                 </td>
 
-                                <td class="px-4 py-3 font-medium text-slate-900">
+                                <td
+                                    class="px-4 py-3 font-medium text-slate-900"
+                                >
                                     {{ subject.name }}
                                 </td>
 
-                                <td class="whitespace-nowrap px-4 py-3">
+                                <td class="px-4 py-3 whitespace-nowrap">
                                     <Badge
                                         :variant="
                                             subject.offered_term === null
@@ -262,7 +265,7 @@ function remove(subject: SubjectRow): void {
                                                 : 'secondary'
                                         "
                                         class="!text-black"
-                                        style="color: #000000;"
+                                        style="color: #000000"
                                     >
                                         {{ subject.term_label }}
                                     </Badge>
@@ -273,7 +276,8 @@ function remove(subject: SubjectRow): void {
                                         <Button
                                             type="button"
                                             size="sm"
-                                            variant="default" class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
+                                            variant="default"
+                                            class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
                                             @click="editing = subject"
                                         >
                                             Edit
@@ -282,8 +286,11 @@ function remove(subject: SubjectRow): void {
                                         <Button
                                             type="button"
                                             size="sm"
-                                            variant="destructive" class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
-                                            :disabled="subject.assignments_count > 0"
+                                            variant="destructive"
+                                            class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
+                                            :disabled="
+                                                subject.assignments_count > 0
+                                            "
                                             :title="
                                                 subject.assignments_count > 0
                                                     ? 'Assigned to a teacher, so it cannot be deleted'

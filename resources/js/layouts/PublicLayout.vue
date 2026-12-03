@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 </script>
@@ -17,7 +16,9 @@ import { Link } from '@inertiajs/vue3';
                     </div>
 
                     <div>
-                        <p class="text-lg font-bold tracking-tight text-slate-900">
+                        <p
+                            class="text-lg font-bold tracking-tight text-slate-900"
+                        >
                             GES-ALEMS
                         </p>
                         <p class="text-xs text-slate-500">
@@ -46,7 +47,9 @@ import { Link } from '@inertiajs/vue3';
                 class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-center text-xs text-slate-500 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:text-left"
             >
                 <p>GES-ALEMS &mdash; Enrollment Management System</p>
-                <p>&copy; {{ new Date().getFullYear() }}. All rights reserved.</p>
+                <p>
+                    &copy; {{ new Date().getFullYear() }}. All rights reserved.
+                </p>
             </div>
         </footer>
     </div>

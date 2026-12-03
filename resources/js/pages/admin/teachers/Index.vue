@@ -112,7 +112,10 @@ function remove(teacher: TeacherRow): void {
                     @success="resetForm"
                 >
                     <div class="grid gap-2">
-                        <Label for="first_name" class="font-medium text-slate-700">
+                        <Label
+                            for="first_name"
+                            class="font-medium text-slate-700"
+                        >
                             First name
                         </Label>
                         <Input
@@ -127,7 +130,10 @@ function remove(teacher: TeacherRow): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="middle_name" class="font-medium text-slate-700">
+                        <Label
+                            for="middle_name"
+                            class="font-medium text-slate-700"
+                        >
                             Middle name
                         </Label>
                         <Input
@@ -141,7 +147,10 @@ function remove(teacher: TeacherRow): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="last_name" class="font-medium text-slate-700">
+                        <Label
+                            for="last_name"
+                            class="font-medium text-slate-700"
+                        >
                             Last name
                         </Label>
                         <Input
@@ -156,7 +165,10 @@ function remove(teacher: TeacherRow): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="employee_no" class="font-medium text-slate-700">
+                        <Label
+                            for="employee_no"
+                            class="font-medium text-slate-700"
+                        >
                             Employee number
                         </Label>
                         <Input
@@ -174,7 +186,9 @@ function remove(teacher: TeacherRow): void {
                         v-if="editing"
                         class="rounded-lg border border-slate-200 bg-slate-50 p-3"
                     >
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        <p
+                            class="text-xs font-medium tracking-wide text-slate-500 uppercase"
+                        >
                             Linked login account
                         </p>
                         <p class="mt-1 text-sm font-medium text-slate-800">
@@ -189,13 +203,19 @@ function remove(teacher: TeacherRow): void {
                         v-else
                         class="space-y-4 rounded-lg border border-slate-200 p-4"
                     >
-                        <legend class="px-2 text-sm font-semibold text-slate-800">
+                        <legend
+                            class="px-2 text-sm font-semibold text-slate-800"
+                        >
                             Login account
                         </legend>
 
                         <label
                             class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-red-200 hover:bg-red-50/40"
-                            :class="mode === 'existing' ? 'border-red-300 bg-red-50/50' : ''"
+                            :class="
+                                mode === 'existing'
+                                    ? 'border-red-300 bg-red-50/50'
+                                    : ''
+                            "
                         >
                             <input
                                 type="radio"
@@ -206,11 +226,14 @@ function remove(teacher: TeacherRow): void {
                                 @change="mode = 'existing'"
                             />
                             <span>
-                                <span class="block text-sm font-medium text-slate-800">
+                                <span
+                                    class="block text-sm font-medium text-slate-800"
+                                >
                                     Link an existing teacher account
                                 </span>
                                 <span class="mt-1 block text-xs text-slate-500">
-                                    Use an existing account that has not been linked.
+                                    Use an existing account that has not been
+                                    linked.
                                 </span>
                             </span>
                         </label>
@@ -219,13 +242,16 @@ function remove(teacher: TeacherRow): void {
                             v-if="mode === 'existing'"
                             class="grid gap-2 pl-2 sm:pl-7"
                         >
-                            <Label for="user_id" class="font-medium text-slate-700">
+                            <Label
+                                for="user_id"
+                                class="font-medium text-slate-700"
+                            >
                                 Select account
                             </Label>
                             <select
                                 id="user_id"
                                 name="user_id"
-                                class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+                                class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
                             >
                                 <option value="">Select an account</option>
                                 <option
@@ -240,14 +266,19 @@ function remove(teacher: TeacherRow): void {
                                 v-if="accounts.length === 0"
                                 class="text-xs text-slate-500"
                             >
-                                No unlinked teacher accounts. Create a login instead.
+                                No unlinked teacher accounts. Create a login
+                                instead.
                             </p>
                             <InputError :message="errors.user_id" />
                         </div>
 
                         <label
                             class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-red-200 hover:bg-red-50/40"
-                            :class="mode === 'new' ? 'border-red-300 bg-red-50/50' : ''"
+                            :class="
+                                mode === 'new'
+                                    ? 'border-red-300 bg-red-50/50'
+                                    : ''
+                            "
                         >
                             <input
                                 type="radio"
@@ -258,7 +289,9 @@ function remove(teacher: TeacherRow): void {
                                 @change="mode = 'new'"
                             />
                             <span>
-                                <span class="block text-sm font-medium text-slate-800">
+                                <span
+                                    class="block text-sm font-medium text-slate-800"
+                                >
                                     Create a login now
                                 </span>
                                 <span class="mt-1 block text-xs text-slate-500">
@@ -267,9 +300,15 @@ function remove(teacher: TeacherRow): void {
                             </span>
                         </label>
 
-                        <div v-if="mode === 'new'" class="grid gap-4 pl-2 sm:pl-7">
+                        <div
+                            v-if="mode === 'new'"
+                            class="grid gap-4 pl-2 sm:pl-7"
+                        >
                             <div class="grid gap-2">
-                                <Label for="email" class="font-medium text-slate-700">
+                                <Label
+                                    for="email"
+                                    class="font-medium text-slate-700"
+                                >
                                     Email
                                 </Label>
                                 <Input
@@ -282,7 +321,10 @@ function remove(teacher: TeacherRow): void {
                                 <InputError :message="errors.email" />
                             </div>
                             <div class="grid gap-2">
-                                <Label for="password" class="font-medium text-slate-700">
+                                <Label
+                                    for="password"
+                                    class="font-medium text-slate-700"
+                                >
                                     Temporary password
                                 </Label>
                                 <Input
@@ -346,11 +388,13 @@ function remove(teacher: TeacherRow): void {
                 <div class="overflow-x-auto rounded-lg border border-slate-200">
                     <table class="w-full text-left text-sm">
                         <thead
-                            class="bg-red-50/70 text-xs uppercase tracking-wide text-slate-600"
+                            class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase"
                         >
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Name</th>
-                                <th class="px-4 py-3 font-semibold">Employee #</th>
+                                <th class="px-4 py-3 font-semibold">
+                                    Employee #
+                                </th>
                                 <th class="px-4 py-3 font-semibold">Login</th>
                                 <th class="px-4 py-3 text-right font-semibold">
                                     Actions
@@ -376,10 +420,14 @@ function remove(teacher: TeacherRow): void {
                                 :key="teacher.id"
                                 class="transition hover:bg-red-50/30"
                             >
-                                <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                                <td
+                                    class="px-4 py-3 font-medium whitespace-nowrap text-slate-900"
+                                >
                                     {{ teacher.full_name }}
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3 font-mono text-slate-600">
+                                <td
+                                    class="px-4 py-3 font-mono whitespace-nowrap text-slate-600"
+                                >
                                     {{ teacher.employee_no ?? '-' }}
                                 </td>
                                 <td class="px-4 py-3 text-slate-600">
@@ -390,7 +438,8 @@ function remove(teacher: TeacherRow): void {
                                         <Button
                                             type="button"
                                             size="sm"
-                                            variant="default" class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
+                                            variant="default"
+                                            class="bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600"
                                             @click="editing = teacher"
                                         >
                                             Edit
@@ -398,8 +447,11 @@ function remove(teacher: TeacherRow): void {
                                         <Button
                                             type="button"
                                             size="sm"
-                                            variant="destructive" class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
-                                            :disabled="teacher.assignments_count > 0"
+                                            variant="destructive"
+                                            class="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600 disabled:bg-red-300 disabled:text-white"
+                                            :disabled="
+                                                teacher.assignments_count > 0
+                                            "
                                             :title="
                                                 teacher.assignments_count > 0
                                                     ? 'Has assignments, so it cannot be deleted'

@@ -29,8 +29,9 @@ defineProps<{
 <template>
     <Head title="Log in" />
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-
+    <div
+        class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+    >
         <!-- Status Message -->
         <div
             v-if="status"
@@ -41,9 +42,7 @@ defineProps<{
 
         <!-- Form Heading -->
         <div class="mb-6">
-            <h2 class="text-lg font-semibold text-slate-900">
-                Log in
-            </h2>
+            <h2 class="text-lg font-semibold text-slate-900">Log in</h2>
 
             <p class="mt-1 text-sm text-slate-500">
                 Enter your credentials to access your account.
@@ -63,13 +62,9 @@ defineProps<{
             class="flex flex-col gap-6"
         >
             <div class="grid gap-5">
-
                 <!-- Email -->
                 <div class="grid gap-2">
-                    <Label
-                        for="email"
-                        class="font-medium text-slate-700"
-                    >
+                    <Label for="email" class="font-medium text-slate-700">
                         Email address
                     </Label>
 
@@ -126,11 +121,7 @@ defineProps<{
                         for="remember"
                         class="flex cursor-pointer items-center gap-3 text-sm font-normal text-slate-600"
                     >
-                        <Checkbox
-                            id="remember"
-                            name="remember"
-                            :tabindex="3"
-                        />
+                        <Checkbox id="remember" name="remember" :tabindex="3" />
 
                         Remember me
                     </Label>
@@ -150,7 +141,9 @@ defineProps<{
             </div>
 
             <!-- Registration -->
-            <div class="border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
+            <div
+                class="border-t border-slate-100 pt-5 text-center text-sm text-slate-500"
+            >
                 Don't have an account?
 
                 <TextLink

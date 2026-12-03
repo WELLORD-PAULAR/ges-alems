@@ -1,4 +1,5 @@
 # Slice 5 — Sections and Sectioning
+
 ## Development and Verification Report
 
 **Project:** GES-ALEMS
@@ -24,6 +25,7 @@ The slice also adds `SectionAssigner`, the single class that decides whether a s
 ## 2. Implemented Features
 
 ### Section management (admin only)
+
 - The page `/admin/sections` has one form for adding and editing and a table of sections.
 - A section has a name, a grade level (Kindergarten, then Grade 1 to Grade 6) and a school year in `YYYY-YYYY` form.
 - The school year dropdown offers last year through two years ahead, taken from `config/school.php`.
@@ -33,15 +35,18 @@ The slice also adds `SectionAssigner`, the single class that decides whether a s
 - Delete asks for confirmation in the browser, and a toast is shown after each action.
 
 ### Section validation rules
+
 - `name`: required, up to 50 characters, unique within its school year (the same name may be used in another year).
 - `grade_level`: required, one of `K`, `1`, `2`, `3`, `4`, `5`, `6`.
 - `school_year`: required, `YYYY-YYYY` with two consecutive years. `2026-2027` is accepted. `2026`, `2026-27`, `2026-2028` and `2027-2026` are rejected.
 
 ### Protecting sections that are in use
+
 - A section that has students or teacher assignments cannot be deleted. The Delete button is disabled with a tooltip, and the server enforces the same rule.
 - While students or teacher assignments use a section, its grade level and school year cannot change. Moving it would leave those students and assignments pointing at the wrong grade or year. Renaming is still allowed.
 
 ### Sectioning screen (admin only)
+
 - Grade tabs run from Kindergarten to Grade 6, each showing how many students are enrolled in that grade for the selected school year.
 - The school year defaults to the current one and can be changed.
 - The status filter offers all students or any one of the seven verification statuses.
@@ -54,7 +59,9 @@ The slice also adds `SectionAssigner`, the single class that decides whether a s
 - Rows that could not be saved are marked in red with the reason, and the other rows are saved.
 
 ### Assignment rules (`SectionAssigner`)
+
 Both the single and the bulk path use the same rules:
+
 - The enrollment must exist.
 - The section must exist, unless the section is null, which removes the student from their section.
 - The section's grade level must match the student's grade level.
@@ -64,12 +71,14 @@ Both the single and the bulk path use the same rules:
 A rejected row says why, for example: "4-Charity is a Grade 4 section, but this student is in Grade 3."
 
 ### Access control
+
 - All routes sit inside the admin route group, so they require a logged-in user with the Admin role.
 - Guests are redirected to login. Teachers receive HTTP 403, including on the bulk JSON endpoint.
 - The form requests also check that the user is an admin, as a second layer.
 - The sidebar shows the "Sections" and "Sectioning" links to admins only.
 
 ### Reusable additions
+
 - `Section::accepts(Enrollment)`: true when the section matches the enrollment's grade level and school year.
 - `App\Services\SectionAssigner`: `assign()` for one student and `assignMany()` for a list.
 
@@ -77,15 +86,15 @@ A rejected row says why, for example: "4-Charity is a Grade 4 section, but this 
 
 All routes are defined in `routes/admin.php`, inside the `auth` + `role:admin` group (prefix `/admin`, names starting `admin.`).
 
-| Method | URI | Name | Action |
-|---|---|---|---|
-| GET | `/admin/sections` | `admin.sections.index` | List sections and show the form |
-| POST | `/admin/sections` | `admin.sections.store` | Create a section |
-| PUT/PATCH | `/admin/sections/{section}` | `admin.sections.update` | Update a section |
-| DELETE | `/admin/sections/{section}` | `admin.sections.destroy` | Delete a section |
-| GET | `/admin/sectioning` | `admin.sectioning.index` | Sectioning screen |
-| PUT | `/admin/sectioning/{enrollment}` | `admin.sectioning.assign` | Assign one student |
-| POST | `/admin/sectioning/bulk` | `admin.sectioning.bulk` | Assign many students |
+| Method    | URI                              | Name                      | Action                          |
+| --------- | -------------------------------- | ------------------------- | ------------------------------- |
+| GET       | `/admin/sections`                | `admin.sections.index`    | List sections and show the form |
+| POST      | `/admin/sections`                | `admin.sections.store`    | Create a section                |
+| PUT/PATCH | `/admin/sections/{section}`      | `admin.sections.update`   | Update a section                |
+| DELETE    | `/admin/sections/{section}`      | `admin.sections.destroy`  | Delete a section                |
+| GET       | `/admin/sectioning`              | `admin.sectioning.index`  | Sectioning screen               |
+| PUT       | `/admin/sectioning/{enrollment}` | `admin.sectioning.assign` | Assign one student              |
+| POST      | `/admin/sectioning/bulk`         | `admin.sectioning.bulk`   | Assign many students            |
 
 The sectioning screen accepts the query parameters `school_year`, `grade` and `status`. An unknown value falls back to the default (the current school year, Kindergarten, and no status filter).
 
@@ -94,29 +103,37 @@ The sectioning screen accepts the query parameters `school_year`, `grade` and `s
 `POST /admin/sectioning/bulk` takes JSON and returns JSON.
 
 **Request**
+
 ```json
 {
-  "assignments": [
-    { "enrollment_id": 12, "section_id": 3 },
-    { "enrollment_id": 13, "section_id": null }
-  ]
+    "assignments": [
+        { "enrollment_id": 12, "section_id": 3 },
+        { "enrollment_id": 13, "section_id": null }
+    ]
 }
 ```
+
 - `assignments` is required, with 1 to 500 rows.
 - Each row needs `enrollment_id` (an integer, not repeated) and `section_id` (an integer or null, and the key must be present, so a missing key is never read as "remove").
 - `null` removes the student from their section.
 
 **Response (HTTP 200)**
+
 ```json
 {
-  "saved": 1,
-  "failed": 1,
-  "results": [
-    { "enrollment_id": 12, "ok": true, "message": null },
-    { "enrollment_id": 13, "ok": false, "message": "That student enrollment was not found." }
-  ]
+    "saved": 1,
+    "failed": 1,
+    "results": [
+        { "enrollment_id": 12, "ok": true, "message": null },
+        {
+            "enrollment_id": 13,
+            "ok": false,
+            "message": "That student enrollment was not found."
+        }
+    ]
 }
 ```
+
 - There is one result per row, in the order sent.
 - The response is HTTP 200 even when some or all rows fail. Check `failed`.
 - HTTP 422 is returned only when the request itself is malformed (see the rules above).
@@ -128,18 +145,18 @@ Behaviour that matches the old app: admin only, grade tabs from K to 6, students
 
 These behaviours are intentionally different:
 
-| Situation | Old app | New app | Reason |
-|---|---|---|---|
-| Assign a section of the wrong grade | Allowed (only checked that the section name existed) | Rejected | The checklist rule |
-| Assign a section from another school year | No school year at all | Rejected | Sections and enrollments now carry a school year |
-| Bulk assign with an invalid row | Invalid rows ignored; always reported success | A result for every row, with the reason | The checklist asks for a result per row |
-| Where the sections come from | A hardcoded list in the code | Real records you can add, rename and delete | Section CRUD |
-| How a student's section is stored | A name string on the enrollment | `section_id` linking to the section | Slice 1 schema |
-| Grade level spellings | Three different forms in different screens | One set (`K`, `1` to `6`) | Slice 1 `GradeLevel` enum |
-| Remove a student from a section | Not possible | Allowed (choose "Unsectioned") | Added for convenience |
-| Delete a section in use | Deleted | Blocked | The checklist rule |
-| Change grade or year of a section in use | Allowed | Blocked | Avoids students in the wrong grade |
-| Non-admin opens the page | Redirected away | HTTP 403 | Slice 2 role middleware |
+| Situation                                 | Old app                                              | New app                                     | Reason                                           |
+| ----------------------------------------- | ---------------------------------------------------- | ------------------------------------------- | ------------------------------------------------ |
+| Assign a section of the wrong grade       | Allowed (only checked that the section name existed) | Rejected                                    | The checklist rule                               |
+| Assign a section from another school year | No school year at all                                | Rejected                                    | Sections and enrollments now carry a school year |
+| Bulk assign with an invalid row           | Invalid rows ignored; always reported success        | A result for every row, with the reason     | The checklist asks for a result per row          |
+| Where the sections come from              | A hardcoded list in the code                         | Real records you can add, rename and delete | Section CRUD                                     |
+| How a student's section is stored         | A name string on the enrollment                      | `section_id` linking to the section         | Slice 1 schema                                   |
+| Grade level spellings                     | Three different forms in different screens           | One set (`K`, `1` to `6`)                   | Slice 1 `GradeLevel` enum                        |
+| Remove a student from a section           | Not possible                                         | Allowed (choose "Unsectioned")              | Added for convenience                            |
+| Delete a section in use                   | Deleted                                              | Blocked                                     | The checklist rule                               |
+| Change grade or year of a section in use  | Allowed                                              | Blocked                                     | Avoids students in the wrong grade               |
+| Non-admin opens the page                  | Redirected away                                      | HTTP 403                                    | Slice 2 role middleware                          |
 
 ## 6. Database
 
@@ -155,6 +172,7 @@ No migration was added. The slice uses these Slice 1 tables:
 ## 7. Important Files
 
 ### New
+
 - `app/Services/SectionAssigner.php`
 - `app/Http/Controllers/Admin/SectionController.php`
 - `app/Http/Controllers/Admin/SectioningController.php`
@@ -167,15 +185,18 @@ No migration was added. The slice uses these Slice 1 tables:
 - `tests/Feature/Admin/SectioningTest.php`
 
 ### Modified
+
 - `app/Models/Section.php` (`accepts()`)
 - `routes/admin.php` (added the sections and sectioning routes)
 - `resources/js/components/AppSidebar.vue` (admin-only "Sections" and "Sectioning" links)
 
 ### Page data
+
 - `admin/sections/Index`: `sections` (`id`, `name`, `grade_level`, `grade_label`, `school_year`, `enrollments_count`, `assignments_count`), `grades`, `schoolYears`, `currentSchoolYear`, `filter`.
 - `admin/sectioning/Index`: `schoolYear`, `schoolYears`, `grade`, `status`, `grades`, `statuses`, `students` (`enrollment_id`, `full_name`, `lrn`, `verification`, `section_id`), `sections` (`id`, `name`) and `gradeCounts`.
 
 ### How the screen talks to the server
+
 - Single assignment and the other actions use normal Inertia requests and redirects.
 - Save all uses Inertia's `useHttp`, which sends JSON to the bulk endpoint and returns the per-row results without reloading the page. The page then reloads only the students and grade counts.
 
@@ -185,46 +206,49 @@ Two test files: 32 test functions, which run as 48 cases because four of them us
 
 **`SectionManagementTest.php` (19 tests, 32 cases)**
 
-| Area | What is checked |
-|---|---|
-| Access | Guests are redirected to login. Teachers get 403 on every section and sectioning route, and nothing is changed. |
-| Listing | Current year by default, Kindergarten first then by name. "All years" lists newest first. Student and assignment counts are shown. |
-| Create | A section is created. Name, grade and year are required. A name is unique within its year only. Unknown grades are rejected. Invalid school years are rejected. Every grade from K to 6 is accepted. |
-| Update | A section can be renamed and keep its own name. Another section's name is rejected. Grade and year can change while unused. They are locked while students or teacher assignments use the section, while renaming still works. |
-| Delete | An unused section is deleted. A section with students is kept, and its students keep their section. A section with teacher assignments is kept. |
+| Area    | What is checked                                                                                                                                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Access  | Guests are redirected to login. Teachers get 403 on every section and sectioning route, and nothing is changed.                                                                                                                |
+| Listing | Current year by default, Kindergarten first then by name. "All years" lists newest first. Student and assignment counts are shown.                                                                                             |
+| Create  | A section is created. Name, grade and year are required. A name is unique within its year only. Unknown grades are rejected. Invalid school years are rejected. Every grade from K to 6 is accepted.                           |
+| Update  | A section can be renamed and keep its own name. Another section's name is rejected. Grade and year can change while unused. They are locked while students or teacher assignments use the section, while renaming still works. |
+| Delete  | An unused section is deleted. A section with students is kept, and its students keep their section. A section with teacher assignments is kept.                                                                                |
 
 **`SectioningTest.php` (13 tests, 16 cases)**
 
-| Area | What is checked |
-|---|---|
-| Screen | Opens on Kindergarten, sorted by last then first name, current year only. A grade tab shows only that grade, and an unknown grade falls back to Kindergarten. The status filter works and an unknown status is ignored. Only the sections for that grade and year are offered. Tab counts are correct per school year. |
-| Assign one | A matching section is accepted. A section of another grade or school year is rejected and nothing changes. A student can be removed from a section. A missing section, or a missing `section_id`, is rejected. |
-| Bulk | All rows are saved and reported. With one bad row (wrong grade), a missing enrollment and a removal in the same request, the good rows are saved, the bad rows are reported with reasons, and results come back in order. Malformed requests (no rows, no key, missing section id, a repeated student) return 422. |
+| Area       | What is checked                                                                                                                                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen     | Opens on Kindergarten, sorted by last then first name, current year only. A grade tab shows only that grade, and an unknown grade falls back to Kindergarten. The status filter works and an unknown status is ignored. Only the sections for that grade and year are offered. Tab counts are correct per school year. |
+| Assign one | A matching section is accepted. A section of another grade or school year is rejected and nothing changes. A student can be removed from a section. A missing section, or a missing `section_id`, is rejected.                                                                                                         |
+| Bulk       | All rows are saved and reported. With one bad row (wrong grade), a missing enrollment and a removal in the same request, the good rows are saved, the bad rows are reported with reasons, and results come back in order. Malformed requests (no rows, no key, missing section id, a repeated student) return 422.     |
 
 **Result:** both files pass: 32 passed in `SectionManagementTest.php` and 16 passed in `SectioningTest.php`, 48 in total, 0 failures.
 
 ## 9. Verification Status
 
-| Check | Result |
-|---|---|
-| Slice 5 tests | 48 passed, 0 failed |
-| `npm run types:check` | Passed (no errors) |
-| Full test suite | _not yet recorded_ (expected 232 with Slices 2, 6 and 7 applied) |
-| Pint (Slice 5 files) | _re-run needed after fixing the two request files (see 10.1)_ |
-| PHPStan (Slice 5 files) | _not yet recorded_ |
-| Manual click-through of both pages | _not yet recorded_ |
+| Check                              | Result                                                           |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| Slice 5 tests                      | 48 passed, 0 failed                                              |
+| `npm run types:check`              | Passed (no errors)                                               |
+| Full test suite                    | _not yet recorded_ (expected 232 with Slices 2, 6 and 7 applied) |
+| Pint (Slice 5 files)               | _re-run needed after fixing the two request files (see 10.1)_    |
+| PHPStan (Slice 5 files)            | _not yet recorded_                                               |
+| Manual click-through of both pages | _not yet recorded_                                               |
 
 ## 10. Setup and Troubleshooting Notes
 
 ### 10.1 Pint style failure in two request files
+
 **Symptom:** Pint reported `fully_qualified_strict_types, ordered_imports` for `AssignSectionRequest.php` and `BulkAssignSectionsRequest.php`.
 **Cause:** the class docblocks referred to `\App\Services\SectionAssigner` with a full name instead of an import.
 **Fix:** run `vendor\bin\pint` (without `--test`) on those two files. It adds the `use` line and shortens the reference. Behaviour is unchanged.
 
 ### 10.2 A PHP crash (`zend_mm_heap corrupted`) was seen once
+
 It was reported once while checking the slice. The cause was not identified, and the Slice 5 tests pass. If it returns, rerun with the JIT turned off (`php -d opcache.jit=off vendor\bin\pest`) and note which file was running.
 
 ### 10.3 The old database cannot show real section data
+
 The old app expected a `sections` table and an `enrollment2.section` column that are missing from the database dump (see the Slice 6 notes). There is no legacy section data to import. The default sections come from the Slice 1 seeder, which was taken from the old hardcoded list.
 
 ## 11. Design Decisions
@@ -262,4 +286,4 @@ Slice 5's implementation and automated testing are complete. The following have 
 
 ---
 
-*End of Slice 5 documentation report.*
+_End of Slice 5 documentation report._
