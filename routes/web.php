@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentLookupController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::inertia('/', 'Welcome')
     ->name('home');
@@ -49,9 +49,7 @@ Route::middleware([
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return Inertia::render('admin/Dashboard');
-        })
+        Route::get('/dashboard', [DashboardController::class, 'admin'])
             ->name('dashboard');
 
         require __DIR__.'/admin.php';
@@ -71,10 +69,9 @@ Route::middleware([
     ->name('teacher.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return Inertia::render('teacher/Dashboard');
-        })
+        Route::get('/dashboard', [DashboardController::class, 'teacher'])
             ->name('dashboard');
+
     });
 
 require __DIR__.'/verification.php';

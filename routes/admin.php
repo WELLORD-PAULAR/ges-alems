@@ -29,6 +29,7 @@ Route::resource('sections', SectionController::class)
 Route::get('sectioning', [SectioningController::class, 'index'])->name('sectioning.index');
 Route::post('sectioning/bulk', [SectioningController::class, 'bulk'])->name('sectioning.bulk');
 Route::put('sectioning/{enrollment}', [SectioningController::class, 'assign'])->name('sectioning.assign');
+Route::put('sectioning/{enrollment}/review', [SectioningController::class, 'review'])->name('sectioning.review');
 
 Route::resource('assignments', AssignmentController::class)
     ->only(['index', 'store', 'update', 'destroy']);

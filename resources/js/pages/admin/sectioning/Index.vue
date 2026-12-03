@@ -58,11 +58,8 @@ defineOptions({
 });
 
 const selectClass =
-    'h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30';
+    'h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/15';
 
-// Changes that are chosen but not saved yet, by enrollment id. A null value
-// means "remove from section". They survive switching tab or filter, so one
-// "Save all" can cover several grades.
 const pending = ref<Record<number, number | null>>({});
 const rowErrors = ref<Record<number, string>>({});
 const search = ref('');
@@ -215,22 +212,55 @@ async function saveAll(): Promise<void> {
 
     router.reload({ only: ['students', 'gradeCounts'] });
 }
+
+function reviewStudent(
+    student: StudentRow,
+    status: 'VERIFIED' | 'REJECTED',
+): void {
+    const action = status === 'VERIFIED' ? 'verify' : 'reject';
+
+    if (
+        !window.confirm(
+            `Are you sure you want to ${action} ${student.full_name}'s enrollment?`,
+        )
+    ) {
+        return;
+    }
+
+    router.put(
+        SectioningController.review.url(student.enrollment_id),
+        { status },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                router.reload({ only: ['students', 'gradeCounts'] });
+            },
+        },
+    );
+}
 </script>
 
 <template>
     <Head title="Sectioning" />
 
-    <div class="space-y-6 p-6">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <Heading
-                variant="small"
-                title="Sectioning"
-                description="Place students in a section of their own grade level. Nothing is saved until you save it."
-            />
+    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
+        <!-- Page heading and filters -->
+        <div
+            class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between"
+        >
+            <div>
+                <Heading
+                    variant="small"
+                    title="Sectioning"
+                    description="Place students in a section of their own grade level. Nothing is saved until you save it."
+                />
+            </div>
 
             <div class="flex flex-wrap items-end gap-3">
-                <div class="grid gap-1">
-                    <Label for="school_year">School year</Label>
+                <div class="grid min-w-36 gap-1.5">
+                    <Label for="school_year" class="text-slate-600">
+                        School year
+                    </Label>
                     <select
                         id="school_year"
                         :value="schoolYear"
@@ -247,8 +277,8 @@ async function saveAll(): Promise<void> {
                     </select>
                 </div>
 
-                <div class="grid gap-1">
-                    <Label for="status">Status</Label>
+                <div class="grid min-w-36 gap-1.5">
+                    <Label for="status" class="text-slate-600"> Status </Label>
                     <select
                         id="status"
                         :value="status ?? ''"
@@ -266,152 +296,270 @@ async function saveAll(): Promise<void> {
                     </select>
                 </div>
 
-                <div class="grid gap-1">
-                    <Label for="search">Search</Label>
+                <div class="grid gap-1.5">
+                    <Label for="search" class="text-slate-600"> Search </Label>
                     <Input
                         id="search"
                         v-model="search"
                         type="search"
                         placeholder="Name or LRN"
-                        class="w-52"
+                        class="w-52 border-slate-300 bg-white focus-visible:border-red-700 focus-visible:ring-red-700/15"
                     />
                 </div>
 
-                <Button type="button" variant="outline" @click="resetFilters">
+                <Button
+                    type="button"
+                    variant="outline"
+                    class="border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    @click="resetFilters"
+                >
                     Reset filters
                 </Button>
             </div>
         </div>
 
-        <div class="flex flex-wrap gap-1 border-b">
-            <button
-                v-for="option in grades"
-                :key="option.value"
-                type="button"
-                class="-mb-px border-b-2 px-4 py-2 text-sm font-medium"
-                :class="
-                    option.value === grade
-                        ? 'border-primary text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
-                "
-                @click="go({ grade: option.value })"
-            >
-                {{ option.label }}
-                <span class="ml-1 text-xs text-muted-foreground">
-                    ({{ gradeCounts[option.value] ?? 0 }})
-                </span>
-            </button>
-        </div>
-
-        <p
-            v-if="sections.length === 0"
-            class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground"
+        <!-- Grade tabs -->
+        <div
+            class="rounded-xl border border-slate-200 bg-white px-4 pt-3 shadow-sm"
         >
-            There are no sections for this grade in {{ schoolYear }} yet. Add
-            them on the Sections page first.
-        </p>
-
-        <div class="overflow-x-auto rounded-lg border">
-            <table class="w-full text-sm">
-                <thead class="bg-muted/50 text-left text-muted-foreground">
-                    <tr>
-                        <th class="px-4 py-2 font-medium">Student</th>
-                        <th class="px-4 py-2 font-medium">LRN</th>
-                        <th class="px-4 py-2 font-medium">Status</th>
-                        <th class="px-4 py-2 font-medium">Section</th>
-                        <th class="px-4 py-2 text-right font-medium">Save</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-if="visibleStudents.length === 0">
-                        <td
-                            colspan="5"
-                            class="px-4 py-6 text-center text-muted-foreground"
-                        >
-                            No students found for these filters.
-                        </td>
-                    </tr>
-                    <tr
-                        v-for="student in visibleStudents"
-                        :key="student.enrollment_id"
-                        class="border-t align-top"
+            <div class="flex flex-wrap gap-1">
+                <button
+                    v-for="option in grades"
+                    :key="option.value"
+                    type="button"
+                    class="-mb-px border-b-2 px-4 py-3 text-sm font-medium transition"
+                    :class="
+                        option.value === grade
+                            ? 'border-red-700 text-red-700'
+                            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
+                    "
+                    @click="go({ grade: option.value })"
+                >
+                    {{ option.label }}
+                    <span
+                        class="ml-1.5 rounded-full px-2 py-0.5 text-xs"
                         :class="
-                            rowErrors[student.enrollment_id]
-                                ? 'bg-destructive/5'
-                                : ''
+                            option.value === grade
+                                ? 'bg-red-50 text-red-700'
+                                : 'bg-slate-100 text-slate-500'
                         "
                     >
-                        <td class="px-4 py-2">{{ student.full_name }}</td>
-                        <td class="px-4 py-2 font-mono">
-                            {{ student.lrn ?? '-' }}
-                        </td>
-                        <td class="px-4 py-2">
-                            <Badge variant="outline">
-                                {{ student.verification.label }}
-                            </Badge>
-                        </td>
-                        <td class="px-4 py-2">
-                            <select
-                                :value="valueFor(student)"
-                                :class="selectClass"
-                                :aria-label="`Section for ${student.full_name}`"
-                                @change="
-                                    onSectionChange(
-                                        student,
-                                        ($event.target as HTMLSelectElement)
-                                            .value,
-                                    )
-                                "
-                            >
-                                <option value="">Unsectioned</option>
-                                <option
-                                    v-for="section in sections"
-                                    :key="section.id"
-                                    :value="String(section.id)"
-                                >
-                                    {{ section.name }}
-                                </option>
-                            </select>
-                            <p
-                                v-if="rowErrors[student.enrollment_id]"
-                                class="mt-1 text-xs text-destructive"
-                            >
-                                {{ rowErrors[student.enrollment_id] }}
-                            </p>
-                        </td>
-                        <td class="px-4 py-2 text-right">
-                            <Button
-                                v-if="student.enrollment_id in pending"
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                @click="saveOne(student)"
-                            >
-                                Save
-                            </Button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        {{ gradeCounts[option.value] ?? 0 }}
+                    </span>
+                </button>
+            </div>
         </div>
 
+        <!-- No sections notice -->
         <div
-            class="sticky bottom-4 flex items-center justify-between gap-3 rounded-lg border bg-background p-3 shadow-sm"
+            v-if="sections.length === 0"
+            class="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"
         >
-            <p class="text-sm text-muted-foreground">
-                {{ pendingCount }} unsaved change(s)
-            </p>
+            <div class="flex items-start gap-3">
+                <span class="mt-0.5 font-semibold">Notice</span>
+                <p>
+                    There are no sections for this grade in
+                    {{ schoolYear }} yet. Add them on the Sections page first.
+                </p>
+            </div>
+        </div>
+
+        <!-- Student table -->
+        <div
+            class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
+            <div
+                class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"
+            >
+                <div>
+                    <h3 class="font-semibold text-slate-900">
+                        Student assignments
+                    </h3>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                        Select a section for each student, then save your
+                        changes.
+                    </p>
+                </div>
+
+                <span
+                    class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"
+                >
+                    {{ visibleStudents.length }} student(s)
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead
+                        class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
+                    >
+                        <tr>
+                            <th class="px-5 py-3 font-semibold">Student</th>
+                            <th class="px-5 py-3 font-semibold">LRN</th>
+                            <th class="px-5 py-3 font-semibold">Status</th>
+                            <th class="px-5 py-3 font-semibold">Section</th>
+                            <th class="px-5 py-3 text-right font-semibold">
+                                Save
+                            </th>
+                            <th class="px-5 py-3 text-right font-semibold">
+                                Review
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-100">
+                        <tr v-if="visibleStudents.length === 0">
+                            <td
+                                colspan="6"
+                                class="px-5 py-10 text-center text-sm text-slate-500"
+                            >
+                                No students found for these filters.
+                            </td>
+                        </tr>
+
+                        <tr
+                            v-for="student in visibleStudents"
+                            :key="student.enrollment_id"
+                            class="align-top transition hover:bg-red-50/30"
+                            :class="
+                                rowErrors[student.enrollment_id]
+                                    ? 'bg-red-50'
+                                    : ''
+                            "
+                        >
+                            <td class="px-5 py-4">
+                                <span class="font-medium text-slate-800">
+                                    {{ student.full_name }}
+                                </span>
+                            </td>
+
+                            <td
+                                class="px-5 py-4 font-mono text-xs text-slate-600"
+                            >
+                                {{ student.lrn ?? '-' }}
+                            </td>
+
+                            <td class="px-5 py-4">
+                                <Badge
+                                    variant="outline"
+                                    class="border-slate-200 bg-slate-50 text-slate-700"
+                                >
+                                    {{ student.verification.label }}
+                                </Badge>
+                            </td>
+
+                            <td class="min-w-48 px-5 py-4">
+                                <select
+                                    :value="valueFor(student)"
+                                    :class="selectClass"
+                                    :aria-label="`Section for ${student.full_name}`"
+                                    @change="
+                                        onSectionChange(
+                                            student,
+                                            ($event.target as HTMLSelectElement)
+                                                .value,
+                                        )
+                                    "
+                                >
+                                    <option value="">Unsectioned</option>
+                                    <option
+                                        v-for="section in sections"
+                                        :key="section.id"
+                                        :value="String(section.id)"
+                                    >
+                                        {{ section.name }}
+                                    </option>
+                                </select>
+
+                                <p
+                                    v-if="rowErrors[student.enrollment_id]"
+                                    class="mt-1.5 text-xs font-medium text-red-700"
+                                >
+                                    {{ rowErrors[student.enrollment_id] }}
+                                </p>
+                            </td>
+
+                            <td class="px-5 py-4 text-right">
+                                <Button
+                                    v-if="student.enrollment_id in pending"
+                                    type="button"
+                                    size="sm"
+                                    class="bg-red-700 text-white hover:bg-red-800"
+                                    @click="saveOne(student)"
+                                >
+                                    Save
+                                </Button>
+                            </td>
+
+                            <td class="px-5 py-4 text-right">
+                                <div
+                                    v-if="
+                                        student.verification.value ===
+                                        'PROCESSING'
+                                    "
+                                    class="flex justify-end gap-2"
+                                >
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        class="bg-red-700 text-white hover:bg-red-800"
+                                        @click="
+                                            reviewStudent(student, 'VERIFIED')
+                                        "
+                                    >
+                                        Verify
+                                    </Button>
+
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        class="border-red-200 bg-white text-red-700 hover:bg-red-50"
+                                        @click="
+                                            reviewStudent(student, 'REJECTED')
+                                        "
+                                    >
+                                        Reject
+                                    </Button>
+                                </div>
+
+                                <span v-else class="text-xs text-slate-400">
+                                    Reviewed
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sticky bulk action bar -->
+        <div
+            class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-lg"
+        >
+            <div>
+                <p class="text-sm font-semibold text-slate-800">
+                    {{ pendingCount }} unsaved change(s)
+                </p>
+                <p class="mt-0.5 text-xs text-slate-500">
+                    Save all to apply your pending section assignments.
+                </p>
+            </div>
+
             <div class="flex gap-2">
                 <Button
                     type="button"
                     variant="outline"
+                    class="border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
                     :disabled="pendingCount === 0 || bulk.processing"
                     @click="discard"
                 >
                     Discard
                 </Button>
+
                 <Button
                     type="button"
+                    class="bg-red-700 text-white hover:bg-red-800"
                     :disabled="pendingCount === 0 || bulk.processing"
                     data-test="save-all-button"
                     @click="saveAll"

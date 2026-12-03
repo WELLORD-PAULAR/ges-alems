@@ -261,3 +261,101 @@ test('bulk assign rejects a malformed request', function (array $payload) {
         ['enrollment_id' => 1, 'section_id' => null],
     ]]],
 ]);
+
+/*
+|--------------------------------------------------------------------------
+| Enrollment verification review
+|--------------------------------------------------------------------------
+*/
+
+test('an admin can verify a processing enrollment', function () {
+    $enrollment = enrolled('Gina', 'Cruz', GradeLevel::Grade3);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.sectioning.review', $enrollment), [
+            'status' => 'VERIFIED',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Verified);
+});
+
+test('an admin can reject a processing enrollment', function () {
+    $enrollment = enrolled('Hal', 'Dizon', GradeLevel::Grade3);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.sectioning.review', $enrollment), [
+            'status' => 'REJECTED',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Rejected);
+});
+
+test('an admin cannot review an enrollment that is already verified', function () {
+    $enrollment = enrolled('Ivy', 'Eala', GradeLevel::Grade3, [
+        'verification' => VerificationStatus::Verified,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.sectioning.review', $enrollment), [
+            'status' => 'REJECTED',
+        ]);
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Verified);
+});
+
+test('an admin cannot review an enrollment that is already rejected', function () {
+    $enrollment = enrolled('Jon', 'Fabi', GradeLevel::Grade3, [
+        'verification' => VerificationStatus::Rejected,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.sectioning.review', $enrollment), [
+            'status' => 'VERIFIED',
+        ]);
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Rejected);
+});
+
+test('the review endpoint rejects statuses other than verified or rejected', function () {
+    $enrollment = enrolled('Kai', 'Reyes', GradeLevel::Grade3);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.sectioning.review', $enrollment), [
+            'status' => 'PROCESSING',
+        ])
+        ->assertSessionHasErrors('status');
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Processing);
+});
+
+test('a teacher cannot review an enrollment', function () {
+    $enrollment = enrolled('Leo', 'Santos', GradeLevel::Grade3);
+    $teacher = User::factory()->teacher()->create();
+
+    $this->actingAs($teacher)
+        ->put(route('admin.sectioning.review', $enrollment), [
+            'status' => 'VERIFIED',
+        ])
+        ->assertForbidden();
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Processing);
+});
+
+test('a guest cannot review an enrollment', function () {
+    $enrollment = enrolled('Mia', 'Torres', GradeLevel::Grade3);
+
+    $this->put(route('admin.sectioning.review', $enrollment), [
+        'status' => 'VERIFIED',
+    ])->assertRedirect(route('login'));
+
+    expect($enrollment->fresh()->verification)
+        ->toBe(VerificationStatus::Processing);
+});

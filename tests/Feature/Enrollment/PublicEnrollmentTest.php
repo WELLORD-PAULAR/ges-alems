@@ -6,6 +6,7 @@ use App\Models\EnrollmentMedical;
 use App\Models\EnrollmentSpecialNeed;
 use App\Models\Student;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
@@ -282,15 +283,17 @@ test('the entire enrollment is rolled back when saving special needs fails', fun
         END;
     SQL);
 
+    // The exception must escape the request so the test can verify it.
     expect(fn () => $this
         ->withoutExceptionHandling()
-        ->post(route('enrollment.store'), enrollmentPayload())
+        ->post('/enroll', enrollmentPayload())
     )->toThrow(QueryException::class);
 
-    expect(Student::query()->count())->toBe(0)
-        ->and(Enrollment::query()->count())->toBe(0)
-        ->and(DB::table('enrollment_addresses')->count())->toBe(0)
-        ->and(DB::table('enrollment_parents')->count())->toBe(0)
-        ->and(DB::table('enrollment_medical')->count())->toBe(0)
-        ->and(DB::table('enrollment_special_needs')->count())->toBe(0);
+    // Every record created earlier in the transaction must be rolled back.
+    expect(DB::table('students')->count())->toBe(0);
+    expect(DB::table('enrollments')->count())->toBe(0);
+    expect(DB::table('enrollment_addresses')->count())->toBe(0);
+    expect(DB::table('enrollment_parents')->count())->toBe(0);
+    expect(DB::table('enrollment_medical')->count())->toBe(0);
+    expect(DB::table('enrollment_special_needs')->count())->toBe(0);
 });

@@ -93,6 +93,39 @@ class SectioningController extends Controller
         ]);
     }
 
+    public function review(Request $request, Enrollment $enrollment): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:VERIFIED,REJECTED'],
+        ]);
+
+        $currentStatus = VerificationStatus::normalize(
+            $enrollment->getRawOriginal('verification')
+        );
+
+        if ($currentStatus !== VerificationStatus::Processing) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => __('Only pending enrollments can be reviewed.'),
+            ]);
+
+            return back();
+        }
+
+        $enrollment->update([
+            'verification' => VerificationStatus::from($validated['status']),
+        ]);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => $validated['status'] === 'VERIFIED'
+                ? __('Enrollment verified.')
+                : __('Enrollment rejected.'),
+        ]);
+
+        return back();
+    }
+
     /**
      * Assign one student, or remove them from their section with a null id.
      */
