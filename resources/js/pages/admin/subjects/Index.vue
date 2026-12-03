@@ -209,7 +209,9 @@ function remove(subject: SubjectRow): void {
                                         type="button"
                                         size="sm"
                                         variant="destructive"
-                                        :disabled="subject.assignments_count > 0"
+                                        :disabled="
+                                            subject.assignments_count > 0
+                                        "
                                         :title="
                                             subject.assignments_count > 0
                                                 ? 'Assigned to a teacher, so it cannot be deleted'

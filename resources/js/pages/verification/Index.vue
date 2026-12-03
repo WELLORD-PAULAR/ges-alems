@@ -226,7 +226,11 @@ function arrow(key: string): string {
                     @change="onSelect('school_year', $event)"
                 >
                     <option value="">All years</option>
-                    <option v-for="year in schoolYears" :key="year" :value="year">
+                    <option
+                        v-for="year in schoolYears"
+                        :key="year"
+                        :value="year"
+                    >
                         {{ year }}
                     </option>
                 </select>
@@ -241,7 +245,11 @@ function arrow(key: string): string {
                     @change="onSelect('sex', $event)"
                 >
                     <option value="">All</option>
-                    <option v-for="sex in sexes" :key="sex.value" :value="sex.value">
+                    <option
+                        v-for="sex in sexes"
+                        :key="sex.value"
+                        :value="sex.value"
+                    >
                         {{ sex.label }}
                     </option>
                 </select>

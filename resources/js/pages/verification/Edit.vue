@@ -13,7 +13,13 @@ import { index } from '@/routes/verification';
 type Option = { value: string; label: string };
 type Lookup = { id: number; name: string };
 
-type FieldType = 'text' | 'date' | 'select' | 'checkboxes' | 'yesno' | 'textarea';
+type FieldType =
+    | 'text'
+    | 'date'
+    | 'select'
+    | 'checkboxes'
+    | 'yesno'
+    | 'textarea';
 
 type Field = {
     name: string;
@@ -70,27 +76,102 @@ const selectClass =
 /** The three parent blocks have the same seven fields. */
 function personFields(prefix: string, who: string): Field[] {
     return [
-        { name: `${prefix}_last_name`, label: `${who} last name`, type: 'text', maxlength: 50 },
-        { name: `${prefix}_first_name`, label: `${who} first name`, type: 'text', maxlength: 50 },
-        { name: `${prefix}_middle_name`, label: `${who} middle name`, type: 'text', maxlength: 50 },
-        { name: `${prefix}_contact_number`, label: `${who} contact number`, type: 'text', maxlength: 20 },
-        { name: `${prefix}_occupation`, label: `${who} occupation`, type: 'text', maxlength: 100 },
-        { name: `${prefix}_relationship_status`, label: `${who} relationship status`, type: 'text', maxlength: 50 },
-        { name: `${prefix}_communication`, label: `${who} communication`, type: 'text', maxlength: 50 },
+        {
+            name: `${prefix}_last_name`,
+            label: `${who} last name`,
+            type: 'text',
+            maxlength: 50,
+        },
+        {
+            name: `${prefix}_first_name`,
+            label: `${who} first name`,
+            type: 'text',
+            maxlength: 50,
+        },
+        {
+            name: `${prefix}_middle_name`,
+            label: `${who} middle name`,
+            type: 'text',
+            maxlength: 50,
+        },
+        {
+            name: `${prefix}_contact_number`,
+            label: `${who} contact number`,
+            type: 'text',
+            maxlength: 20,
+        },
+        {
+            name: `${prefix}_occupation`,
+            label: `${who} occupation`,
+            type: 'text',
+            maxlength: 100,
+        },
+        {
+            name: `${prefix}_relationship_status`,
+            label: `${who} relationship status`,
+            type: 'text',
+            maxlength: 50,
+        },
+        {
+            name: `${prefix}_communication`,
+            label: `${who} communication`,
+            type: 'text',
+            maxlength: 50,
+        },
     ];
 }
 
 /** The same eight fields for the current and the permanent address. */
 function addressFields(prefix: string, label: string): Field[] {
     return [
-        { name: `${prefix}_house_number`, label: `${label} house number`, type: 'text', maxlength: 20 },
-        { name: `${prefix}_street_name`, label: `${label} street`, type: 'text', maxlength: 100 },
-        { name: `${prefix}_barangay`, label: `${label} barangay`, type: 'text', maxlength: 100 },
-        { name: `${prefix}_municipality`, label: `${label} municipality`, type: 'text', maxlength: 100 },
-        { name: `${prefix}_province`, label: `${label} province`, type: 'text', maxlength: 100 },
-        { name: `${prefix}_country`, label: `${label} country`, type: 'text', maxlength: 100 },
-        { name: `${prefix}_zip_code`, label: `${label} zip code`, type: 'text', maxlength: 10 },
-        { name: `${prefix}_address_status`, label: `${label} address status`, type: 'select', options: 'address_status' },
+        {
+            name: `${prefix}_house_number`,
+            label: `${label} house number`,
+            type: 'text',
+            maxlength: 20,
+        },
+        {
+            name: `${prefix}_street_name`,
+            label: `${label} street`,
+            type: 'text',
+            maxlength: 100,
+        },
+        {
+            name: `${prefix}_barangay`,
+            label: `${label} barangay`,
+            type: 'text',
+            maxlength: 100,
+        },
+        {
+            name: `${prefix}_municipality`,
+            label: `${label} municipality`,
+            type: 'text',
+            maxlength: 100,
+        },
+        {
+            name: `${prefix}_province`,
+            label: `${label} province`,
+            type: 'text',
+            maxlength: 100,
+        },
+        {
+            name: `${prefix}_country`,
+            label: `${label} country`,
+            type: 'text',
+            maxlength: 100,
+        },
+        {
+            name: `${prefix}_zip_code`,
+            label: `${label} zip code`,
+            type: 'text',
+            maxlength: 10,
+        },
+        {
+            name: `${prefix}_address_status`,
+            label: `${label} address status`,
+            type: 'select',
+            options: 'address_status',
+        },
     ];
 }
 
@@ -99,34 +180,134 @@ const sections: Section[] = [
         key: 'student',
         title: 'Personal information',
         fields: [
-            { name: 'last_name', label: 'Last name', type: 'text', maxlength: 50, required: true },
-            { name: 'first_name', label: 'First name', type: 'text', maxlength: 50, required: true },
-            { name: 'middle_name', label: 'Middle name', type: 'text', maxlength: 50 },
-            { name: 'extension', label: 'Extension', type: 'text', maxlength: 10 },
+            {
+                name: 'last_name',
+                label: 'Last name',
+                type: 'text',
+                maxlength: 50,
+                required: true,
+            },
+            {
+                name: 'first_name',
+                label: 'First name',
+                type: 'text',
+                maxlength: 50,
+                required: true,
+            },
+            {
+                name: 'middle_name',
+                label: 'Middle name',
+                type: 'text',
+                maxlength: 50,
+            },
+            {
+                name: 'extension',
+                label: 'Extension',
+                type: 'text',
+                maxlength: 10,
+            },
             { name: 'birth_date', label: 'Birth date', type: 'date' },
             { name: 'sex', label: 'Sex', type: 'select', options: 'sex' },
-            { name: 'place_of_birth', label: 'Place of birth', type: 'text', maxlength: 100 },
-            { name: 'psa_bcn', label: 'PSA birth certificate number', type: 'text', maxlength: 20 },
-            { name: 'mother_tongue_id', label: 'Mother tongue', type: 'select', options: 'mother_tongue' },
-            { name: 'religion_id', label: 'Religion', type: 'select', options: 'religion' },
-            { name: 'indigenous_group_id', label: 'Indigenous group', type: 'select', options: 'indigenous_group' },
+            {
+                name: 'place_of_birth',
+                label: 'Place of birth',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'psa_bcn',
+                label: 'PSA birth certificate number',
+                type: 'text',
+                maxlength: 20,
+            },
+            {
+                name: 'mother_tongue_id',
+                label: 'Mother tongue',
+                type: 'select',
+                options: 'mother_tongue',
+            },
+            {
+                name: 'religion_id',
+                label: 'Religion',
+                type: 'select',
+                options: 'religion',
+            },
+            {
+                name: 'indigenous_group_id',
+                label: 'Indigenous group',
+                type: 'select',
+                options: 'indigenous_group',
+            },
         ],
     },
     {
         key: 'enrollment',
         title: 'Enrollment details',
         fields: [
-            { name: 'grade_level', label: 'Grade level', type: 'select', options: 'grade', required: true },
-            { name: 'school_year', label: 'School year', type: 'text', maxlength: 9, required: true },
+            {
+                name: 'grade_level',
+                label: 'Grade level',
+                type: 'select',
+                options: 'grade',
+                required: true,
+            },
+            {
+                name: 'school_year',
+                label: 'School year',
+                type: 'text',
+                maxlength: 9,
+                required: true,
+            },
             { name: 'lrn', label: 'LRN', type: 'text', maxlength: 12 },
-            { name: 'learning_classification', label: 'Learning classification', type: 'select', options: 'learning_classification' },
-            { name: 'last_grade_level_completed', label: 'Last grade level completed', type: 'text', maxlength: 10 },
-            { name: 'last_school_year_completed', label: 'Last school year completed', type: 'text', maxlength: 20 },
-            { name: 'last_school_attended', label: 'Last school attended', type: 'text', maxlength: 100 },
-            { name: 'last_school_id', label: 'Last school ID', type: 'text', maxlength: 10 },
-            { name: 'attended_early_learning_program_name', label: 'Early learning program', type: 'text', maxlength: 100 },
-            { name: 'four_ps_household_number', label: '4Ps household number', type: 'text', maxlength: 30 },
-            { name: 'learning_modality', label: 'Learning modality', type: 'checkboxes', options: 'learning_modality', wide: true },
+            {
+                name: 'learning_classification',
+                label: 'Learning classification',
+                type: 'select',
+                options: 'learning_classification',
+            },
+            {
+                name: 'last_grade_level_completed',
+                label: 'Last grade level completed',
+                type: 'text',
+                maxlength: 10,
+            },
+            {
+                name: 'last_school_year_completed',
+                label: 'Last school year completed',
+                type: 'text',
+                maxlength: 20,
+            },
+            {
+                name: 'last_school_attended',
+                label: 'Last school attended',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'last_school_id',
+                label: 'Last school ID',
+                type: 'text',
+                maxlength: 10,
+            },
+            {
+                name: 'attended_early_learning_program_name',
+                label: 'Early learning program',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'four_ps_household_number',
+                label: '4Ps household number',
+                type: 'text',
+                maxlength: 30,
+            },
+            {
+                name: 'learning_modality',
+                label: 'Learning modality',
+                type: 'checkboxes',
+                options: 'learning_modality',
+                wide: true,
+            },
         ],
     },
     {
@@ -144,39 +325,143 @@ const sections: Section[] = [
             ...personFields('father', 'Father'),
             ...personFields('mother', 'Mother'),
             ...personFields('guardian', 'Guardian'),
-            { name: 'emergency_contact', label: 'Emergency contact', type: 'select', options: 'emergency_contact' },
+            {
+                name: 'emergency_contact',
+                label: 'Emergency contact',
+                type: 'select',
+                options: 'emergency_contact',
+            },
         ],
     },
     {
         key: 'medical',
         title: 'Medical information',
         fields: [
-            { name: 'allergy_medicine', label: 'Allergy: medicine', type: 'text', maxlength: 100 },
-            { name: 'allergy_pollen', label: 'Allergy: pollen', type: 'text', maxlength: 100 },
-            { name: 'allergy_food', label: 'Allergy: food', type: 'text', maxlength: 100 },
-            { name: 'allergy_others', label: 'Allergy: others', type: 'text', maxlength: 100 },
-            { name: 'medical_conditions', label: 'Medical conditions', type: 'checkboxes', options: 'medical_conditions', wide: true },
-            { name: 'medical_conditions_others', label: 'Medical conditions: others', type: 'text', maxlength: 100 },
+            {
+                name: 'allergy_medicine',
+                label: 'Allergy: medicine',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'allergy_pollen',
+                label: 'Allergy: pollen',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'allergy_food',
+                label: 'Allergy: food',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'allergy_others',
+                label: 'Allergy: others',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'medical_conditions',
+                label: 'Medical conditions',
+                type: 'checkboxes',
+                options: 'medical_conditions',
+                wide: true,
+            },
+            {
+                name: 'medical_conditions_others',
+                label: 'Medical conditions: others',
+                type: 'text',
+                maxlength: 100,
+            },
             { name: 'surgery_date', label: 'Surgery date', type: 'date' },
-            { name: 'surgery_hospital', label: 'Surgery hospital', type: 'text', maxlength: 100 },
-            { name: 'surgery_body_part', label: 'Surgery body part', type: 'text', maxlength: 100 },
-            { name: 'medication_type', label: 'Medication type', type: 'text', maxlength: 100 },
-            { name: 'medication_dosage_schedule', label: 'Medication dosage and schedule', type: 'text', maxlength: 100 },
-            { name: 'chronic_conditions', label: 'Family history / chronic conditions', type: 'checkboxes', options: 'chronic_conditions', wide: true },
-            { name: 'cancer_type', label: 'Cancer type', type: 'text', maxlength: 100 },
-            { name: 'chronic_conditions_others', label: 'Chronic conditions: others', type: 'text', maxlength: 100 },
-            { name: 'exposed_to_covid', label: 'Exposed to COVID-19', type: 'yesno' },
-            { name: 'pertinent_information', label: 'Other pertinent information', type: 'textarea', maxlength: 255, wide: true },
+            {
+                name: 'surgery_hospital',
+                label: 'Surgery hospital',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'surgery_body_part',
+                label: 'Surgery body part',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'medication_type',
+                label: 'Medication type',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'medication_dosage_schedule',
+                label: 'Medication dosage and schedule',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'chronic_conditions',
+                label: 'Family history / chronic conditions',
+                type: 'checkboxes',
+                options: 'chronic_conditions',
+                wide: true,
+            },
+            {
+                name: 'cancer_type',
+                label: 'Cancer type',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'chronic_conditions_others',
+                label: 'Chronic conditions: others',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'exposed_to_covid',
+                label: 'Exposed to COVID-19',
+                type: 'yesno',
+            },
+            {
+                name: 'pertinent_information',
+                label: 'Other pertinent information',
+                type: 'textarea',
+                maxlength: 255,
+                wide: true,
+            },
         ],
     },
     {
         key: 'special_needs',
         title: 'Special needs',
         fields: [
-            { name: 'diagnosis', label: 'Diagnosis', type: 'checkboxes', options: 'diagnosis', wide: true },
-            { name: 'shpcd_subtype', label: 'SHP/CD type', type: 'select', options: 'shpcd_subtype' },
-            { name: 'vi_subtype', label: 'Visual impairment type', type: 'select', options: 'vi_subtype' },
-            { name: 'manifestations', label: 'Manifestations', type: 'checkboxes', options: 'manifestations', wide: true },
+            {
+                name: 'diagnosis',
+                label: 'Diagnosis',
+                type: 'checkboxes',
+                options: 'diagnosis',
+                wide: true,
+            },
+            {
+                name: 'shpcd_subtype',
+                label: 'SHP/CD type',
+                type: 'select',
+                options: 'shpcd_subtype',
+            },
+            {
+                name: 'vi_subtype',
+                label: 'Visual impairment type',
+                type: 'select',
+                options: 'vi_subtype',
+            },
+            {
+                name: 'manifestations',
+                label: 'Manifestations',
+                type: 'checkboxes',
+                options: 'manifestations',
+                wide: true,
+            },
             { name: 'has_pwd_id', label: 'Has a PWD ID', type: 'yesno' },
         ],
     },
@@ -325,7 +610,9 @@ function formatWhen(iso: string): string {
                         </Label>
 
                         <Input
-                            v-if="field.type === 'text' || field.type === 'date'"
+                            v-if="
+                                field.type === 'text' || field.type === 'date'
+                            "
                             :id="`${section.key}-${field.name}`"
                             :name="`${section.key}[${field.name}]`"
                             :type="field.type === 'date' ? 'date' : 'text'"
@@ -355,7 +642,9 @@ function formatWhen(iso: string): string {
                                 {{ field.required ? 'Select one' : 'None' }}
                             </option>
                             <option
-                                v-for="option in optionSets[field.options ?? ''] ?? []"
+                                v-for="option in optionSets[
+                                    field.options ?? ''
+                                ] ?? []"
                                 :key="option.value"
                                 :value="option.value"
                                 :selected="
@@ -392,7 +681,9 @@ function formatWhen(iso: string): string {
                             class="flex flex-wrap gap-x-5 gap-y-2"
                         >
                             <label
-                                v-for="option in optionSets[field.options ?? ''] ?? []"
+                                v-for="option in optionSets[
+                                    field.options ?? ''
+                                ] ?? []"
                                 :key="option.value"
                                 class="flex items-center gap-2 text-sm"
                             >
@@ -437,7 +728,10 @@ function formatWhen(iso: string): string {
 
         <section class="space-y-3 rounded-lg border p-4">
             <h2 class="text-sm font-semibold">Recent changes</h2>
-            <p v-if="history.length === 0" class="text-sm text-muted-foreground">
+            <p
+                v-if="history.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 No status or section changes have been recorded yet.
             </p>
             <ul v-else class="space-y-2 text-sm">
