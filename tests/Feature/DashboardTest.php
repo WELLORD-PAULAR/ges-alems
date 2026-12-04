@@ -11,7 +11,6 @@ use App\Models\TeacherAssignment;
 use App\Models\User;
 use App\Support\SchoolYear;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests are redirected to the login page', function () {
     $response = $this->get(route('dashboard'));
@@ -75,17 +74,18 @@ test('admin dashboard counts current school year enrollments by status', functio
 
     $admin = User::factory()->admin()->create();
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/Dashboard')
-            ->where('schoolYear', $schoolYear)
-            ->where('counts.total', 9)
-            ->where('counts.pending', 3)
-            ->where('counts.verified', 1)
-            ->where('counts.rejected', 1)
-        );
+        ->assertViewIs('admin.dashboard');
+
+    $counts = $response->viewData('counts');
+
+    expect($response->viewData('schoolYear'))->toBe($schoolYear)
+        ->and($counts['total'])->toBe(9)
+        ->and($counts['pending'])->toBe(3)
+        ->and($counts['verified'])->toBe(1)
+        ->and($counts['rejected'])->toBe(1);
 });
 
 test('teacher dashboard only shows students from assigned current year sections grouped and sorted by grade', function () {
@@ -173,24 +173,26 @@ test('teacher dashboard only shows students from assigned current year sections 
     $createEnrollment($unassignedSection, 'Outside', 'Student', '3', 'VERIFIED');
     $createEnrollment($oldYearSection, 'Previous', 'Student', '4', 'PENDING');
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->get(route('teacher.dashboard'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('teacher/Dashboard')
-            ->where('schoolYear', $schoolYear)
-            ->has('groups.verified', 3)
-            ->has('groups.pending', 1)
-            ->has('groups.rejected', 1)
-            ->where('groups.verified.0.student_name', 'Kara Student')
-            ->where('groups.verified.1.student_name', 'Amy Student')
-            ->where('groups.verified.2.student_name', 'Zane Student')
-            ->where('groups.pending.0.student_name', 'Ben Student')
-            ->where('groups.rejected.0.student_name', 'Drew Student')
-            ->where('counts.verified', 3)
-            ->where('counts.pending', 1)
-            ->where('counts.rejected', 1)
-        );
+        ->assertViewIs('teacher.dashboard');
+
+    $groups = $response->viewData('groups');
+    $counts = $response->viewData('counts');
+
+    expect($response->viewData('schoolYear'))->toBe($schoolYear)
+        ->and(count($groups['verified']))->toBe(3)
+        ->and(count($groups['pending']))->toBe(1)
+        ->and(count($groups['rejected']))->toBe(1)
+        ->and($groups['verified'][0]['student_name'])->toBe('Kara Student')
+        ->and($groups['verified'][1]['student_name'])->toBe('Amy Student')
+        ->and($groups['verified'][2]['student_name'])->toBe('Zane Student')
+        ->and($groups['pending'][0]['student_name'])->toBe('Ben Student')
+        ->and($groups['rejected'][0]['student_name'])->toBe('Drew Student')
+        ->and($counts['verified'])->toBe(3)
+        ->and($counts['pending'])->toBe(1)
+        ->and($counts['rejected'])->toBe(1);
 });
 
 test('teacher dashboard filters assigned students by grade and status', function () {
@@ -240,19 +242,20 @@ test('teacher dashboard filters assigned students by grade and status', function
     $createEnrollment('VerifiedOne', '1', 'VERIFIED');
     $createEnrollment('PendingTwo', '2', 'PENDING');
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->get(route('teacher.dashboard', [
             'grade' => '1',
             'status' => 'pending',
         ]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('teacher/Dashboard')
-            ->where('filters.grade', '1')
-            ->where('filters.status', 'pending')
-            ->has('groups.verified', 0)
-            ->has('groups.pending', 1)
-            ->has('groups.rejected', 0)
-            ->where('groups.pending.0.student_name', 'PendingOne Student')
-        );
+        ->assertOk();
+
+    $groups = $response->viewData('groups');
+    $filters = $response->viewData('filters');
+
+    expect($filters['grade'])->toBe('1')
+        ->and($filters['status'])->toBe('pending')
+        ->and(count($groups['verified']))->toBe(0)
+        ->and(count($groups['pending']))->toBe(1)
+        ->and(count($groups['rejected']))->toBe(0)
+        ->and($groups['pending'][0]['student_name'])->toBe('PendingOne Student');
 });

@@ -11,7 +11,6 @@ use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -41,17 +40,7 @@ function verifEnrollment(string $first, string $last, GradeLevel $grade = GradeL
  */
 function verifRowIds(TestResponse $response): array
 {
-    $ids = [];
-
-    $response->assertInertia(function (Assert $page) use (&$ids) {
-        $page->where('enrollments', function ($rows) use (&$ids) {
-            $ids = collect($rows)->pluck('id')->all();
-
-            return true;
-        });
-    });
-
-    return $ids;
+    return collect($response->viewData('enrollments'))->pluck('id')->all();
 }
 
 /*
@@ -89,12 +78,12 @@ test('teacher list only includes enrollments from assigned sections', function (
         'school_year' => $section->school_year,
     ]);
 
-    $this->actingAs($this->teacher)
-        ->get(route('verification.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('enrollments', fn ($rows) => collect($rows)->pluck('id')->all() === [$assigned->id])
-            ->where('schoolYears', fn ($years) => collect($years)->all() === [$assigned->school_year])
-            ->where('total', 1));
+    $response = $this->actingAs($this->teacher)
+        ->get(route('verification.index'));
+
+    expect(collect($response->viewData('enrollments'))->pluck('id')->all())->toBe([$assigned->id])
+        ->and(collect($response->viewData('schoolYears'))->all())->toBe([$assigned->school_year])
+        ->and($response->viewData('total'))->toBe(1);
 });
 
 /*
@@ -114,22 +103,24 @@ test('each row shows the student, the enrollment and the status', function () {
         'birth_date' => '2015-03-01',
     ]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('verification.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('verification/Index')
-            ->has('enrollments', 1)
-            ->where('enrollments.0.id', $enrollment->id)
-            ->where('enrollments.0.name', 'Ana Cruz')
-            ->where('enrollments.0.lrn', '123456789012')
-            ->where('enrollments.0.sex', 'Female')
-            ->where('enrollments.0.birth_date', '2015-03-01')
-            ->where('enrollments.0.grade_label', GradeLevel::Grade3->label())
-            ->where('enrollments.0.school_year', $enrollment->school_year)
-            ->where('enrollments.0.section', '3-Peace')
-            ->where('enrollments.0.status.value', 'VERIFIED')
-            ->where('enrollments.0.status.label', 'Verified'));
+        ->assertViewIs('verification.index');
+
+    $row = $response->viewData('enrollments')[0];
+
+    expect(count($response->viewData('enrollments')))->toBe(1)
+        ->and($row['id'])->toBe($enrollment->id)
+        ->and($row['name'])->toBe('Ana Cruz')
+        ->and($row['lrn'])->toBe('123456789012')
+        ->and($row['sex'])->toBe('Female')
+        ->and($row['birth_date'])->toBe('2015-03-01')
+        ->and($row['grade_label'])->toBe(GradeLevel::Grade3->label())
+        ->and($row['school_year'])->toBe($enrollment->school_year)
+        ->and($row['section'])->toBe('3-Peace')
+        ->and($row['status']['value'])->toBe('VERIFIED')
+        ->and($row['status']['label'])->toBe('Verified');
 });
 
 test('students are sorted by last name then first name by default', function () {
@@ -148,20 +139,22 @@ test('the status tabs show a count for every status and a total', function () {
     verifEnrollment('D', 'Four', GradeLevel::Grade1, ['verification' => VerificationStatus::Verified]);
     verifEnrollment('E', 'Five', GradeLevel::Grade1, ['verification' => VerificationStatus::Dropped]);
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('total', 5)
-            ->where('statuses', fn ($statuses) => count($statuses) === 7
-                && collect($statuses)->pluck('count', 'value')->all() == [
-                    'PROCESSING' => 2,
-                    'VERIFIED' => 2,
-                    'REJECTED' => 0,
-                    'WITHDRAWN' => 0,
-                    'TRANSFERRED_IN' => 0,
-                    'TRANSFERRED_OUT' => 0,
-                    'DROPPED' => 1,
-                ]));
+    $response = $this->actingAs($this->admin)
+        ->get(route('verification.index'));
+
+    $statuses = $response->viewData('statuses');
+
+    expect($response->viewData('total'))->toBe(5)
+        ->and(count($statuses))->toBe(7)
+        ->and(collect($statuses)->pluck('count', 'value')->all())->toBe([
+            'PROCESSING' => 2,
+            'VERIFIED' => 2,
+            'REJECTED' => 0,
+            'WITHDRAWN' => 0,
+            'TRANSFERRED_IN' => 0,
+            'TRANSFERRED_OUT' => 0,
+            'DROPPED' => 1,
+        ]);
 });
 
 test('choosing a status tab shows only those students', function () {
@@ -172,7 +165,7 @@ test('choosing a status tab shows only those students', function () {
 
     expect(verifRowIds($response))->toBe([$verified->id]);
 
-    $response->assertInertia(fn (Assert $page) => $page->where('filters.status', 'VERIFIED'));
+    expect($response->viewData('filters')['status'])->toBe('VERIFIED');
 });
 
 test('the tab counts follow the other filters but not the chosen tab', function () {
@@ -180,15 +173,17 @@ test('the tab counts follow the other filters but not the chosen tab', function 
     verifEnrollment('B', 'Two', GradeLevel::Grade3, ['verification' => VerificationStatus::Verified]);
     verifEnrollment('C', 'Three', GradeLevel::Grade1, ['verification' => VerificationStatus::Verified]);
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.index', ['grade' => '3', 'status' => 'VERIFIED']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('enrollments', 1)
-            ->where('total', 2)
-            ->where('statuses', fn ($statuses) => collect($statuses)->pluck('count', 'value')->only(['PROCESSING', 'VERIFIED'])->all() == [
-                'PROCESSING' => 1,
-                'VERIFIED' => 1,
-            ]));
+    $response = $this->actingAs($this->admin)
+        ->get(route('verification.index', ['grade' => '3', 'status' => 'VERIFIED']));
+
+    $counts = collect($response->viewData('statuses'))->pluck('count', 'value');
+
+    expect(count($response->viewData('enrollments')))->toBe(1)
+        ->and($response->viewData('total'))->toBe(2)
+        ->and($counts->only(['PROCESSING', 'VERIFIED'])->all())->toBe([
+            'PROCESSING' => 1,
+            'VERIFIED' => 1,
+        ]);
 });
 
 /*
@@ -215,10 +210,9 @@ test('the school years offered are the ones in the data, newest first', function
     verifEnrollment('B', 'Two', GradeLevel::Grade3, ['school_year' => '2026-2027']);
     verifEnrollment('C', 'Three', GradeLevel::Grade3, ['school_year' => '2026-2027']);
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('schoolYears', fn ($years) => collect($years)->all() === ['2026-2027', '2020-2021']));
+    $response = $this->actingAs($this->admin)->get(route('verification.index'));
+
+    expect(collect($response->viewData('schoolYears'))->all())->toBe(['2026-2027', '2020-2021']);
 });
 
 test('search finds students by any part of the name, in any order, or by LRN', function () {
@@ -239,16 +233,17 @@ test('search wildcard characters are ignored rather than matching everything odd
     verifEnrollment('Ana', 'Cruz');
     verifEnrollment('Ben', 'Dizon');
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('verification.index', ['q' => '%_']))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->has('enrollments', 2));
+        ->assertOk();
+
+    expect(count($response->viewData('enrollments')))->toBe(2);
 });
 
 test('unknown filter and sort values are ignored instead of breaking the page', function () {
     verifEnrollment('Ana', 'Cruz');
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('verification.index', [
             'status' => 'nope',
             'grade' => 'x',
@@ -256,14 +251,16 @@ test('unknown filter and sort values are ignored instead of breaking the page', 
             'sort' => 'name; drop table students',
             'dir' => 'sideways',
         ]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('enrollments', 1)
-            ->where('filters.status', null)
-            ->where('filters.grade', null)
-            ->where('filters.sex', null)
-            ->where('filters.sort', 'name')
-            ->where('filters.dir', 'asc'));
+        ->assertOk();
+
+    $filters = $response->viewData('filters');
+
+    expect(count($response->viewData('enrollments')))->toBe(1)
+        ->and($filters['status'])->toBeNull()
+        ->and($filters['grade'])->toBeNull()
+        ->and($filters['sex'])->toBeNull()
+        ->and($filters['sort'])->toBe('name')
+        ->and($filters['dir'])->toBe('asc');
 });
 
 /*
@@ -348,19 +345,21 @@ test('the list is paged', function () {
 
     $this->actingAs($this->admin);
 
-    $this->get(route('verification.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('enrollments', 25)
-            ->where('pagination.page', 1)
-            ->where('pagination.last_page', 2)
-            ->where('pagination.total', 30)
-            ->where('pagination.from', 1)
-            ->where('pagination.to', 25));
+    $first = $this->get(route('verification.index'));
+    $firstPage = $first->viewData('pagination');
 
-    $this->get(route('verification.index', ['page' => 2]))
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('enrollments', 5)
-            ->where('pagination.page', 2)
-            ->where('pagination.from', 26)
-            ->where('pagination.to', 30));
+    expect(count($first->viewData('enrollments')))->toBe(25)
+        ->and($firstPage['page'])->toBe(1)
+        ->and($firstPage['last_page'])->toBe(2)
+        ->and($firstPage['total'])->toBe(30)
+        ->and($firstPage['from'])->toBe(1)
+        ->and($firstPage['to'])->toBe(25);
+
+    $second = $this->get(route('verification.index', ['page' => 2]));
+    $secondPage = $second->viewData('pagination');
+
+    expect(count($second->viewData('enrollments')))->toBe(5)
+        ->and($secondPage['page'])->toBe(2)
+        ->and($secondPage['from'])->toBe(26)
+        ->and($secondPage['to'])->toBe(30);
 });

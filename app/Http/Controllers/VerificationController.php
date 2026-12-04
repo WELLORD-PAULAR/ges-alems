@@ -18,13 +18,12 @@ use App\Services\EnrollmentUpdater;
 use App\Support\EnrollmentOptions;
 use BackedEnum;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * The enrollment verification screens for teachers and admins: a filtered list
@@ -49,7 +48,7 @@ class VerificationController extends Controller
      * sorted by any column. The tab counts follow the other filters, so they
      * always add up to what the filters would show with no tab chosen.
      */
-    public function index(Request $request, EnrollmentAccess $enrollmentAccess): Response
+    public function index(Request $request, EnrollmentAccess $enrollmentAccess): View
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
@@ -138,7 +137,7 @@ class VerificationController extends Controller
             VerificationStatus::cases(),
         );
 
-        return Inertia::render('verification/Index', [
+        return view('verification.index', [
             'enrollments' => $rows,
             'pagination' => [
                 'page' => $paginator->currentPage(),
@@ -173,7 +172,7 @@ class VerificationController extends Controller
         Enrollment $enrollment,
         EnrollmentMedicalDataAudit $medicalDataAudit,
         EnrollmentAccess $enrollmentAccess,
-    ): Response {
+    ): View {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
         abort_unless($enrollmentAccess->canView($user, $enrollment), 403);
@@ -205,7 +204,7 @@ class VerificationController extends Controller
 
         $medicalDataAudit->recordView($user, $enrollment, 'verification.edit');
 
-        return Inertia::render('verification/Edit', [
+        return view('verification.edit', [
             'enrollment' => [
                 'id' => $enrollment->id,
                 'student_name' => $enrollment->student->fullName(),
@@ -257,7 +256,7 @@ class VerificationController extends Controller
 
         $result = $updater->update($enrollment, $data, $user);
 
-        Inertia::flash('toast', [
+        session()->flash('toast', [
             'type' => 'success',
             'message' => $result['section_cleared']
                 ? __('Enrollment updated. The student\'s section was cleared.')

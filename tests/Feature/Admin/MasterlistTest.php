@@ -9,7 +9,6 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use Carbon\Carbon;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -42,16 +41,17 @@ test('teachers cannot access the masterlist', function () {
 });
 
 test('admin can view the masterlist with grouped columns and default selections', function () {
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.masterlist.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/masterlist/Index')
-            ->has('columnGroups', 7)
-            ->where('summary.total', 0)
-            ->where('summary.fourPsBeneficiaries', 0)
-            ->has('defaultColumns')
-        );
+        ->assertViewIs('admin.masterlist.index');
+
+    $summary = $response->viewData('summary');
+
+    expect(count($response->viewData('columnGroups')))->toBe(7)
+        ->and($summary['total'])->toBe(0)
+        ->and($summary['fourPsBeneficiaries'])->toBe(0)
+        ->and($response->viewData('defaultColumns'))->not->toBeEmpty();
 });
 
 test('summary counts lookup categories and includes students with an unspecified sex', function () {
@@ -104,21 +104,22 @@ test('summary counts lookup categories and includes students with an unspecified
         'four_ps_household_number' => null,
     ]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.masterlist.index'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('summary.total', 3)
-            ->where('summary.fourPsBeneficiaries', 2)
-            ->where('summary.indigenousGroups.0.name', 'Igorot')
-            ->where('summary.indigenousGroups.0.male', 1)
-            ->where('summary.indigenousGroups.0.female', 1)
-            ->where('summary.indigenousGroups.0.total', 3)
-            ->where('summary.motherTongues.0.name', 'Ilocano')
-            ->where('summary.motherTongues.0.total', 3)
-            ->where('summary.religions.0.name', 'Christian')
-            ->where('summary.religions.0.total', 3)
-        );
+        ->assertOk();
+
+    $summary = $response->viewData('summary');
+
+    expect($summary['total'])->toBe(3)
+        ->and($summary['fourPsBeneficiaries'])->toBe(2)
+        ->and($summary['indigenousGroups'][0]['name'])->toBe('Igorot')
+        ->and($summary['indigenousGroups'][0]['male'])->toBe(1)
+        ->and($summary['indigenousGroups'][0]['female'])->toBe(1)
+        ->and($summary['indigenousGroups'][0]['total'])->toBe(3)
+        ->and($summary['motherTongues'][0]['name'])->toBe('Ilocano')
+        ->and($summary['motherTongues'][0]['total'])->toBe(3)
+        ->and($summary['religions'][0]['name'])->toBe('Christian')
+        ->and($summary['religions'][0]['total'])->toBe(3);
 });
 
 test('section filter limits masterlist summary totals', function () {
@@ -147,17 +148,18 @@ test('section filter limits masterlist summary totals', function () {
         'four_ps_household_number' => null,
     ]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.masterlist.index', [
             'school_year' => $this->year,
             'section_id' => $firstSection->id,
         ]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('sectionId', $firstSection->id)
-            ->where('summary.total', 1)
-            ->where('summary.fourPsBeneficiaries', 1)
-        );
+        ->assertOk();
+
+    $summary = $response->viewData('summary');
+
+    expect($response->viewData('sectionId'))->toBe((int) $firstSection->id)
+        ->and($summary['total'])->toBe(1)
+        ->and($summary['fourPsBeneficiaries'])->toBe(1);
 });
 
 test('admin can download a filtered CSV with lookup names and enrollment creation date', function () {

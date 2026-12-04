@@ -12,17 +12,16 @@ use App\Models\MotherTongue;
 use App\Models\Religion;
 use App\Models\Student;
 use App\Support\EnrollmentOptions;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class EnrollmentController extends Controller
 {
-    public function create(): Response
+    public function create(): View
     {
-        return Inertia::render('enrollment/Create', [
+        return view('enrollment.create', [
             'gradeLevels' => GradeLevel::options(),
             'sexOptions' => Sex::options(),
             'options' => EnrollmentOptions::defaults(),
@@ -168,9 +167,9 @@ class EnrollmentController extends Controller
         ]);
     }
 
-    public function success(): Response
+    public function success(): View
     {
-        return Inertia::render('enrollment/Success', [
+        return view('enrollment.success', [
             // Null when the page is opened directly or refreshed.
             'submission' => session('submission'),
         ]);

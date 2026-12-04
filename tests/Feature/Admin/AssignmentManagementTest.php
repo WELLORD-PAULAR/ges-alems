@@ -9,7 +9,6 @@ use App\Models\TeacherAssignment;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Testing\TestResponse;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -44,17 +43,11 @@ function subjectOffered(?int $term = null): Subject
  */
 function listedIds(TestResponse $response): array
 {
-    $ids = [];
-
-    $response->assertInertia(function (Assert $page) use (&$ids) {
-        $page->where('assignments', function ($rows) use (&$ids) {
-            $ids = collect($rows)->pluck('id')->sort()->values()->all();
-
-            return true;
-        });
-    });
-
-    return $ids;
+    return collect($response->viewData('assignments'))
+        ->pluck('id')
+        ->sort()
+        ->values()
+        ->all();
 }
 
 /*
@@ -106,15 +99,18 @@ test('the current school year is listed by default, ordered by term, grade, sect
 
     $expected = [$zuluKinder->id, $abadGrade3->id, $zuluGrade3->id, $second->id];
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.assignments.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/assignments/Index')
-            ->where('filters.school_year', $this->year)
-            ->where('assignments', fn ($rows) => collect($rows)->pluck('id')->all() === $expected)
-            ->where('assignments.0.term_label', config('school.terms.1.label'))
-            ->where('assignments.1.teacher_name', $abad->fullName()));
+        ->assertViewIs('admin.assignments.index');
+
+    $assignments = $response->viewData('assignments');
+    $ids = collect($assignments)->pluck('id')->all();
+
+    expect($response->viewData('filters')['school_year'])->toBe($this->year)
+        ->and($ids)->toBe($expected)
+        ->and($assignments[0]['term_label'])->toBe(config('school.terms.1.label'))
+        ->and($assignments[1]['teacher_name'])->toBe($abad->fullName());
 });
 
 test('assignments can be filtered by year, term, teacher, section and subject', function () {
@@ -148,13 +144,11 @@ test('unknown filter values fall back instead of breaking the page', function ()
     $this->actingAs($this->admin);
 
     // A plain year (what the old page asked for) is not a school year.
-    $this->get(route('admin.assignments.index', ['school_year' => '2026']))
-        ->assertInertia(fn (Assert $page) => $page->where('filters.school_year', $this->year));
+    expect($this->get(route('admin.assignments.index', ['school_year' => '2026']))->viewData('filters')['school_year'])->toBe($this->year);
 
     // Summer and junk are not terms.
     foreach (['4', '0', 'x'] as $term) {
-        $this->get(route('admin.assignments.index', ['term' => $term]))
-            ->assertInertia(fn (Assert $page) => $page->where('filters.term', null));
+        expect($this->get(route('admin.assignments.index', ['term' => $term]))->viewData('filters')['term'])->toBeNull();
     }
 
     expect(listedIds($this->get(route('admin.assignments.index', ['term' => '4']))))->toBe([$assignment->id]);
@@ -168,16 +162,20 @@ test('the page offers terms 1 to 3 and the totals for a chosen teacher and secti
     TeacherAssignment::factory()->count(2)->create(['teacher_id' => $teacher->id, 'section_id' => $section->id, 'term' => 1]);
     TeacherAssignment::factory()->create(['teacher_id' => $teacher->id, 'section_id' => $otherYearSection->id, 'school_year' => '2020-2021']);
 
-    $this->actingAs($this->admin)
-        ->get(route('admin.assignments.index', ['teacher_id' => $teacher->id, 'section_id' => $section->id]))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('terms', fn ($terms) => collect($terms)->pluck('value')->all() === [1, 2, 3])
-            // This teacher, this school year only.
-            ->where('teacherTotal', 2)
-            ->where('sectionTotal', 2));
+    $response = $this->actingAs($this->admin)
+        ->get(route('admin.assignments.index', ['teacher_id' => $teacher->id, 'section_id' => $section->id]));
 
-    $this->get(route('admin.assignments.index'))
-        ->assertInertia(fn (Assert $page) => $page->where('teacherTotal', null)->where('sectionTotal', null));
+    $values = collect($response->viewData('terms'))->pluck('value')->all();
+
+    expect($values)->toBe([1, 2, 3])
+        // This teacher, this school year only.
+        ->and($response->viewData('teacherTotal'))->toBe(2)
+        ->and($response->viewData('sectionTotal'))->toBe(2);
+
+    $plain = $this->get(route('admin.assignments.index'));
+
+    expect($plain->viewData('teacherTotal'))->toBeNull()
+        ->and($plain->viewData('sectionTotal'))->toBeNull();
 });
 
 /*

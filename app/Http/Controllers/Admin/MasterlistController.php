@@ -8,12 +8,11 @@ use App\Models\Section;
 use App\Models\User;
 use App\Services\EnrollmentMedicalDataAudit;
 use App\Support\SchoolYear;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MasterlistController
@@ -509,7 +508,7 @@ class MasterlistController
         ));
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $schoolYears = $this->availableSchoolYears();
 
@@ -559,7 +558,7 @@ class MasterlistController
             ];
         }
 
-        return Inertia::render('admin/masterlist/Index', [
+        return view('admin.masterlist.index', [
             'schoolYear' => $schoolYear,
             'schoolYears' => $schoolYears,
             'sectionId' => $sectionId,

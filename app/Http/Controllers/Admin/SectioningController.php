@@ -13,12 +13,11 @@ use App\Models\Section;
 use App\Models\User;
 use App\Services\EnrollmentUpdater;
 use App\Services\SectionAssigner;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class SectioningController extends Controller
 {
@@ -27,7 +26,7 @@ class SectioningController extends Controller
      * status. Searching by name or LRN happens in the browser so unsaved
      * changes are not lost while someone searches.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $schoolYear = $this->schoolYear($request->query('school_year'));
         $grade = GradeLevel::tryFrom($this->text($request->query('grade')) ?? '') ?? GradeLevel::Kindergarten;
@@ -80,7 +79,7 @@ class SectioningController extends Controller
             $gradeCounts[$case->value] = (int) ($totals[$case->value] ?? 0);
         }
 
-        return Inertia::render('admin/sectioning/Index', [
+        return view('admin.sectioning.index', [
             'schoolYear' => $schoolYear,
             'schoolYears' => config('school.school_years'),
             'grade' => $grade->value,
@@ -112,7 +111,7 @@ class SectioningController extends Controller
                 $user,
             );
         } catch (StatusChangeNotAllowed $exception) {
-            Inertia::flash('toast', [
+            session()->flash('toast', [
                 'type' => 'error',
                 'message' => __($exception->getMessage()),
             ]);
@@ -120,7 +119,7 @@ class SectioningController extends Controller
             return back();
         }
 
-        Inertia::flash('toast', [
+        session()->flash('toast', [
             'type' => 'success',
             'message' => $validated['status'] === 'VERIFIED'
                 ? __('Enrollment verified.')
@@ -143,7 +142,7 @@ class SectioningController extends Controller
             throw ValidationException::withMessages(['section_id' => (string) $result['message']]);
         }
 
-        Inertia::flash('toast', [
+        session()->flash('toast', [
             'type' => 'success',
             'message' => $sectionId === null ? __('Section removed.') : __('Section assigned.'),
         ]);

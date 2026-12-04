@@ -10,12 +10,11 @@ use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Rules\SchoolYear;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class AssignmentController extends Controller
 {
@@ -24,7 +23,7 @@ class AssignmentController extends Controller
      * term, teacher, section and subject. The old page asked for `date('Y')`
      * (2026) while assignments store `2026-2027`, so it never matched.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $schoolYear = $this->schoolYear($request->query('school_year'));
         $term = $this->term($request->query('term'));
@@ -103,7 +102,7 @@ class AssignmentController extends Controller
             ])
             ->values();
 
-        return Inertia::render('admin/assignments/Index', [
+        return view('admin.assignments.index', [
             'assignments' => $assignments,
             'filters' => [
                 'school_year' => $schoolYear,
@@ -139,7 +138,7 @@ class AssignmentController extends Controller
             throw ValidationException::withMessages(['assignment' => AssignmentRequest::DUPLICATE_MESSAGE]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Assignment created.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Assignment created.')]);
 
         return back(fallback: route('admin.assignments.index'));
     }
@@ -152,7 +151,7 @@ class AssignmentController extends Controller
             throw ValidationException::withMessages(['assignment' => AssignmentRequest::DUPLICATE_MESSAGE]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Assignment updated.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Assignment updated.')]);
 
         return back(fallback: route('admin.assignments.index'));
     }
@@ -161,7 +160,7 @@ class AssignmentController extends Controller
     {
         $assignment->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Assignment deleted.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Assignment deleted.')]);
 
         return back(fallback: route('admin.assignments.index'));
     }
@@ -194,7 +193,7 @@ class AssignmentController extends Controller
 
     private function deleted(int $count, string $for): RedirectResponse
     {
-        Inertia::flash('toast', $count === 0
+        session()->flash('toast', $count === 0
             ? ['type' => 'info', 'message' => __('There were no assignments to delete for :for.', ['for' => $for])]
             : ['type' => 'success', 'message' => __('Deleted :count assignment(s) for :for.', ['count' => $count, 'for' => $for])]);
 

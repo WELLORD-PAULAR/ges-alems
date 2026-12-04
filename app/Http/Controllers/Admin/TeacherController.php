@@ -7,14 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TeacherRequest;
 use App\Models\Teacher;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class TeacherController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
         $teachers = Teacher::query()
             ->with('user:id,email')
@@ -47,7 +46,7 @@ class TeacherController extends Controller
             ])
             ->values();
 
-        return Inertia::render('admin/teachers/Index', [
+        return view('admin.teachers.index', [
             'teachers' => $teachers,
             'accounts' => $accounts,
         ]);
@@ -73,7 +72,7 @@ class TeacherController extends Controller
             Teacher::create($profile + ['user_id' => $userId]);
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Teacher created.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Teacher created.')]);
 
         return to_route('admin.teachers.index');
     }
@@ -92,7 +91,7 @@ class TeacherController extends Controller
             'employee_no' => $data['employee_no'] ?? null,
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Teacher updated.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Teacher updated.')]);
 
         return to_route('admin.teachers.index');
     }
@@ -102,7 +101,7 @@ class TeacherController extends Controller
         // The foreign key cascades, so the database would silently delete the
         // assignments. Refuse here instead.
         if ($teacher->assignments()->exists()) {
-            Inertia::flash('toast', [
+            session()->flash('toast', [
                 'type' => 'error',
                 'message' => __(':name still has assignments and cannot be deleted.', [
                     'name' => $teacher->fullName(),
@@ -116,7 +115,7 @@ class TeacherController extends Controller
         // linked again or removed separately.
         $teacher->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Teacher deleted.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Teacher deleted.')]);
 
         return to_route('admin.teachers.index');
     }

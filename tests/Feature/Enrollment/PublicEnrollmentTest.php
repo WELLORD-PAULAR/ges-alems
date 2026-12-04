@@ -8,7 +8,6 @@ use App\Models\Student;
 use App\Support\EnrollmentOptions;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -48,38 +47,36 @@ function enrollmentPayload(array $overrides = []): array
 test('guests can view the enrollment form', function () {
     $this->get(route('enrollment.create'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('enrollment/Create')
-            ->has('gradeLevels')
-            ->has('sexOptions'));
+        ->assertViewIs('enrollment.create')
+        ->assertViewHas('gradeLevels')
+        ->assertViewHas('sexOptions');
 });
 
 test('guests can view the enrollment success page', function () {
     $this->get(route('enrollment.success'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('enrollment/Success')
-            ->where('submission', null));
+        ->assertViewIs('enrollment.success')
+        ->assertViewHas('submission', null);
 });
 
 test('right after submitting, the success page shows the reference once', function () {
-    $this->followingRedirects()
+    $response = $this->followingRedirects()
         ->post(route('enrollment.store'), enrollmentPayload(['psa_bcn' => '2018 4140436']))
         ->assertOk()
-        ->assertInertia(function (Assert $page) {
-            $enrollment = Enrollment::query()->with('student')->firstOrFail();
+        ->assertViewIs('enrollment.success');
 
-            $page->component('enrollment/Success')
-                ->where('submission.reference', sprintf('ENR-%06d', $enrollment->id))
-                ->where('submission.name', $enrollment->student->fullName())
-                ->where('submission.lrn', '123456789012')
-                ->has('submission.school_year')
-                ->has('submission.submitted_on');
-        });
+    $enrollment = Enrollment::query()->with('student')->firstOrFail();
+    $submission = $response->viewData('submission');
+
+    expect($submission['reference'])->toBe(sprintf('ENR-%06d', $enrollment->id))
+        ->and($submission['name'])->toBe($enrollment->student->fullName())
+        ->and($submission['lrn'])->toBe('123456789012')
+        ->and($submission)->toHaveKeys(['school_year', 'submitted_on']);
 
     // Flashed once: opening the page again shows no summary.
     $this->get(route('enrollment.success'))
-        ->assertInertia(fn (Assert $page) => $page->where('submission', null));
+        ->assertViewIs('enrollment.success')
+        ->assertViewHas('submission', null);
 });
 
 test('the birth certificate number is optional and saved when given', function () {
@@ -392,18 +389,20 @@ test('a malformed PWD ID number is rejected and nothing is saved', function (mix
 test('the enrollment form offers the same choices as the verification edit form', function () {
     $edit = EnrollmentOptions::choices(Enrollment::factory()->create());
 
-    $this->get(route('enrollment.create'))
+    $response = $this->get(route('enrollment.create'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('enrollment/Create')
-            ->where('options.address_status', $edit['address_status'])
-            ->where('options.emergency_contact', $edit['emergency_contact'])
-            ->where('options.medical_conditions', $edit['medical_conditions'])
-            ->where('options.chronic_conditions', $edit['chronic_conditions'])
-            ->where('options.diagnosis', $edit['diagnosis'])
-            ->where('options.shpcd_subtype', $edit['shpcd_subtype'])
-            ->where('options.vi_subtype', $edit['vi_subtype'])
-            ->where('options.manifestations', $edit['manifestations']));
+        ->assertViewIs('enrollment.create');
+
+    $options = $response->viewData('options');
+
+    expect($options['address_status'])->toBe($edit['address_status'])
+        ->and($options['emergency_contact'])->toBe($edit['emergency_contact'])
+        ->and($options['medical_conditions'])->toBe($edit['medical_conditions'])
+        ->and($options['chronic_conditions'])->toBe($edit['chronic_conditions'])
+        ->and($options['diagnosis'])->toBe($edit['diagnosis'])
+        ->and($options['shpcd_subtype'])->toBe($edit['shpcd_subtype'])
+        ->and($options['vi_subtype'])->toBe($edit['vi_subtype'])
+        ->and($options['manifestations'])->toBe($edit['manifestations']);
 });
 
 test('a value outside the shared choices is rejected and nothing is saved', function (string $field, mixed $value) {
