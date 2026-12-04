@@ -7,7 +7,6 @@ use App\Models\Enrollment;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -44,53 +43,57 @@ test('the screen opens on kindergarten and sorts students by last then first nam
     enrolled('Gina', 'Cruz', GradeLevel::Grade1);
     enrolled('Old', 'Student', GradeLevel::Kindergarten, ['school_year' => '2020-2021']);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sectioning.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/sectioning/Index')
-            ->where('schoolYear', $this->year)
-            ->where('grade', 'K')
-            ->has('students', 3)
-            ->where('students.0.full_name', 'Amy Abad')
-            ->where('students.1.full_name', 'Zoe Abad')
-            ->where('students.2.full_name', 'Ben Zamora'));
+        ->assertViewIs('admin.sectioning.index');
+
+    $students = $response->viewData('students');
+
+    expect($response->viewData('schoolYear'))->toBe($this->year)
+        ->and($response->viewData('grade'))->toBe('K')
+        ->and(count($students))->toBe(3)
+        ->and($students[0]['full_name'])->toBe('Amy Abad')
+        ->and($students[1]['full_name'])->toBe('Zoe Abad')
+        ->and($students[2]['full_name'])->toBe('Ben Zamora');
 });
 
 test('a grade tab shows only that grade, and an unknown grade falls back to kindergarten', function () {
     enrolled('Gina', 'Cruz', GradeLevel::Grade3);
     enrolled('Kai', 'Reyes', GradeLevel::Kindergarten);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sectioning.index', ['grade' => '3']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('grade', '3')
-            ->has('students', 1)
-            ->where('students.0.full_name', 'Gina Cruz'));
+        ->assertOk();
 
-    $this->get(route('admin.sectioning.index', ['grade' => 'banana']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('grade', 'K')
-            ->where('students.0.full_name', 'Kai Reyes'));
+    expect($response->viewData('grade'))->toBe('3')
+        ->and(count($response->viewData('students')))->toBe(1)
+        ->and($response->viewData('students')[0]['full_name'])->toBe('Gina Cruz');
+
+    $fallback = $this->get(route('admin.sectioning.index', ['grade' => 'banana']));
+
+    expect($fallback->viewData('grade'))->toBe('K')
+        ->and($fallback->viewData('students')[0]['full_name'])->toBe('Kai Reyes');
 });
 
 test('students can be filtered by verification status', function () {
     enrolled('Ver', 'Ified', GradeLevel::Grade1, ['verification' => VerificationStatus::Verified]);
     enrolled('Pro', 'Cessing', GradeLevel::Grade1, ['verification' => VerificationStatus::Processing]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sectioning.index', ['grade' => '1', 'status' => 'VERIFIED']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('status', 'VERIFIED')
-            ->has('students', 1)
-            ->where('students.0.full_name', 'Ver Ified')
-            ->where('students.0.verification.label', 'Verified'));
+        ->assertOk();
+
+    expect($response->viewData('status'))->toBe('VERIFIED')
+        ->and(count($response->viewData('students')))->toBe(1)
+        ->and($response->viewData('students')[0]['full_name'])->toBe('Ver Ified')
+        ->and($response->viewData('students')[0]['verification']['label'])->toBe('Verified');
 
     // An unknown status is ignored rather than breaking the page.
-    $this->get(route('admin.sectioning.index', ['grade' => '1', 'status' => 'nonsense']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('status', null)
-            ->has('students', 2));
+    $fallback = $this->get(route('admin.sectioning.index', ['grade' => '1', 'status' => 'nonsense']));
+
+    expect($fallback->viewData('status'))->toBeNull()
+        ->and(count($fallback->viewData('students')))->toBe(2);
 });
 
 test('only the sections for that grade and school year are offered', function () {
@@ -99,10 +102,13 @@ test('only the sections for that grade and school year are offered', function ()
     Section::factory()->forGrade(GradeLevel::Grade4)->create(['name' => '4-Charity']);
     Section::factory()->forGrade(GradeLevel::Grade3)->forSchoolYear('2020-2021')->create(['name' => '3-Old']);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sectioning.index', ['grade' => '3']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('sections', fn ($sections) => collect($sections)->pluck('name')->all() === ['3-Faith', '3-Peace']));
+        ->assertOk();
+
+    $names = collect($response->viewData('sections'))->pluck('name')->all();
+
+    expect($names)->toBe(['3-Faith', '3-Peace']);
 });
 
 test('each grade tab shows how many students it has in that school year', function () {
@@ -111,12 +117,15 @@ test('each grade tab shows how many students it has in that school year', functi
     enrolled('C', 'Three', GradeLevel::Grade3);
     enrolled('D', 'Four', GradeLevel::Grade3, ['school_year' => '2020-2021']);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sectioning.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('gradeCounts.K', 2)
-            ->where('gradeCounts.3', 1)
-            ->where('gradeCounts.6', 0));
+        ->assertOk();
+
+    $counts = $response->viewData('gradeCounts');
+
+    expect($counts['K'])->toBe(2)
+        ->and($counts['3'])->toBe(1)
+        ->and($counts['6'])->toBe(0);
 });
 
 /*
