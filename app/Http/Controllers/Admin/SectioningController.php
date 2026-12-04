@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SectioningController extends Controller
@@ -97,10 +98,17 @@ class SectioningController extends Controller
 
     public function review(Request $request, Enrollment $enrollment, EnrollmentUpdater $updater): RedirectResponse
     {
-        $allowed = implode(',', array_map(fn (VerificationStatus $case): string => $case->value, VerificationStatus::cases()));
-
+        // Reviewers can only verify or reject. Any other status, such as
+        // PROCESSING, is refused before anything is changed.
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:'.$allowed],
+            'status' => [
+                'required',
+                'string',
+                Rule::in([
+                    VerificationStatus::Verified->value,
+                    VerificationStatus::Rejected->value,
+                ]),
+            ],
         ]);
 
         $user = $request->user();
