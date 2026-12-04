@@ -46,6 +46,16 @@
 
     <section class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
         <h2 class="border-b border-slate-100 dark:border-slate-800 p-4 text-lg font-semibold">Assignments</h2>
+        @if ($filters['teacher_id'] || $filters['section_id'])
+            <div class="flex flex-wrap gap-2 border-b border-slate-100 dark:border-slate-800 p-4">
+                @if ($filters['teacher_id'] && $teacherTotal !== null)
+                    <form method="POST" action="{{ route('admin.teachers.assignments.destroy', $filters['teacher_id']) }}" onsubmit="return confirm('Delete all assignments for this teacher?')">@csrf @method('DELETE')<input type="hidden" name="school_year" value="{{ $filters['school_year'] }}"><button type="submit" class="rounded-md border border-red-300 dark:border-red-800 px-3 py-2 text-sm font-medium text-red-700 dark:text-red-400">Delete all for teacher ({{ $teacherTotal }})</button></form>
+                @endif
+                @if ($filters['section_id'] && $sectionTotal !== null)
+                    <form method="POST" action="{{ route('admin.sections.assignments.destroy', $filters['section_id']) }}" onsubmit="return confirm('Delete all assignments for this section?')">@csrf @method('DELETE')<button type="submit" class="rounded-md border border-red-300 dark:border-red-800 px-3 py-2 text-sm font-medium text-red-700 dark:text-red-400">Delete all for section ({{ $sectionTotal }})</button></form>
+                @endif
+            </div>
+        @endif
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 dark:bg-slate-950 text-left text-xs uppercase text-slate-500"><tr><th class="px-4 py-3">Teacher</th><th class="px-4 py-3">Subject</th><th class="px-4 py-3">Section</th><th class="px-4 py-3">Year</th><th class="px-4 py-3">Term</th><th class="px-4 py-3">Actions</th></tr></thead>
