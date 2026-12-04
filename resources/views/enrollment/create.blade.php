@@ -129,7 +129,6 @@
                 </div>
             </fieldset>
         @endforeach
-        @error('guardian_first_name')<p class="{{ $errorClass }}">{{ $message }}</p>@enderror
         <div><label for="emergency_contact" class="{{ $label }}">Emergency Contact</label><select id="emergency_contact" name="emergency_contact" class="{{ $fieldClass('emergency_contact') }}"><option value="">Select</option>@foreach ($options['emergency_contact'] as $o)<option value="{{ $o['value'] }}" @selected(old('emergency_contact') == $o['value'])>{{ $o['label'] }}</option>@endforeach</select>@error('emergency_contact')<p class="{{ $errorClass }}">{{ $message }}</p>@enderror</div>
     </section>
 
