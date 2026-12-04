@@ -57,29 +57,28 @@ test('guests can view the enrollment form', function () {
 test('guests can view the enrollment success page', function () {
     $this->get(route('enrollment.success'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('enrollment/Success')
-            ->where('submission', null));
+        ->assertViewIs('enrollment.success')
+        ->assertViewHas('submission', null);
 });
 
 test('right after submitting, the success page shows the reference once', function () {
-    $this->followingRedirects()
+    $response = $this->followingRedirects()
         ->post(route('enrollment.store'), enrollmentPayload(['psa_bcn' => '2018 4140436']))
         ->assertOk()
-        ->assertInertia(function (Assert $page) {
-            $enrollment = Enrollment::query()->with('student')->firstOrFail();
+        ->assertViewIs('enrollment.success');
 
-            $page->component('enrollment/Success')
-                ->where('submission.reference', sprintf('ENR-%06d', $enrollment->id))
-                ->where('submission.name', $enrollment->student->fullName())
-                ->where('submission.lrn', '123456789012')
-                ->has('submission.school_year')
-                ->has('submission.submitted_on');
-        });
+    $enrollment = Enrollment::query()->with('student')->firstOrFail();
+    $submission = $response->viewData('submission');
+
+    expect($submission['reference'])->toBe(sprintf('ENR-%06d', $enrollment->id))
+        ->and($submission['name'])->toBe($enrollment->student->fullName())
+        ->and($submission['lrn'])->toBe('123456789012')
+        ->and($submission)->toHaveKeys(['school_year', 'submitted_on']);
 
     // Flashed once: opening the page again shows no summary.
     $this->get(route('enrollment.success'))
-        ->assertInertia(fn (Assert $page) => $page->where('submission', null));
+        ->assertViewIs('enrollment.success')
+        ->assertViewHas('submission', null);
 });
 
 test('the birth certificate number is optional and saved when given', function () {
