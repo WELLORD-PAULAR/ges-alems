@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $enrollment_id
  * @property list<string>|null $diagnosis
+ * @property string|null $diagnosis_others
  * @property list<string>|null $manifestations
+ * @property string|null $manifestations_others
  * @property bool $has_pwd_id Derived: true whenever a PWD ID number is saved (legacy rows may be true with no number).
  * @property string|null $pwd_id_number
  */
@@ -20,9 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'enrollment_id',
     'legacy_key',
     'diagnosis',
+    'diagnosis_others',
     'shpcd_subtype',
     'vi_subtype',
     'manifestations',
+    'manifestations_others',
     'has_pwd_id',
     'pwd_id_number',
 ])]

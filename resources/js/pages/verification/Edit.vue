@@ -443,6 +443,12 @@ const sections: Section[] = [
                 wide: true,
             },
             {
+                name: 'diagnosis_others',
+                label: 'Diagnosis: others',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
                 name: 'shpcd_subtype',
                 label: 'SHP/CD type',
                 type: 'select',
@@ -460,6 +466,12 @@ const sections: Section[] = [
                 type: 'checkboxes',
                 options: 'manifestations',
                 wide: true,
+            },
+            {
+                name: 'manifestations_others',
+                label: 'Manifestations: others',
+                type: 'text',
+                maxlength: 100,
             },
             {
                 name: 'pwd_id_number',
@@ -552,7 +564,9 @@ function formatWhen(iso: string): string {
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
-            <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section
+                class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
                 <h2
                     class="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900"
                 >
@@ -560,7 +574,9 @@ function formatWhen(iso: string): string {
                 </h2>
 
                 <div v-if="canChangeStatus" class="grid max-w-sm gap-2">
-                    <Label for="verification" class="text-slate-700">Status</Label>
+                    <Label for="verification" class="text-slate-700"
+                        >Status</Label
+                    >
                     <select
                         id="verification"
                         name="verification"
@@ -747,16 +763,15 @@ function formatWhen(iso: string): string {
             </div>
         </Form>
 
-        <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section
+            class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
             <h2
                 class="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900"
             >
                 Recent changes
             </h2>
-            <p
-                v-if="history.length === 0"
-                class="text-sm text-slate-500"
-            >
+            <p v-if="history.length === 0" class="text-sm text-slate-500">
                 No status or section changes have been recorded yet.
             </p>
             <ul v-else class="space-y-2 text-sm text-slate-700">

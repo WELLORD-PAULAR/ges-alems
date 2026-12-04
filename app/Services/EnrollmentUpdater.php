@@ -75,7 +75,8 @@ final class EnrollmentUpdater
     ];
 
     public const SPECIAL_NEEDS_FIELDS = [
-        'diagnosis', 'shpcd_subtype', 'vi_subtype', 'manifestations', 'pwd_id_number',
+        'diagnosis', 'diagnosis_others', 'shpcd_subtype', 'vi_subtype',
+        'manifestations', 'manifestations_others', 'pwd_id_number',
     ];
 
     /** Stored as JSON lists. */

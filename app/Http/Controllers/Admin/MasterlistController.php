@@ -444,6 +444,11 @@ class MasterlistController
                 'group' => 'special_needs',
                 'value' => fn (Enrollment $e) => $e->specialNeeds?->diagnosis,
             ],
+            'special_needs.diagnosis_others' => [
+                'label' => 'Diagnosis: others',
+                'group' => 'special_needs',
+                'value' => fn (Enrollment $e) => $e->specialNeeds?->diagnosis_others,
+            ],
             'special_needs.shpcd_subtype' => [
                 'label' => 'SHPCD Subtype',
                 'group' => 'special_needs',
@@ -458,6 +463,11 @@ class MasterlistController
                 'label' => 'Manifestations',
                 'group' => 'special_needs',
                 'value' => fn (Enrollment $e) => $e->specialNeeds?->manifestations,
+            ],
+            'special_needs.manifestations_others' => [
+                'label' => 'Manifestations: others',
+                'group' => 'special_needs',
+                'value' => fn (Enrollment $e) => $e->specialNeeds?->manifestations_others,
             ],
             'special_needs.has_pwd_id' => [
                 'label' => 'Has PWD ID',

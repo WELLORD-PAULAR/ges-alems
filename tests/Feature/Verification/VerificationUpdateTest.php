@@ -455,3 +455,23 @@ test('a legacy record flagged as having a PWD ID but with no number keeps its fl
 
     expect($enrollment->specialNeeds()->firstOrFail()->has_pwd_id)->toBeTrue();
 });
+
+test('diagnosis and manifestation "others" text is saved and limited to 100 characters', function () {
+    $enrollment = Enrollment::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
+            'special_needs' => ['diagnosis_others' => 'Dyslexia', 'manifestations_others' => 'Sensory sensitivity'],
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect($enrollment->specialNeeds()->firstOrFail())
+        ->diagnosis_others->toBe('Dyslexia')
+        ->manifestations_others->toBe('Sensory sensitivity');
+
+    $this->actingAs($this->admin)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
+            'special_needs' => ['diagnosis_others' => str_repeat('x', 101)],
+        ]))
+        ->assertSessionHasErrors('special_needs.diagnosis_others');
+});

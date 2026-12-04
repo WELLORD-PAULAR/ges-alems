@@ -160,8 +160,8 @@ function arrow(key: string): string {
                 Enrollment Verification
             </h1>
             <p class="mt-1 text-sm text-slate-500">
-                Review enrollments and keep their details correct. Only an
-                admin can change a status.
+                Review enrollments and keep their details correct. Only an admin
+                can change a status.
             </p>
         </div>
 
@@ -177,9 +177,7 @@ function arrow(key: string): string {
                 @click="go({ status: null })"
             >
                 All
-                <span class="ml-1 text-xs text-slate-500">
-                    ({{ total }})
-                </span>
+                <span class="ml-1 text-xs text-slate-500"> ({{ total }}) </span>
             </button>
             <button
                 v-for="status in statuses"
@@ -223,7 +221,9 @@ function arrow(key: string): string {
             </div>
 
             <div class="grid gap-1">
-                <Label for="school_year" class="text-slate-700">School year</Label>
+                <Label for="school_year" class="text-slate-700"
+                    >School year</Label
+                >
                 <select
                     id="school_year"
                     :value="filters.school_year ?? ''"

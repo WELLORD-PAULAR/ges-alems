@@ -247,10 +247,12 @@ class UpdateEnrollmentRequest extends FormRequest
             'special_needs' => ['sometimes', 'array'],
             'special_needs.diagnosis' => ['nullable', 'array'],
             'special_needs.diagnosis.*' => ['string', Rule::in($allowed['diagnosis'])],
+            'special_needs.diagnosis_others' => $this->text(100),
             'special_needs.shpcd_subtype' => ['nullable', Rule::in($allowed['shpcd_subtype'])],
             'special_needs.vi_subtype' => ['nullable', Rule::in($allowed['vi_subtype'])],
             'special_needs.manifestations' => ['nullable', 'array'],
             'special_needs.manifestations.*' => ['string', Rule::in($allowed['manifestations'])],
+            'special_needs.manifestations_others' => $this->text(100),
             'special_needs.pwd_id_number' => ['nullable', 'string', new PwdIdNumber],
         ];
     }
