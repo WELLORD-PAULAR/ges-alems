@@ -40,6 +40,17 @@ Route::get('/dashboard', function (Request $request) {
     ->middleware('auth')
     ->name('dashboard');
 
+// Convenience fallback for direct /logout visits (the real logout is POST).
+Route::get('/logout', function (Request $request) {
+    if ($request->user()) {
+        auth()->guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+
+    return redirect()->route('home');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Admin routes

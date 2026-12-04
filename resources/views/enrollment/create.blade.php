@@ -91,7 +91,18 @@
         <h2 id="sec-3" class="mb-4 text-lg font-bold text-red-700 dark:text-red-400">3. Address Information</h2>
         @foreach (['current' => 'Current Address', 'permanent' => 'Permanent Address'] as $prefix => $title)
             <fieldset class="mb-6">
-                <legend class="mb-3 text-base font-bold">{{ $title }}</legend>
+                <div class="mb-3 flex flex-wrap items-center gap-3">
+                    <legend class="text-base font-bold">{{ $title }}</legend>
+                    @if ($prefix === 'permanent')
+                        <button
+                            type="button"
+                            id="copy-current-address"
+                            class="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 shadow-sm transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-red-800 dark:bg-slate-950 dark:text-red-400 dark:hover:bg-slate-800"
+                        >
+                            Same as current address
+                        </button>
+                    @endif
+                </div>
                 <div class="grid gap-5 sm:grid-cols-2">
                     @foreach (['house_number' => 'House Number', 'street_name' => 'Street Name', 'barangay' => 'Barangay', 'municipality' => 'Municipality / City', 'province' => 'Province', 'country' => 'Country', 'zip_code' => 'ZIP Code'] as $key => $lab)
                         @php $name = $prefix.'_'.$key; $required = $prefix == 'current' && in_array($key, ['municipality', 'province'], true); @endphp
@@ -211,6 +222,33 @@
             if (checkbox !== target && (selectedNone || checkbox.value === 'NONE')) {
                 checkbox.checked = false;
             }
+        });
+    });
+
+    // Copy current address into permanent address.
+    document.getElementById('copy-current-address')?.addEventListener('click', function () {
+        const fields = [
+            'house_number',
+            'street_name',
+            'barangay',
+            'municipality',
+            'province',
+            'country',
+            'zip_code',
+            'address_status',
+        ];
+
+        fields.forEach(function (field) {
+            const current = document.getElementById('current_' + field);
+            const permanent = document.getElementById('permanent_' + field);
+
+            if (!current || !permanent) {
+                return;
+            }
+
+            permanent.value = current.value;
+            permanent.dispatchEvent(new Event('input', { bubbles: true }));
+            permanent.dispatchEvent(new Event('change', { bubbles: true }));
         });
     });
 </script>

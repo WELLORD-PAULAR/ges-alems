@@ -12,7 +12,12 @@
     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Assign teachers to subjects in sections.</p>
 </div>
 
-@if (session('toast'))<div role="status" class="mb-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm">{{ session('toast.message') }}</div>@endif
+@if (session('toast'))
+    @php $toastType = session('toast.type', 'success'); @endphp
+    <div role="status" class="mb-4 rounded-lg border px-4 py-3 text-sm font-medium {{ $toastType === 'error' ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200' : 'border-green-300 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200' }}">
+        {{ session('toast.message') }}
+    </div>
+@endif
 
 @if ($errors->any())
     <div role="alert" class="mb-4 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-900 dark:text-red-200"><ul class="list-disc pl-5">@foreach ($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul></div>
@@ -63,8 +68,73 @@
                     @if (! empty($assignments))
                         @foreach ($assignments as $a)
                         <tr class="border-t border-slate-100 dark:border-slate-800">
-                            <td class="px-4 py-3">{{ $a['teacher_name'] }}</td><td class="px-4 py-3">{{ $a['subject_code'] }}</td><td class="px-4 py-3">{{ $a['grade_label'] }} - {{ $a['section_name'] }}</td><td class="px-4 py-3">{{ $a['school_year'] }}</td><td class="px-4 py-3">{{ $a['term_label'] }}</td>
-                            <td class="px-4 py-3"><form method="POST" action="{{ route('admin.assignments.destroy', $a['id']) }}" onsubmit="return confirm('Delete assignment?')">@csrf @method('DELETE')<button type="submit" class="rounded-md border border-red-300 dark:border-red-800 px-3 py-2 text-sm font-medium text-red-700 dark:text-red-400">Delete</button></form></td>
+                            <td class="px-4 py-3">{{ $a['teacher_name'] }}</td>
+                            <td class="px-4 py-3">{{ $a['subject_code'] }}</td>
+                            <td class="px-4 py-3">{{ $a['grade_label'] }} - {{ $a['section_name'] }}</td>
+                            <td class="px-4 py-3">{{ $a['school_year'] }}</td>
+                            <td class="px-4 py-3">{{ $a['term_label'] }}</td>
+                            <td class="px-4 py-3 align-top">
+                                <details class="group relative">
+                                    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden">
+                                        <span>Edit</span>
+                                        <svg class="h-4 w-4 text-slate-500 transition group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.51a.75.75 0 0 1-1.08 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                                        </svg>
+                                    </summary>
+
+                                    <div class="mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                                        <p class="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">Edit assignment</p>
+
+                                        <form method="POST" action="{{ route('admin.assignments.update', $a['id']) }}" class="space-y-3">
+                                            @csrf @method('PUT')
+                                            <div>
+                                                <label for="teacher-{{ $a['id'] }}" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Teacher</label>
+                                                <select id="teacher-{{ $a['id'] }}" name="teacher_id" required class="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100">
+                                                    @foreach ($teachers as $t)
+                                                        <option value="{{ (int) $t['id'] }}" @selected($a['teacher_id'] == $t['id'])>{{ $t['full_name'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="subject-{{ $a['id'] }}" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Subject</label>
+                                                <select id="subject-{{ $a['id'] }}" name="subject_id" required class="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100">
+                                                    @foreach ($subjects as $s)
+                                                        <option value="{{ (int) $s['id'] }}" @selected($a['subject_id'] == $s['id'])>{{ $s['code'] }} - {{ $s['name'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="section-{{ $a['id'] }}" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Section</label>
+                                                <select id="section-{{ $a['id'] }}" name="section_id" required class="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100">
+                                                    @foreach ($sections as $s)
+                                                        <option value="{{ (int) $s['id'] }}" @selected($a['section_id'] == $s['id'])>{{ $s['grade_label'] }} - {{ $s['name'] }} ({{ $s['school_year'] }})</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="year-{{ $a['id'] }}" class="block text-xs font-medium text-slate-700 dark:text-slate-300">School year</label>
+                                                <input id="year-{{ $a['id'] }}" name="school_year" value="{{ $a['school_year'] }}" required pattern="\d{4}-\d{4}" class="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100">
+                                            </div>
+                                            <div>
+                                                <label for="term-{{ $a['id'] }}" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Term</label>
+                                                <select id="term-{{ $a['id'] }}" name="term" required class="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100">
+                                                    @foreach ($terms as $t)
+                                                        <option value="{{ $t['value'] }}" @selected($a['term'] == $t['value'])>{{ $t['label'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="h-10 w-full rounded-md bg-red-700 px-3 text-sm font-semibold text-white hover:bg-red-800">Save changes</button>
+                                        </form>
+
+                                        <div class="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                                            <form method="POST" action="{{ route('admin.assignments.destroy', $a['id']) }}" onsubmit="return confirm('Delete assignment?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="inline-flex w-full items-center justify-center rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30">Delete assignment</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </details>
+                            </td>
                         </tr>
                         @endforeach
                     @else

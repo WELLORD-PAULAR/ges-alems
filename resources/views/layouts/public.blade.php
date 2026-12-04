@@ -33,7 +33,7 @@
 
         @vite(['resources/css/app.css'])
     </head>
-    <body class="font-sans antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <body class="flex min-h-screen flex-col font-sans antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <a
             href="#main-content"
             class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-red-700 focus:shadow-lg dark:focus:bg-slate-900 dark:focus:text-red-400"
@@ -46,7 +46,7 @@
                 <a href="/" class="flex items-center gap-3">
                     <div class="flex size-11 items-center justify-center rounded-xl bg-red-700 text-lg font-bold text-white">G</div>
                     <div>
-                        <p class="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">GEMS-ALEMS</p>
+                        <p class="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">GEMS-AMES</p>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Enrollment Management System</p>
                     </div>
                 </a>
@@ -57,13 +57,13 @@
             </div>
         </header>
 
-        <main id="main-content" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
             @yield('content')
         </main>
 
         <footer class="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-center text-xs text-slate-500 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:text-left">
-                <p>GEMS-ALEMS &mdash; Enrollment Management System</p>
+            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-center text-xs text-slate-500 dark:text-slate-400 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:text-left">
+                <p>GEMS-AMES &mdash; Enrollment Management System</p>
                 <p>&copy; {{ date('Y') }}. All rights reserved.</p>
             </div>
         </footer>

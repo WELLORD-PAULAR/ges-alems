@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SectioningController extends Controller
@@ -97,19 +98,26 @@ class SectioningController extends Controller
 
     public function review(Request $request, Enrollment $enrollment, EnrollmentUpdater $updater): RedirectResponse
     {
+        // Reviewers can only verify or reject. Any other status, such as
+        // PROCESSING, is refused before anything is changed.
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:VERIFIED,REJECTED'],
+            'status' => [
+                'required',
+                'string',
+                Rule::in([
+                    VerificationStatus::Verified->value,
+                    VerificationStatus::Rejected->value,
+                ]),
+            ],
         ]);
 
         $user = $request->user();
         abort_unless($user instanceof User, 403);
 
+        $status = VerificationStatus::from($validated['status']);
+
         try {
-            $updater->changeStatus(
-                $enrollment,
-                VerificationStatus::from($validated['status']),
-                $user,
-            );
+            $result = $updater->changeStatus($enrollment, $status, $user);
         } catch (StatusChangeNotAllowed $exception) {
             session()->flash('toast', [
                 'type' => 'error',
@@ -119,11 +127,18 @@ class SectioningController extends Controller
             return back();
         }
 
+        if (! $result['status_changed']) {
+            session()->flash('toast', [
+                'type' => 'success',
+                'message' => __('No changes made. Student is already :status.', ['status' => $status->label()]),
+            ]);
+
+            return back();
+        }
+
         session()->flash('toast', [
             'type' => 'success',
-            'message' => $validated['status'] === 'VERIFIED'
-                ? __('Enrollment verified.')
-                : __('Enrollment rejected.'),
+            'message' => __('Status updated to :status.', ['status' => $status->label()]),
         ]);
 
         return back();
