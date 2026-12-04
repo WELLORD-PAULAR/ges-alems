@@ -61,9 +61,10 @@
         <section class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm">
             <h2 class="mb-4 text-lg font-semibold">{{ $title }}</h2>
             <div class="grid gap-4 sm:grid-cols-2">
-                @foreach ([$prefix.'_house_number' => 'House number', $prefix.'_street_name' => 'Street', $prefix.'_barangay' => 'Barangay', $prefix.'_municipality' => 'Municipality', $prefix.'_province' => 'Province', $prefix.'_country' => 'Country', $prefix.'_zip_code' => 'ZIP', $prefix.'_address_status' => 'Address status'] as $name => $lab)
+                @foreach ([$prefix.'_house_number' => 'House number', $prefix.'_street_name' => 'Street', $prefix.'_barangay' => 'Barangay', $prefix.'_municipality' => 'Municipality', $prefix.'_province' => 'Province', $prefix.'_country' => 'Country', $prefix.'_zip_code' => 'ZIP'] as $name => $lab)
                     <div><label for="address_{{ $name }}" class="block text-sm font-medium">{{ $lab }}</label><input id="address_{{ $name }}" name="address.{{ $name }}" value="{{ old('address.'.$name, $v['address'][$name] ?? '') }}" class="mt-1 h-11 w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm">@error('address.'.$name)<p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p>@enderror</div>
                 @endforeach
+                <div><label for="address_{{ $prefix }}_address_status" class="block text-sm font-medium">Address status</label><select id="address_{{ $prefix }}_address_status" name="address.{{ $prefix }}_address_status" class="mt-1 h-11 w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm"><option value="">Select</option>@foreach ($choices['address_status'] ?? [] as $o)<option value="{{ $o['value'] }}" @selected(old('address.'.$prefix.'_address_status', $v['address'][$prefix.'_address_status'] ?? '') == $o['value'])>{{ $o['label'] }}</option>@endforeach</select>@error('address.'.$prefix.'_address_status')<p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p>@enderror</div>
             </div>
         </section>
     @endforeach
@@ -95,8 +96,11 @@
     <section class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm" aria-labelledby="special">
         <h2 id="special" class="mb-4 text-lg font-semibold">Special needs</h2>
         <div class="grid gap-4 sm:grid-cols-2">
-            @foreach (['diagnosis_others' => 'Other diagnosis', 'shpcd_subtype' => 'SHPCD subtype', 'vi_subtype' => 'VI subtype', 'manifestations_others' => 'Other manifestations', 'pwd_id_number' => 'PWD ID number'] as $name => $lab)
+            @foreach (['diagnosis_others' => 'Other diagnosis', 'manifestations_others' => 'Other manifestations', 'pwd_id_number' => 'PWD ID number'] as $name => $lab)
                 <div><label for="special_{{ $name }}" class="block text-sm font-medium">{{ $lab }}</label><input id="special_{{ $name }}" name="special_needs.{{ $name }}" value="{{ old('special_needs.'.$name, $v['special_needs'][$name] ?? '') }}" class="mt-1 h-11 w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm">@error('special_needs.'.$name)<p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p>@enderror</div>
+            @endforeach
+            @foreach (['shpcd_subtype' => ['SHPCD subtype', 'shpcd_subtype'], 'vi_subtype' => ['VI subtype', 'vi_subtype']] as $name => $info)
+                <div><label for="special_{{ $name }}" class="block text-sm font-medium">{{ $info[0] }}</label><select id="special_{{ $name }}" name="special_needs.{{ $name }}" class="mt-1 h-11 w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm"><option value="">None</option>@foreach ($choices[$info[1]] ?? [] as $o)<option value="{{ $o['value'] }}" @selected(old('special_needs.'.$name, $v['special_needs'][$name] ?? '') == $o['value'])>{{ $o['label'] }}</option>@endforeach</select>@error('special_needs.'.$name)<p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ $message }}</p>@enderror</div>
             @endforeach
         </div>
         @foreach (['diagnosis' => 'Diagnosis', 'manifestations' => 'Manifestations'] as $name => $title)
