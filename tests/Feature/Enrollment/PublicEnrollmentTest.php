@@ -8,7 +8,6 @@ use App\Models\Student;
 use App\Support\EnrollmentOptions;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -48,10 +47,9 @@ function enrollmentPayload(array $overrides = []): array
 test('guests can view the enrollment form', function () {
     $this->get(route('enrollment.create'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('enrollment/Create')
-            ->has('gradeLevels')
-            ->has('sexOptions'));
+        ->assertViewIs('enrollment.create')
+        ->assertViewHas('gradeLevels')
+        ->assertViewHas('sexOptions');
 });
 
 test('guests can view the enrollment success page', function () {
@@ -391,18 +389,20 @@ test('a malformed PWD ID number is rejected and nothing is saved', function (mix
 test('the enrollment form offers the same choices as the verification edit form', function () {
     $edit = EnrollmentOptions::choices(Enrollment::factory()->create());
 
-    $this->get(route('enrollment.create'))
+    $response = $this->get(route('enrollment.create'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('enrollment/Create')
-            ->where('options.address_status', $edit['address_status'])
-            ->where('options.emergency_contact', $edit['emergency_contact'])
-            ->where('options.medical_conditions', $edit['medical_conditions'])
-            ->where('options.chronic_conditions', $edit['chronic_conditions'])
-            ->where('options.diagnosis', $edit['diagnosis'])
-            ->where('options.shpcd_subtype', $edit['shpcd_subtype'])
-            ->where('options.vi_subtype', $edit['vi_subtype'])
-            ->where('options.manifestations', $edit['manifestations']));
+        ->assertViewIs('enrollment.create');
+
+    $options = $response->viewData('options');
+
+    expect($options['address_status'])->toBe($edit['address_status'])
+        ->and($options['emergency_contact'])->toBe($edit['emergency_contact'])
+        ->and($options['medical_conditions'])->toBe($edit['medical_conditions'])
+        ->and($options['chronic_conditions'])->toBe($edit['chronic_conditions'])
+        ->and($options['diagnosis'])->toBe($edit['diagnosis'])
+        ->and($options['shpcd_subtype'])->toBe($edit['shpcd_subtype'])
+        ->and($options['vi_subtype'])->toBe($edit['vi_subtype'])
+        ->and($options['manifestations'])->toBe($edit['manifestations']);
 });
 
 test('a value outside the shared choices is rejected and nothing is saved', function (string $field, mixed $value) {

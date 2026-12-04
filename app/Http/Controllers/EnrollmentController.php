@@ -16,14 +16,12 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class EnrollmentController extends Controller
 {
-    public function create(): Response
+    public function create(): View
     {
-        return Inertia::render('enrollment/Create', [
+        return view('enrollment.create', [
             'gradeLevels' => GradeLevel::options(),
             'sexOptions' => Sex::options(),
             'options' => EnrollmentOptions::defaults(),
