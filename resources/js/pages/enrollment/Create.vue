@@ -11,6 +11,151 @@ import { ref } from 'vue';
 const currentStep = ref(1);
 const totalSteps = 6;
 
+/**
+ * Maps a validation error key to the wizard step that owns the field.
+ * Array errors arrive as e.g. `diagnosis.3`, so match on the base key.
+ */
+const fieldSteps: Record<string, number> = {
+    // 1. Enrollment details
+    grade_level: 1,
+    lrn: 1,
+    last_grade_level_completed: 1,
+    last_school_year_completed: 1,
+    last_school_attended: 1,
+    last_school_id: 1,
+    attended_early_learning_program_name: 1,
+    four_ps_household_number: 1,
+    learning_classification: 1,
+    learning_modality: 1,
+
+    // 2. Personal information
+    first_name: 2,
+    middle_name: 2,
+    last_name: 2,
+    extension: 2,
+    birth_date: 2,
+    sex: 2,
+    place_of_birth: 2,
+    psa_bcn: 2,
+    mother_tongue_id: 2,
+    religion_id: 2,
+    indigenous_group_id: 2,
+
+    // 3. Address
+    current_house_number: 3,
+    current_street_name: 3,
+    current_barangay: 3,
+    current_municipality: 3,
+    current_province: 3,
+    current_country: 3,
+    current_zip_code: 3,
+    current_address_status: 3,
+    permanent_house_number: 3,
+    permanent_street_name: 3,
+    permanent_barangay: 3,
+    permanent_municipality: 3,
+    permanent_province: 3,
+    permanent_country: 3,
+    permanent_zip_code: 3,
+    permanent_address_status: 3,
+
+    // 4. Parents and guardian
+    father_first_name: 4,
+    father_middle_name: 4,
+    father_last_name: 4,
+    father_contact_number: 4,
+    father_occupation: 4,
+    father_relationship_status: 4,
+    father_communication: 4,
+    mother_first_name: 4,
+    mother_middle_name: 4,
+    mother_last_name: 4,
+    mother_contact_number: 4,
+    mother_occupation: 4,
+    mother_relationship_status: 4,
+    mother_communication: 4,
+    guardian_first_name: 4,
+    guardian_middle_name: 4,
+    guardian_last_name: 4,
+    guardian_contact_number: 4,
+    guardian_occupation: 4,
+    guardian_relationship_status: 4,
+    guardian_communication: 4,
+    emergency_contact: 4,
+
+    // 5. Medical information
+    allergy_medicine: 5,
+    allergy_pollen: 5,
+    allergy_food: 5,
+    allergy_others: 5,
+    medical_conditions: 5,
+    medical_conditions_others: 5,
+    surgery_date: 5,
+    surgery_hospital: 5,
+    surgery_body_part: 5,
+    medication_type: 5,
+    medication_dosage_schedule: 5,
+    chronic_conditions: 5,
+    cancer_type: 5,
+    chronic_conditions_others: 5,
+    exposed_to_covid: 5,
+    pertinent_information: 5,
+
+    // 6. Special needs
+    diagnosis: 6,
+    diagnosis_others: 6,
+    shpcd_subtype: 6,
+    vi_subtype: 6,
+    manifestations: 6,
+    manifestations_others: 6,
+    pwd_id_number: 6,
+    website: 6,
+};
+
+function stepForField(field: string): number {
+    return fieldSteps[field.split('.')[0]] ?? 1;
+}
+
+function hasErrors(errors: Record<string, string>): boolean {
+    return Object.keys(errors).length > 0;
+}
+
+/**
+ * Returns the error for a field, including the first array-item error.
+ * Laravel reports checkbox-list failures as `diagnosis.0`, `diagnosis.1`, etc.
+ */
+function fieldError(
+    errors: Record<string, string>,
+    field: string,
+): string | undefined {
+    if (errors[field]) {
+        return errors[field];
+    }
+
+    const arrayKey = Object.keys(errors).find((key) =>
+        key.startsWith(`${field}.`),
+    );
+
+    return arrayKey ? errors[arrayKey] : undefined;
+}
+
+function goToStep(step: number): void {
+    currentStep.value = Math.min(Math.max(step, 1), totalSteps);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/**
+ * After a failed submit, open the earliest step that has an error so the
+ * message is never hidden on another step of the wizard.
+ */
+function jumpToFirstError(errors: Record<string, string>): void {
+    const steps = Object.keys(errors).map(stepForField);
+
+    if (steps.length > 0) {
+        goToStep(Math.min(...steps));
+    }
+}
+
 function goNext(): void {
     if (currentStep.value < totalSteps) {
         currentStep.value++;
@@ -300,7 +445,33 @@ function copyCurrentAddress(event: Event): void {
             class="space-y-8"
             v-slot="{ errors, processing }"
             @input="uppercaseTextFields"
+            @error="jumpToFirstError"
         >
+            <!-- Error summary: every error, even on a step the user cannot see -->
+            <div
+                v-if="hasErrors(errors)"
+                role="alert"
+                aria-live="polite"
+                class="rounded-xl border border-red-300 bg-red-50 p-5 text-red-900 shadow-sm"
+            >
+                <h2 class="text-base font-bold">
+                    Please fix the following before submitting:
+                </h2>
+
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-sm">
+                    <li v-for="(message, field) in errors" :key="field">
+                        <button
+                            type="button"
+                            class="font-semibold underline underline-offset-2 hover:text-red-700"
+                            @click="goToStep(stepForField(String(field)))"
+                        >
+                            Step {{ stepForField(String(field)) }}
+                        </button>
+                        &mdash; {{ message }}
+                    </li>
+                </ul>
+            </div>
+
             <!-- 1. Enrollment Details -->
             <section
                 v-show="currentStep === 1"
@@ -1402,6 +1573,10 @@ function copyCurrentAddress(event: Event): void {
                         </label>
                     </div>
 
+                    <InputError
+                        :message="fieldError(errors, 'medical_conditions')"
+                    />
+
                     <div class="mt-4">
                         <Label for="medical_conditions_others"
                             >Other Medical Conditions</Label
@@ -1527,6 +1702,10 @@ function copyCurrentAddress(event: Event): void {
                         </label>
                     </div>
 
+                    <InputError
+                        :message="fieldError(errors, 'chronic_conditions')"
+                    />
+
                     <div class="mt-4 grid gap-5 md:grid-cols-2">
                         <div>
                             <Label for="cancer_type"
@@ -1651,7 +1830,9 @@ function copyCurrentAddress(event: Event): void {
                                 {{ option.label }}
                             </label>
                         </div>
-                        <InputError :message="errors.diagnosis" />
+                        <InputError
+                            :message="fieldError(errors, 'diagnosis')"
+                        />
 
                         <div class="mt-3">
                             <Label
@@ -1747,7 +1928,9 @@ function copyCurrentAddress(event: Event): void {
                                 {{ option.label }}
                             </label>
                         </div>
-                        <InputError :message="errors.manifestations" />
+                        <InputError
+                            :message="fieldError(errors, 'manifestations')"
+                        />
 
                         <div class="mt-3">
                             <Label

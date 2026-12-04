@@ -30,12 +30,14 @@ parallel.
 1. `composer install`
 2. `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`)
 3. `php artisan key:generate`
-4. `php artisan migrate`
-5. `npm install`
-6. `npm run build` (or `npm run dev` while working)
-7. Point your host at `public/` — with Herd the site is `http://ges-alems.test/`
-8. Log in with a seeded development account (Slice 2)
-9. Run `composer test` before opening a PR
+4. Set `DEV_ADMIN_PASSWORD` and `DEV_TEACHER_PASSWORD` in `.env` (any local passwords)
+5. `php artisan migrate`
+6. `php artisan db:seed` (subjects, sections and the two dev accounts)
+7. `npm install`
+8. `npm run build` (or `npm run dev` while working)
+9. Point your host at `public/` — with Herd the site is `http://ges-alems.test/`
+10. Log in as `admin@gems-ames.test` or `teacher@gems-ames.test` with the passwords from step 4
+11. Run `composer test` before opening a PR
 
 ## Common commands
 

@@ -154,7 +154,7 @@ test('section filter limits masterlist summary totals', function () {
         ]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('sectionId', (string) $firstSection->id)
+            ->where('sectionId', $firstSection->id)
             ->where('summary.total', 1)
             ->where('summary.fourPsBeneficiaries', 1)
         );

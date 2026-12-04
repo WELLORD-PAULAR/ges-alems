@@ -519,7 +519,9 @@ class MasterlistController
         ]);
 
         $schoolYear = $validated['school_year'] ?? SchoolYear::current();
-        $sectionId = $validated['section_id'] ?? null;
+        $sectionId = isset($validated['section_id'])
+            ? (int) $validated['section_id']
+            : null;
 
         $sections = Section::query()
             ->where('school_year', $schoolYear)
@@ -582,7 +584,9 @@ class MasterlistController
         ]);
 
         $schoolYear = $validated['school_year'];
-        $sectionId = $validated['section_id'] ?? null;
+        $sectionId = isset($validated['section_id'])
+            ? (int) $validated['section_id']
+            : null;
 
         if ($sectionId !== null) {
             $sectionExists = Section::query()
