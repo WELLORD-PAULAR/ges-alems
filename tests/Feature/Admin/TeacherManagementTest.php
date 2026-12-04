@@ -5,7 +5,6 @@ use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -81,15 +80,17 @@ test('teachers are listed by last name then first name with their full name', fu
     Teacher::factory()->create(['first_name' => 'Ann', 'middle_name' => 'Lee', 'last_name' => 'Zulu']);
     Teacher::factory()->create(['first_name' => 'Amy', 'middle_name' => null, 'last_name' => 'Zulu']);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.teachers.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/teachers/Index')
-            ->has('teachers', 3)
-            ->where('teachers.0.full_name', 'Zed Adams')
-            ->where('teachers.1.full_name', 'Amy Zulu')
-            ->where('teachers.2.full_name', 'Ann Lee Zulu'));
+        ->assertViewIs('admin.teachers.index');
+
+    $teachers = $response->viewData('teachers');
+
+    expect(count($teachers))->toBe(3)
+        ->and($teachers[0]['full_name'])->toBe('Zed Adams')
+        ->and($teachers[1]['full_name'])->toBe('Amy Zulu')
+        ->and($teachers[2]['full_name'])->toBe('Ann Lee Zulu');
 });
 
 test('only active unlinked teacher accounts can be picked', function () {
@@ -98,12 +99,15 @@ test('only active unlinked teacher accounts can be picked', function () {
     User::factory()->admin()->create();
     Teacher::factory()->create(); // its account is already linked
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.teachers.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('accounts', 1)
-            ->where('accounts.0.id', $free->id)
-            ->where('accounts.0.email', $free->email));
+        ->assertOk();
+
+    $accounts = $response->viewData('accounts');
+
+    expect(count($accounts))->toBe(1)
+        ->and($accounts[0]['id'])->toBe($free->id)
+        ->and($accounts[0]['email'])->toBe($free->email);
 });
 
 test('the full name skips blank parts', function () {
