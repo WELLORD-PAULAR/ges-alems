@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -8,7 +8,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
@@ -30,19 +29,23 @@ defineProps<{
     <Head title="Log in" />
 
     <div
-        class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-700 dark:bg-slate-900"
     >
         <!-- Status Message -->
         <div
             v-if="status"
-            class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700"
+            class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-400"
         >
             {{ status }}
         </div>
 
         <!-- Form Heading -->
         <div class="mb-6">
-            <h2 class="text-lg font-semibold text-slate-900">Log in</h2>
+            <h2
+                class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+            >
+                Log in
+            </h2>
         </div>
 
         <PasskeyVerify />
@@ -67,7 +70,7 @@ defineProps<{
                         :tabindex="1"
                         autocomplete="email"
                         placeholder="Enter your email"
-                        class="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-red-700 focus-visible:ring-red-700/20"
+                        class="h-11 border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-red-700 focus-visible:ring-red-700/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
                     />
 
                     <InputError :message="errors.email" />
@@ -78,7 +81,7 @@ defineProps<{
                     <div class="flex items-center justify-between">
                         <Label
                             for="password"
-                            class="font-medium text-slate-700"
+                            class="font-medium text-slate-700 dark:text-slate-300"
                         >
                             Password
                         </Label>
@@ -86,7 +89,7 @@ defineProps<{
                         <TextLink
                             v-if="canResetPassword"
                             :href="request()"
-                            class="text-xs font-medium text-red-700 hover:text-red-800 hover:underline"
+                            class="text-xs font-medium text-red-700 hover:text-red-800 hover:underline dark:text-red-400"
                             :tabindex="5"
                         >
                             Forgot password?
@@ -125,21 +128,6 @@ defineProps<{
                     <Spinner v-if="processing" />
                     Log in
                 </Button>
-            </div>
-
-            <!-- Registration -->
-            <div
-                class="border-t border-slate-100 pt-5 text-center text-sm text-slate-500"
-            >
-                Don't have an account?
-
-                <TextLink
-                    :href="register()"
-                    :tabindex="5"
-                    class="font-medium text-red-700 hover:text-red-800 hover:underline"
-                >
-                    Sign up
-                </TextLink>
             </div>
         </Form>
     </div>

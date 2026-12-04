@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware(['auth', 'role:admin,teacher'])
+Route::middleware(['auth', 'verified', 'role:admin,teacher'])
     ->prefix('verification')
     ->name('verification.')
     ->group(function () {
