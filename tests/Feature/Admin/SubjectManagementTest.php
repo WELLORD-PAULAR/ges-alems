@@ -5,7 +5,6 @@ use App\Enums\Term;
 use App\Models\Subject;
 use App\Models\TeacherAssignment;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->create(['role' => Role::Admin]);
@@ -46,24 +45,30 @@ test('admins see subjects ordered by name with term labels from config', functio
     Subject::factory()->create(['code' => 'SCI', 'name' => 'Science', 'offered_term' => 2]);
     Subject::factory()->create(['code' => 'ENG', 'name' => 'English', 'offered_term' => null]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.subjects.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/subjects/Index')
-            ->has('subjects', 2)
-            ->where('subjects.0.code', 'ENG')
-            ->where('subjects.0.term_label', 'All terms (year-round)')
-            ->where('subjects.1.code', 'SCI')
-            ->where('subjects.1.term_label', config('school.terms.2.label'))
-            ->has('terms', 3));
+        ->assertViewIs('admin.subjects.index');
+
+    $subjects = $response->viewData('subjects');
+    $terms = $response->viewData('terms');
+
+    expect(count($subjects))->toBe(2)
+        ->and($subjects[0]['code'])->toBe('ENG')
+        ->and($subjects[0]['term_label'])->toBe('All terms (year-round)')
+        ->and($subjects[1]['code'])->toBe('SCI')
+        ->and($subjects[1]['term_label'])->toBe(config('school.terms.2.label'))
+        ->and(count($terms))->toBe(3);
 });
 
 test('summer is not offered as a term choice', function () {
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.subjects.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('terms', fn ($terms) => collect($terms)->pluck('value')->all() === [1, 2, 3]));
+        ->assertOk();
+
+    $values = collect($response->viewData('terms'))->pluck('value')->all();
+
+    expect($values)->toBe([1, 2, 3]);
 });
 
 /*

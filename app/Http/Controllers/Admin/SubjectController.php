@@ -6,13 +6,12 @@ use App\Enums\Term;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SubjectRequest;
 use App\Models\Subject;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class SubjectController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
         $subjects = Subject::query()
             ->withCount('teacherAssignments')
@@ -36,7 +35,7 @@ class SubjectController extends Controller
             Term::assignable(),
         );
 
-        return Inertia::render('admin/subjects/Index', [
+        return view('admin.subjects.index', [
             'subjects' => $subjects,
             'terms' => $terms,
         ]);
@@ -49,7 +48,7 @@ class SubjectController extends Controller
 
         Subject::create($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Subject created.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Subject created.')]);
 
         return to_route('admin.subjects.index');
     }
@@ -63,7 +62,7 @@ class SubjectController extends Controller
 
         $subject->update($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Subject updated.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Subject updated.')]);
 
         return to_route('admin.subjects.index');
     }
@@ -73,7 +72,7 @@ class SubjectController extends Controller
         // The foreign key cascades, so the database would silently delete the
         // assignments. Refuse here instead.
         if ($subject->teacherAssignments()->exists()) {
-            Inertia::flash('toast', [
+            session()->flash('toast', [
                 'type' => 'error',
                 'message' => __(':name is assigned to a teacher and cannot be deleted.', [
                     'name' => $subject->name,
@@ -85,7 +84,7 @@ class SubjectController extends Controller
 
         $subject->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Subject deleted.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Subject deleted.')]);
 
         return to_route('admin.subjects.index');
     }
