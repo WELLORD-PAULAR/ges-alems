@@ -89,7 +89,7 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
+        Fortify::twoFactorChallengeView(fn () => view('auth.two-factor'));
 
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
     }
