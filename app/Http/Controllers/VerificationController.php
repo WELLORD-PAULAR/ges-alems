@@ -24,7 +24,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
 
 /**
  * The enrollment verification screens for teachers and admins: a filtered list
@@ -257,7 +256,7 @@ class VerificationController extends Controller
 
         $result = $updater->update($enrollment, $data, $user);
 
-        Inertia::flash('toast', [
+        session()->flash('toast', [
             'type' => 'success',
             'message' => $result['section_cleared']
                 ? __('Enrollment updated. The student\'s section was cleared.')
