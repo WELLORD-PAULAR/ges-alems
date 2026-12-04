@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -53,7 +53,7 @@ const selectedColumns = ref<string[]>([...props.defaultColumns]);
 const isDownloading = ref(false);
 
 const selectClass =
-    'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
+    'h-11 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
 
 const allColumnKeys = computed(() =>
     props.columnGroups.flatMap((group) =>
@@ -189,7 +189,7 @@ function downloadCsv(): void {
     <Head title="Masterlist Export" />
 
     <div
-        class="min-h-screen space-y-6 bg-slate-50 p-4 text-slate-900 sm:p-6 lg:p-8"
+        class="min-h-screen space-y-6 bg-slate-50 p-4 text-slate-900 sm:p-6 lg:p-8 dark:bg-slate-950 dark:text-slate-100"
     >
         <!-- Page heading -->
         <div
@@ -198,29 +198,31 @@ function downloadCsv(): void {
             <div>
                 <div class="mb-2 flex items-center gap-2">
                     <span
-                        class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold tracking-wide text-red-700 uppercase"
+                        class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold tracking-wide text-red-700 uppercase dark:bg-red-950/60 dark:text-red-400"
                     >
                         GES-ALEMS
                     </span>
-                    <span class="text-xs font-medium text-slate-500">
+                    <span
+                        class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                    >
                         Admin Module
                     </span>
                 </div>
 
                 <h1
-                    class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+                    class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100"
                 >
                     Masterlist Export
                 </h1>
 
-                <p class="mt-1 text-sm text-slate-600">
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
                     View enrollment summaries and export student records to CSV.
                 </p>
             </div>
 
             <a
                 href="/admin/dashboard"
-                class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
+                class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
             >
                 Back to Dashboard
             </a>
@@ -228,13 +230,15 @@ function downloadCsv(): void {
 
         <!-- Filters -->
         <section
-            class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
         >
             <div class="mb-4">
-                <h2 class="text-base font-bold text-slate-900">
+                <h2
+                    class="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
                     Masterlist Filters
                 </h2>
-                <p class="mt-1 text-sm text-slate-500">
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Choose the school year and optionally narrow the records to
                     one section.
                 </p>
@@ -244,7 +248,7 @@ function downloadCsv(): void {
                 <div>
                     <label
                         for="school-year"
-                        class="mb-2 block text-sm font-semibold text-slate-800"
+                        class="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-200"
                     >
                         School Year
                     </label>
@@ -267,7 +271,7 @@ function downloadCsv(): void {
                 <div>
                     <label
                         for="section"
-                        class="mb-2 block text-sm font-semibold text-slate-800"
+                        class="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-200"
                     >
                         Section
                     </label>
@@ -302,10 +306,12 @@ function downloadCsv(): void {
         <!-- Summary cards -->
         <section>
             <div class="mb-3">
-                <h2 class="text-base font-bold text-slate-900">
+                <h2
+                    class="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
                     Enrollment Summary
                 </h2>
-                <p class="mt-1 text-sm text-slate-500">
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Summary for school year {{ schoolYear }}
                     <span v-if="sectionId !== null"> · Selected section </span>
                 </p>
@@ -313,13 +319,17 @@ function downloadCsv(): void {
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-semibold text-slate-600">
+                        <p
+                            class="text-sm font-semibold text-slate-600 dark:text-slate-400"
+                        >
                             Total Enrollments
                         </p>
-                        <span class="rounded-lg bg-red-50 p-2 text-red-700">
+                        <span
+                            class="rounded-lg bg-red-50 p-2 text-red-700 dark:bg-red-950/40 dark:text-red-400"
+                        >
                             <svg
                                 class="h-5 w-5"
                                 viewBox="0 0 24 24"
@@ -337,21 +347,23 @@ function downloadCsv(): void {
                     </div>
 
                     <p
-                        class="mt-3 text-3xl font-bold text-slate-900 tabular-nums"
+                        class="mt-3 text-3xl font-bold text-slate-900 tabular-nums dark:text-slate-100"
                     >
                         {{ summary.total.toLocaleString() }}
                     </p>
 
-                    <p class="mt-1 text-xs text-slate-500">
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Enrollments matching the selected filters
                     </p>
                 </div>
 
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-semibold text-slate-600">
+                        <p
+                            class="text-sm font-semibold text-slate-600 dark:text-slate-400"
+                        >
                             4Ps Beneficiaries
                         </p>
                         <span
@@ -374,12 +386,12 @@ function downloadCsv(): void {
                     </div>
 
                     <p
-                        class="mt-3 text-3xl font-bold text-slate-900 tabular-nums"
+                        class="mt-3 text-3xl font-bold text-slate-900 tabular-nums dark:text-slate-100"
                     >
                         {{ summary.fourPsBeneficiaries.toLocaleString() }}
                     </p>
 
-                    <p class="mt-1 text-xs text-slate-500">
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Records with a 4Ps household number
                     </p>
                 </div>
@@ -389,10 +401,12 @@ function downloadCsv(): void {
         <!-- Demographic breakdowns -->
         <section class="space-y-4">
             <div>
-                <h2 class="text-base font-bold text-slate-900">
+                <h2
+                    class="text-base font-bold text-slate-900 dark:text-slate-100"
+                >
                     Student Demographic Breakdown
                 </h2>
-                <p class="mt-1 text-sm text-slate-500">
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Male and female enrollment counts grouped by lookup
                     category.
                 </p>
@@ -402,13 +416,19 @@ function downloadCsv(): void {
                 <div
                     v-for="group in breakdownGroups"
                     :key="group.key"
-                    class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                    class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <div class="border-b border-slate-200 px-5 py-4">
-                        <h3 class="font-bold text-slate-900">
+                    <div
+                        class="border-b border-slate-200 px-5 py-4 dark:border-slate-700"
+                    >
+                        <h3
+                            class="font-bold text-slate-900 dark:text-slate-100"
+                        >
                             {{ group.title }}
                         </h3>
-                        <p class="mt-1 text-xs text-slate-500">
+                        <p
+                            class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                        >
                             {{ group.description }}
                         </p>
                     </div>
@@ -416,7 +436,7 @@ function downloadCsv(): void {
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead
-                                class="bg-slate-50 text-xs tracking-wide text-slate-600 uppercase"
+                                class="bg-slate-50 text-xs tracking-wide text-slate-600 uppercase dark:bg-slate-950 dark:text-slate-400"
                             >
                                 <tr>
                                     <th class="px-4 py-3 font-bold">
@@ -434,29 +454,31 @@ function downloadCsv(): void {
                                 </tr>
                             </thead>
 
-                            <tbody class="divide-y divide-slate-100">
+                            <tbody
+                                class="divide-y divide-slate-100 dark:divide-slate-800"
+                            >
                                 <tr
                                     v-for="row in group.rows"
                                     :key="row.name"
-                                    class="transition hover:bg-slate-50"
+                                    class="transition hover:bg-slate-50 dark:hover:bg-slate-800"
                                 >
                                     <td
-                                        class="max-w-40 px-4 py-3 font-medium text-slate-800"
+                                        class="max-w-40 px-4 py-3 font-medium text-slate-800 dark:text-slate-200"
                                     >
                                         {{ row.name }}
                                     </td>
                                     <td
-                                        class="px-3 py-3 text-right text-slate-700 tabular-nums"
+                                        class="px-3 py-3 text-right text-slate-700 tabular-nums dark:text-slate-300"
                                     >
                                         {{ row.male.toLocaleString() }}
                                     </td>
                                     <td
-                                        class="px-3 py-3 text-right text-slate-700 tabular-nums"
+                                        class="px-3 py-3 text-right text-slate-700 tabular-nums dark:text-slate-300"
                                     >
                                         {{ row.female.toLocaleString() }}
                                     </td>
                                     <td
-                                        class="px-4 py-3 text-right font-bold text-slate-900 tabular-nums"
+                                        class="px-4 py-3 text-right font-bold text-slate-900 tabular-nums dark:text-slate-100"
                                     >
                                         {{ row.total.toLocaleString() }}
                                     </td>
@@ -465,7 +487,7 @@ function downloadCsv(): void {
                                 <tr v-if="group.rows.length === 0">
                                     <td
                                         colspan="4"
-                                        class="px-4 py-8 text-center text-sm text-slate-500"
+                                        class="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
                                     >
                                         No records found.
                                     </td>
@@ -479,34 +501,36 @@ function downloadCsv(): void {
 
         <!-- Column picker -->
         <section
-            class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+            class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900"
         >
             <div
                 class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
             >
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">
+                    <h2
+                        class="text-base font-bold text-slate-900 dark:text-slate-100"
+                    >
                         CSV Column Selection
                     </h2>
-                    <p class="mt-1 text-sm text-slate-500">
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         Choose which student information should appear in the
                         exported file.
                     </p>
                 </div>
 
                 <span
-                    class="inline-flex w-fit items-center rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700"
+                    class="inline-flex w-fit items-center rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400"
                 >
                     {{ selectedCount }} selected
                 </span>
             </div>
 
             <div
-                class="mt-5 flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4"
+                class="mt-5 flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4 dark:border-slate-700"
             >
                 <button
                     type="button"
-                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                     @click="toggleAllColumns"
                 >
                     {{
@@ -516,7 +540,7 @@ function downloadCsv(): void {
 
                 <button
                     type="button"
-                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                     @click="resetColumns"
                 >
                     Restore Default Selection
@@ -527,16 +551,18 @@ function downloadCsv(): void {
                 <div
                     v-for="group in columnGroups"
                     :key="group.key"
-                    class="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                    class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/70"
                 >
                     <div class="mb-3 flex items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-slate-900">
+                        <h3
+                            class="text-sm font-bold text-slate-900 dark:text-slate-100"
+                        >
                             {{ group.label }}
                         </h3>
 
                         <button
                             type="button"
-                            class="text-xs font-semibold text-red-700 hover:text-red-900"
+                            class="text-xs font-semibold text-red-700 hover:text-red-900 dark:text-red-400"
                             @click="toggleGroup(group)"
                         >
                             {{
@@ -553,16 +579,18 @@ function downloadCsv(): void {
                         <label
                             v-for="column in group.columns"
                             :key="column.key"
-                            class="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-white"
+                            class="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-white dark:hover:bg-slate-800"
                         >
                             <input
                                 type="checkbox"
                                 :checked="isColumnSelected(column.key)"
-                                class="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-700 accent-red-700 focus:ring-red-700"
+                                class="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-700 accent-red-700 focus:ring-red-700 dark:border-slate-600 dark:text-red-400"
                                 @change="toggleColumn(column.key)"
                             />
 
-                            <span class="text-sm text-slate-700">
+                            <span
+                                class="text-sm text-slate-700 dark:text-slate-300"
+                            >
                                 {{ column.label }}
                             </span>
                         </label>
@@ -573,7 +601,7 @@ function downloadCsv(): void {
                             group.key === 'medical' ||
                             group.key === 'special_needs'
                         "
-                        class="mt-3 border-t border-slate-200 pt-3 text-xs leading-relaxed text-amber-700"
+                        class="mt-3 border-t border-slate-200 pt-3 text-xs leading-relaxed text-amber-700 dark:border-slate-700 dark:text-amber-400"
                     >
                         Optional sensitive information. Select only when needed.
                     </p>
@@ -581,9 +609,11 @@ function downloadCsv(): void {
             </div>
 
             <div
-                class="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
+                class="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700"
             >
-                <p class="text-xs leading-relaxed text-slate-500">
+                <p
+                    class="text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+                >
                     Only approved column keys are accepted by the server.
                     Medical and special-needs columns are excluded from the
                     default selection.
@@ -615,7 +645,7 @@ function downloadCsv(): void {
 
             <p
                 v-if="selectedColumns.length === 0"
-                class="mt-3 text-right text-xs font-medium text-red-700"
+                class="mt-3 text-right text-xs font-medium text-red-700 dark:text-red-400"
             >
                 Select at least one column before downloading.
             </p>

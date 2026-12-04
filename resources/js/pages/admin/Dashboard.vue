@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 
 type DashboardCounts = {
@@ -74,7 +74,9 @@ const modules = [
 
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold text-slate-900">
+                <h2
+                    class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                >
                     Administration Modules
                 </h2>
 
@@ -88,7 +90,7 @@ const modules = [
                     v-for="module in modules"
                     :key="module.title"
                     :href="module.href"
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-red-200 hover:bg-red-50/50 hover:shadow-md"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-red-200 hover:bg-red-50/50 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:hover:border-red-900 dark:hover:bg-red-950/40"
                 >
                     <h3 class="font-semibold">
                         {{ module.title }}
@@ -98,7 +100,7 @@ const modules = [
                         {{ module.description }}
                     </p>
 
-                    <p class="mt-4 text-sm font-medium">Open module →</p>
+                    <p class="mt-4 text-sm font-medium">Open module ?</p>
                 </Link>
             </div>
         </section>

@@ -56,12 +56,16 @@ function remove(subject: SubjectRow): void {
 <template>
     <Head title="Subjects" />
 
-    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
+    <div
+        class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8 dark:bg-slate-950 dark:text-slate-100"
+    >
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+            <h1
+                class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+            >
                 Subject Management
             </h1>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Manage academic subjects and the terms in which they are
                 offered.
             </p>
@@ -69,13 +73,19 @@ function remove(subject: SubjectRow): void {
 
         <div class="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
             <section
-                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
-                <div class="mb-5 border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-semibold text-slate-900">
+                <div
+                    class="mb-5 border-b border-slate-100 pb-4 dark:border-slate-800"
+                >
+                    <h2
+                        class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                    >
                         {{ editing ? 'Edit subject' : 'Add subject' }}
                     </h2>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-500">
+                    <p
+                        class="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400"
+                    >
                         {{
                             editing
                                 ? `Editing ${editing.name}`
@@ -98,7 +108,10 @@ function remove(subject: SubjectRow): void {
                     @success="editing = null"
                 >
                     <div class="grid gap-2">
-                        <Label for="code" class="font-medium text-slate-700">
+                        <Label
+                            for="code"
+                            class="font-medium text-slate-700 dark:text-slate-300"
+                        >
                             Subject code
                         </Label>
                         <Input
@@ -108,13 +121,16 @@ function remove(subject: SubjectRow): void {
                             required
                             maxlength="30"
                             placeholder="e.g. ENG"
-                            class="border-slate-300 bg-white focus-visible:ring-red-700"
+                            class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.code" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="name" class="font-medium text-slate-700">
+                        <Label
+                            for="name"
+                            class="font-medium text-slate-700 dark:text-slate-300"
+                        >
                             Subject name
                         </Label>
                         <Input
@@ -124,7 +140,7 @@ function remove(subject: SubjectRow): void {
                             required
                             maxlength="100"
                             placeholder="e.g. English"
-                            class="border-slate-300 bg-white focus-visible:ring-red-700"
+                            class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.name" />
                     </div>
@@ -132,7 +148,7 @@ function remove(subject: SubjectRow): void {
                     <div class="grid gap-2">
                         <Label
                             for="offered_term"
-                            class="font-medium text-slate-700"
+                            class="font-medium text-slate-700 dark:text-slate-300"
                         >
                             Offered term
                         </Label>
@@ -140,12 +156,12 @@ function remove(subject: SubjectRow): void {
                         <select
                             id="offered_term"
                             name="offered_term"
-                            class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm !text-black shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+                            class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm !text-black shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20 dark:border-slate-600 dark:bg-slate-900"
                             style="color: #000000; background-color: #ffffff"
                         >
                             <option
                                 value=""
-                                class="bg-white !text-black"
+                                class="bg-white !text-black dark:bg-slate-900"
                                 style="color: #000000"
                             >
                                 All terms (year-round)
@@ -156,7 +172,7 @@ function remove(subject: SubjectRow): void {
                                 :key="term.value"
                                 :value="term.value"
                                 :selected="editing?.offered_term === term.value"
-                                class="bg-white !text-black"
+                                class="bg-white !text-black dark:bg-slate-900"
                                 style="color: #000000"
                             >
                                 {{ term.label }}
@@ -180,7 +196,7 @@ function remove(subject: SubjectRow): void {
                             v-if="editing"
                             type="button"
                             variant="outline"
-                            class="border-slate-300 text-slate-700 hover:bg-slate-100"
+                            class="border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                             @click="editing = null"
                         >
                             Cancel
@@ -190,16 +206,20 @@ function remove(subject: SubjectRow): void {
             </section>
 
             <section
-                class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="mb-5 flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between"
+                    class="mb-5 flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
                 >
                     <div>
-                        <h2 class="text-lg font-semibold text-slate-900">
+                        <h2
+                            class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                        >
                             Subjects
                         </h2>
-                        <p class="mt-1 text-sm text-slate-500">
+                        <p
+                            class="mt-1 text-sm text-slate-500 dark:text-slate-400"
+                        >
                             Academic subjects and their assigned terms.
                         </p>
                     </div>
@@ -210,10 +230,12 @@ function remove(subject: SubjectRow): void {
                     </Badge>
                 </div>
 
-                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <div
+                    class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700"
+                >
                     <table class="w-full text-left text-sm">
                         <thead
-                            class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase"
+                            class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase dark:bg-red-950/40 dark:text-slate-400"
                         >
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Code</th>
@@ -225,13 +247,17 @@ function remove(subject: SubjectRow): void {
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody
+                            class="divide-y divide-slate-100 dark:divide-slate-800"
+                        >
                             <tr v-if="subjects.length === 0">
                                 <td
                                     colspan="4"
-                                    class="px-4 py-10 text-center text-slate-500"
+                                    class="px-4 py-10 text-center text-slate-500 dark:text-slate-400"
                                 >
-                                    <p class="font-medium text-slate-700">
+                                    <p
+                                        class="font-medium text-slate-700 dark:text-slate-300"
+                                    >
                                         No subjects yet
                                     </p>
                                     <p class="mt-1 text-xs">
@@ -243,16 +269,16 @@ function remove(subject: SubjectRow): void {
                             <tr
                                 v-for="subject in subjects"
                                 :key="subject.id"
-                                class="transition hover:bg-red-50/30"
+                                class="transition hover:bg-red-50/30 dark:hover:bg-red-950/30"
                             >
                                 <td
-                                    class="px-4 py-3 font-mono font-medium whitespace-nowrap text-slate-700"
+                                    class="px-4 py-3 font-mono font-medium whitespace-nowrap text-slate-700 dark:text-slate-300"
                                 >
                                     {{ subject.code }}
                                 </td>
 
                                 <td
-                                    class="px-4 py-3 font-medium text-slate-900"
+                                    class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100"
                                 >
                                     {{ subject.name }}
                                 </td>

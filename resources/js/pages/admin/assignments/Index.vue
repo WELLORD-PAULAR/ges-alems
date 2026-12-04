@@ -72,7 +72,7 @@ defineOptions({
 });
 
 const selectClass =
-    'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
+    'h-10 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
 
 const editing = ref<AssignmentRow | null>(null);
 const formKey = ref(0);
@@ -228,12 +228,16 @@ function removeForSection(): void {
 <template>
     <Head title="Assignments" />
 
-    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
+    <div
+        class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8 dark:bg-slate-950 dark:text-slate-100"
+    >
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+            <h1
+                class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100"
+            >
                 Assignment Management
             </h1>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Assign teachers to subjects and sections for each school year
                 and term.
             </p>
@@ -241,9 +245,11 @@ function removeForSection(): void {
 
         <div class="grid gap-6 lg:grid-cols-[24rem_1fr]">
             <section
-                class="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
-                <div class="border-b border-slate-100 pb-4">
+                <div
+                    class="border-b border-slate-100 pb-4 dark:border-slate-800"
+                >
                     <Heading
                         variant="small"
                         :title="editing ? 'Edit assignment' : 'Add assignment'"
@@ -270,7 +276,10 @@ function removeForSection(): void {
                     <InputError :message="errors.assignment" />
 
                     <div class="grid gap-2">
-                        <Label for="teacher_id" class="text-slate-700">
+                        <Label
+                            for="teacher_id"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             Teacher
                         </Label>
                         <select
@@ -293,7 +302,10 @@ function removeForSection(): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="school_year" class="text-slate-700">
+                        <Label
+                            for="school_year"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             School year
                         </Label>
                         <select
@@ -319,7 +331,12 @@ function removeForSection(): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="term" class="text-slate-700"> Term </Label>
+                        <Label
+                            for="term"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
+                            Term
+                        </Label>
                         <select
                             id="term"
                             name="term"
@@ -346,7 +363,10 @@ function removeForSection(): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="section_id" class="text-slate-700">
+                        <Label
+                            for="section_id"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             Section
                         </Label>
                         <select
@@ -365,14 +385,17 @@ function removeForSection(): void {
                                 {{ section.name }} ({{ section.grade_label }})
                             </option>
                         </select>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
                             Only sections of {{ formYear }} are listed.
                         </p>
                         <InputError :message="errors.section_id" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="subject_id" class="text-slate-700">
+                        <Label
+                            for="subject_id"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             Subject
                         </Label>
                         <select
@@ -391,7 +414,7 @@ function removeForSection(): void {
                                 {{ subject.code }} - {{ subject.name }}
                             </option>
                         </select>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
                             Pick a term first to see only the subjects offered
                             in it.
                         </p>
@@ -399,7 +422,7 @@ function removeForSection(): void {
                     </div>
 
                     <div
-                        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4"
+                        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800"
                     >
                         <Button
                             type="submit"
@@ -415,7 +438,7 @@ function removeForSection(): void {
                             v-if="editing"
                             type="button"
                             variant="outline"
-                            class="border-slate-300 text-slate-700 hover:bg-slate-100"
+                            class="border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                             @click="resetForm"
                         >
                             Cancel
@@ -426,9 +449,11 @@ function removeForSection(): void {
 
             <section class="min-w-0 space-y-5">
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <div class="border-b border-slate-100 pb-4">
+                    <div
+                        class="border-b border-slate-100 pb-4 dark:border-slate-800"
+                    >
                         <Heading
                             variant="small"
                             :title="`Assignments for ${filters.school_year}`"
@@ -440,7 +465,7 @@ function removeForSection(): void {
                         <div class="grid gap-1.5">
                             <Label
                                 for="f_year"
-                                class="text-xs font-medium text-slate-600"
+                                class="text-xs font-medium text-slate-600 dark:text-slate-400"
                             >
                                 School year
                             </Label>
@@ -463,7 +488,7 @@ function removeForSection(): void {
                         <div class="grid gap-1.5">
                             <Label
                                 for="f_term"
-                                class="text-xs font-medium text-slate-600"
+                                class="text-xs font-medium text-slate-600 dark:text-slate-400"
                             >
                                 Term
                             </Label>
@@ -491,7 +516,7 @@ function removeForSection(): void {
                         <div class="grid gap-1.5">
                             <Label
                                 for="f_teacher"
-                                class="text-xs font-medium text-slate-600"
+                                class="text-xs font-medium text-slate-600 dark:text-slate-400"
                             >
                                 Teacher
                             </Label>
@@ -519,7 +544,7 @@ function removeForSection(): void {
                         <div class="grid gap-1.5">
                             <Label
                                 for="f_section"
-                                class="text-xs font-medium text-slate-600"
+                                class="text-xs font-medium text-slate-600 dark:text-slate-400"
                             >
                                 Section
                             </Label>
@@ -549,7 +574,7 @@ function removeForSection(): void {
                         <div class="grid gap-1.5">
                             <Label
                                 for="f_subject"
-                                class="text-xs font-medium text-slate-600"
+                                class="text-xs font-medium text-slate-600 dark:text-slate-400"
                             >
                                 Subject
                             </Label>
@@ -578,7 +603,7 @@ function removeForSection(): void {
                             <Button
                                 type="button"
                                 variant="outline"
-                                class="w-full border-slate-300 text-slate-700 hover:bg-slate-100 sm:w-auto"
+                                class="w-full border-slate-300 text-slate-700 hover:bg-slate-100 sm:w-auto dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                                 @click="clearFilters"
                             >
                                 Reset filters
@@ -589,13 +614,17 @@ function removeForSection(): void {
 
                 <div
                     v-if="teacherTotal !== null || sectionTotal !== null"
-                    class="rounded-xl border border-red-100 bg-white p-4 shadow-sm"
+                    class="rounded-xl border border-red-100 bg-white p-4 shadow-sm dark:bg-slate-900"
                 >
                     <div class="mb-3">
-                        <h3 class="text-sm font-semibold text-slate-900">
+                        <h3
+                            class="text-sm font-semibold text-slate-900 dark:text-slate-100"
+                        >
                             Bulk assignment actions
                         </h3>
-                        <p class="mt-1 text-xs text-slate-500">
+                        <p
+                            class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                        >
                             These actions permanently delete multiple
                             assignments.
                         </p>
@@ -631,32 +660,36 @@ function removeForSection(): void {
                 </div>
 
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
                     <div class="mb-4 flex items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-base font-semibold text-slate-900">
+                            <h3
+                                class="text-base font-semibold text-slate-900 dark:text-slate-100"
+                            >
                                 Assignment records
                             </h3>
-                            <p class="mt-1 text-xs text-slate-500">
+                            <p
+                                class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                            >
                                 Showing assignments matching the selected
                                 filters.
                             </p>
                         </div>
                         <Badge
                             variant="secondary"
-                            class="border border-red-100 bg-red-50 text-red-800"
+                            class="border border-red-100 bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300"
                         >
                             {{ assignments.length }} records
                         </Badge>
                     </div>
 
                     <div
-                        class="overflow-x-auto rounded-lg border border-slate-200"
+                        class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700"
                     >
                         <table class="w-full text-sm">
                             <thead
-                                class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
+                                class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase dark:bg-red-950/40 dark:text-slate-400"
                             >
                                 <tr>
                                     <th class="px-4 py-3 font-semibold">
@@ -679,13 +712,17 @@ function removeForSection(): void {
                                 </tr>
                             </thead>
 
-                            <tbody class="divide-y divide-slate-100">
+                            <tbody
+                                class="divide-y divide-slate-100 dark:divide-slate-800"
+                            >
                                 <tr v-if="assignments.length === 0">
                                     <td
                                         colspan="5"
-                                        class="px-4 py-10 text-center text-slate-500"
+                                        class="px-4 py-10 text-center text-slate-500 dark:text-slate-400"
                                     >
-                                        <div class="font-medium text-slate-700">
+                                        <div
+                                            class="font-medium text-slate-700 dark:text-slate-300"
+                                        >
                                             No assignments found
                                         </div>
                                         <p class="mt-1 text-xs">
@@ -697,36 +734,42 @@ function removeForSection(): void {
                                 <tr
                                     v-for="row in assignments"
                                     :key="row.id"
-                                    class="transition-colors hover:bg-red-50/30"
+                                    class="transition-colors hover:bg-red-50/30 dark:hover:bg-red-950/30"
                                 >
                                     <td class="px-4 py-3 whitespace-nowrap">
                                         <Badge
                                             variant="secondary"
-                                            class="bg-red-50 text-red-800"
+                                            class="bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300"
                                         >
                                             {{ row.term_label }}
                                         </Badge>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <div class="font-medium text-slate-900">
+                                        <div
+                                            class="font-medium text-slate-900 dark:text-slate-100"
+                                        >
                                             {{ row.section_name }}
                                         </div>
-                                        <span class="text-xs text-slate-500">
+                                        <span
+                                            class="text-xs text-slate-500 dark:text-slate-400"
+                                        >
                                             {{ row.grade_label }}
                                         </span>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <div class="font-medium text-slate-900">
+                                        <div
+                                            class="font-medium text-slate-900 dark:text-slate-100"
+                                        >
                                             {{ row.subject_name }}
                                         </div>
                                         <span
-                                            class="font-mono text-xs text-slate-500"
+                                            class="font-mono text-xs text-slate-500 dark:text-slate-400"
                                         >
                                             {{ row.subject_code }}
                                         </span>
                                     </td>
                                     <td
-                                        class="px-4 py-3 whitespace-nowrap text-slate-700"
+                                        class="px-4 py-3 whitespace-nowrap text-slate-700 dark:text-slate-300"
                                     >
                                         {{ row.teacher_name }}
                                     </td>

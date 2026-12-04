@@ -51,7 +51,7 @@ defineOptions({
             </div>
 
             <div
-                class="rounded-2xl border border-border bg-white p-8 shadow-sm"
+                class="rounded-2xl border border-border bg-white p-8 shadow-sm dark:bg-slate-900"
             >
                 <h2 class="mb-6 text-xl font-semibold">
                     What can you do here?
