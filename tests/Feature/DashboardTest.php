@@ -75,17 +75,18 @@ test('admin dashboard counts current school year enrollments by status', functio
 
     $admin = User::factory()->admin()->create();
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/Dashboard')
-            ->where('schoolYear', $schoolYear)
-            ->where('counts.total', 9)
-            ->where('counts.pending', 3)
-            ->where('counts.verified', 1)
-            ->where('counts.rejected', 1)
-        );
+        ->assertViewIs('admin.dashboard');
+
+    $counts = $response->viewData('counts');
+
+    expect($response->viewData('schoolYear'))->toBe($schoolYear)
+        ->and($counts['total'])->toBe(9)
+        ->and($counts['pending'])->toBe(3)
+        ->and($counts['verified'])->toBe(1)
+        ->and($counts['rejected'])->toBe(1);
 });
 
 test('teacher dashboard only shows students from assigned current year sections grouped and sorted by grade', function () {
