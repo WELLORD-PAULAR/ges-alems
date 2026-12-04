@@ -5,7 +5,6 @@ use App\Models\Enrollment;
 use App\Models\Section;
 use App\Models\TeacherAssignment;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
@@ -70,23 +69,28 @@ test('sections of the current year are listed from kindergarten up, then by name
     Section::factory()->forGrade(GradeLevel::Kindergarten)->create(['name' => 'Kinder']);
     Section::factory()->forSchoolYear('2020-2021')->create(['name' => 'Old']);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sections.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/sections/Index')
-            ->where('filter', $this->year)
-            ->where('sections', fn ($sections) => collect($sections)->pluck('name')->all() === ['Kinder', 'Alpha', 'Zeta']));
+        ->assertViewIs('admin.sections.index');
+
+    $names = collect($response->viewData('sections'))->pluck('name')->all();
+
+    expect($response->viewData('filter'))->toBe($this->year)
+        ->and($names)->toBe(['Kinder', 'Alpha', 'Zeta']);
 });
 
 test('every school year can be listed, newest first', function () {
     Section::factory()->forSchoolYear('2020-2021')->forGrade(GradeLevel::Grade1)->create(['name' => 'Old']);
     Section::factory()->forGrade(GradeLevel::Grade1)->create(['name' => 'New']);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sections.index', ['school_year' => 'all']))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('sections', fn ($sections) => collect($sections)->pluck('name')->all() === ['New', 'Old']));
+        ->assertOk();
+
+    $names = collect($response->viewData('sections'))->pluck('name')->all();
+
+    expect($names)->toBe(['New', 'Old']);
 });
 
 test('each section shows how many students and assignments use it', function () {
@@ -94,11 +98,14 @@ test('each section shows how many students and assignments use it', function () 
     Enrollment::factory()->count(2)->create(['section_id' => $section->id]);
     TeacherAssignment::factory()->create(['section_id' => $section->id]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('admin.sections.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('sections.0.enrollments_count', 2)
-            ->where('sections.0.assignments_count', 1));
+        ->assertOk();
+
+    $sections = $response->viewData('sections');
+
+    expect($sections[0]['enrollments_count'])->toBe(2)
+        ->and($sections[0]['assignments_count'])->toBe(1);
 });
 
 /*

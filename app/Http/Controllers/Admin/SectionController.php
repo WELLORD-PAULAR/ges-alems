@@ -6,17 +6,16 @@ use App\Enums\GradeLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SectionRequest;
 use App\Models\Section;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class SectionController extends Controller
 {
     private const ALL_YEARS = 'all';
 
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $filter = $request->query('school_year');
         $filter = is_string($filter) && $filter !== '' ? $filter : (string) config('school.current_school_year');
@@ -42,7 +41,7 @@ class SectionController extends Controller
             ])
             ->values();
 
-        return Inertia::render('admin/sections/Index', [
+        return view('admin.sections.index', [
             'sections' => $sections,
             'grades' => GradeLevel::options(),
             'schoolYears' => config('school.school_years'),
@@ -55,7 +54,7 @@ class SectionController extends Controller
     {
         Section::create($request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Section created.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Section created.')]);
 
         return to_route('admin.sections.index', ['school_year' => $request->validated('school_year')]);
     }
@@ -82,7 +81,7 @@ class SectionController extends Controller
 
         $section->update($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Section updated.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Section updated.')]);
 
         return to_route('admin.sections.index', ['school_year' => $section->school_year]);
     }
@@ -92,7 +91,7 @@ class SectionController extends Controller
         // The database would quietly un-section the students (null on delete)
         // and delete the teacher assignments (cascade). Refuse instead.
         if ($section->enrollments()->exists() || $section->teacherAssignments()->exists()) {
-            Inertia::flash('toast', [
+            session()->flash('toast', [
                 'type' => 'error',
                 'message' => __(':name still has students or teacher assignments and cannot be deleted.', [
                     'name' => $section->name,
@@ -104,7 +103,7 @@ class SectionController extends Controller
 
         $section->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Section deleted.')]);
+        session()->flash('toast', ['type' => 'success', 'message' => __('Section deleted.')]);
 
         return to_route('admin.sections.index', ['school_year' => $section->school_year]);
     }
