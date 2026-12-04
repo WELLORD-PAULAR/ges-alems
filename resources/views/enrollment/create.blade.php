@@ -193,3 +193,25 @@
     </div>
 </form>
 @endsection
+
+@push('scripts')
+<script>
+    // "None" is mutually exclusive with the real choices in each checkbox group.
+    document.addEventListener('change', function (event) {
+        const target = event.target;
+
+        if (!(target instanceof HTMLInputElement) || target.type !== 'checkbox' || !target.checked) {
+            return;
+        }
+
+        const group = document.querySelectorAll('input[name="' + target.name + '"]');
+        const selectedNone = target.value === 'NONE';
+
+        group.forEach(function (checkbox) {
+            if (checkbox !== target && (selectedNone || checkbox.value === 'NONE')) {
+                checkbox.checked = false;
+            }
+        });
+    });
+</script>
+@endpush
