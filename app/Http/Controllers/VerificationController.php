@@ -18,6 +18,7 @@ use App\Services\EnrollmentUpdater;
 use App\Support\EnrollmentOptions;
 use BackedEnum;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -49,7 +50,7 @@ class VerificationController extends Controller
      * sorted by any column. The tab counts follow the other filters, so they
      * always add up to what the filters would show with no tab chosen.
      */
-    public function index(Request $request, EnrollmentAccess $enrollmentAccess): Response
+    public function index(Request $request, EnrollmentAccess $enrollmentAccess): View
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
@@ -138,7 +139,7 @@ class VerificationController extends Controller
             VerificationStatus::cases(),
         );
 
-        return Inertia::render('verification/Index', [
+        return view('verification.index', [
             'enrollments' => $rows,
             'pagination' => [
                 'page' => $paginator->currentPage(),
