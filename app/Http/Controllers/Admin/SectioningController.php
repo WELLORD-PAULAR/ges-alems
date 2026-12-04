@@ -97,19 +97,19 @@ class SectioningController extends Controller
 
     public function review(Request $request, Enrollment $enrollment, EnrollmentUpdater $updater): RedirectResponse
     {
+        $allowed = implode(',', array_map(fn (VerificationStatus $case): string => $case->value, VerificationStatus::cases()));
+
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:VERIFIED,REJECTED'],
+            'status' => ['required', 'string', 'in:'.$allowed],
         ]);
 
         $user = $request->user();
         abort_unless($user instanceof User, 403);
 
+        $status = VerificationStatus::from($validated['status']);
+
         try {
-            $updater->changeStatus(
-                $enrollment,
-                VerificationStatus::from($validated['status']),
-                $user,
-            );
+            $result = $updater->changeStatus($enrollment, $status, $user);
         } catch (StatusChangeNotAllowed $exception) {
             session()->flash('toast', [
                 'type' => 'error',
@@ -119,11 +119,18 @@ class SectioningController extends Controller
             return back();
         }
 
+        if (! $result['status_changed']) {
+            session()->flash('toast', [
+                'type' => 'success',
+                'message' => __('No changes made. Student is already :status.', ['status' => $status->label()]),
+            ]);
+
+            return back();
+        }
+
         session()->flash('toast', [
             'type' => 'success',
-            'message' => $validated['status'] === 'VERIFIED'
-                ? __('Enrollment verified.')
-                : __('Enrollment rejected.'),
+            'message' => __('Status updated to :status.', ['status' => $status->label()]),
         ]);
 
         return back();

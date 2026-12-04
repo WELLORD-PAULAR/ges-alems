@@ -6,7 +6,7 @@
 <section class="flex min-h-[65vh] items-center">
     <div class="grid w-full items-center gap-12 lg:grid-cols-2">
         <div class="space-y-6">
-            <span class="inline-flex rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">GEMS-ALEMS</span>
+            <span class="inline-flex rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">GEMS-AMES</span>
 
             <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
                 Welcome to the
