@@ -25,7 +25,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * The enrollment verification screens for teachers and admins: a filtered list
@@ -174,7 +173,7 @@ class VerificationController extends Controller
         Enrollment $enrollment,
         EnrollmentMedicalDataAudit $medicalDataAudit,
         EnrollmentAccess $enrollmentAccess,
-    ): Response {
+    ): View {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
         abort_unless($enrollmentAccess->canView($user, $enrollment), 403);
@@ -206,7 +205,7 @@ class VerificationController extends Controller
 
         $medicalDataAudit->recordView($user, $enrollment, 'verification.edit');
 
-        return Inertia::render('verification/Edit', [
+        return view('verification.edit', [
             'enrollment' => [
                 'id' => $enrollment->id,
                 'student_name' => $enrollment->student->fullName(),

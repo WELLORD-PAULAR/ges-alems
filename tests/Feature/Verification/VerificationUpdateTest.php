@@ -10,7 +10,6 @@ use App\Models\EnrollmentParent;
 use App\Models\EnrollmentSpecialNeed;
 use App\Models\MotherTongue;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 require_once __DIR__.'/Helpers.php';
 
@@ -32,34 +31,37 @@ test('the edit page carries every group, and an admin can change the status', fu
     EnrollmentMedical::factory()->create(['enrollment_id' => $enrollment->id, 'medical_conditions' => ['ASTHMA']]);
     EnrollmentSpecialNeed::factory()->create(['enrollment_id' => $enrollment->id, 'diagnosis' => ['ADHD']]);
 
-    $this->actingAs($this->admin)
+    $response = $this->actingAs($this->admin)
         ->get(route('verification.edit', $enrollment))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('verification/Edit')
-            ->where('canChangeStatus', true)
-            ->where('enrollment.values.student.last_name', $enrollment->student->last_name)
-            ->where('enrollment.values.enrollment.grade_level', $enrollment->grade_level->value)
-            ->where('enrollment.values.address.current_street_name', 'Main Street')
-            ->where('enrollment.values.parents.father_last_name', 'Cruz')
-            ->where('enrollment.values.medical.medical_conditions', ['ASTHMA'])
-            ->where('enrollment.values.special_needs.diagnosis', ['ADHD'])
-            // The current status first, then the ones it may move to.
-            ->where('statusOptions', fn ($options) => collect($options)->pluck('value')->all() === [
-                'PROCESSING', 'VERIFIED', 'REJECTED', 'WITHDRAWN', 'TRANSFERRED_IN', 'DROPPED',
-            ]));
+        ->assertViewIs('verification.edit');
+
+    $page = $response->viewData('enrollment');
+    $values = $page['values'];
+
+    expect($response->viewData('canChangeStatus'))->toBeTrue()
+        ->and($values['student']['last_name'])->toBe($enrollment->student->last_name)
+        ->and($values['enrollment']['grade_level'])->toBe($enrollment->grade_level->value)
+        ->and($values['address']['current_street_name'])->toBe('Main Street')
+        ->and($values['parents']['father_last_name'])->toBe('Cruz')
+        ->and($values['medical']['medical_conditions'])->toBe(['ASTHMA'])
+        ->and($values['special_needs']['diagnosis'])->toBe(['ADHD'])
+        // The current status first, then the ones it may move to.
+        ->and(collect($response->viewData('statusOptions'))->pluck('value')->all())->toBe([
+            'PROCESSING', 'VERIFIED', 'REJECTED', 'WITHDRAWN', 'TRANSFERRED_IN', 'DROPPED',
+        ]);
 });
 
 test('a teacher sees the page but is not offered any status choices', function () {
     $enrollment = Enrollment::factory()->create();
     assignTeacherToEnrollment($this->teacher, $enrollment);
 
-    $this->actingAs($this->teacher)
+    $response = $this->actingAs($this->teacher)
         ->get(route('verification.edit', $enrollment))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('canChangeStatus', false)
-            ->where('statusOptions', []));
+        ->assertOk();
+
+    expect($response->viewData('canChangeStatus'))->toBeFalse()
+        ->and($response->viewData('statusOptions'))->toBe([]);
 });
 
 test('opening an enrollment edit logs access to medical and special-needs data', function () {
@@ -95,13 +97,15 @@ test('a teacher cannot view or update an enrollment outside assigned sections', 
 test('groups with no record yet still open with empty values', function () {
     $enrollment = Enrollment::factory()->create();
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.edit', $enrollment))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('enrollment.values.address.current_street_name', null)
-            ->where('enrollment.values.medical.medical_conditions', [])
-            ->where('enrollment.values.medical.exposed_to_covid', false)
-            ->where('enrollment.values.special_needs.pwd_id_number', null));
+    $response = $this->actingAs($this->admin)
+        ->get(route('verification.edit', $enrollment));
+
+    $values = $response->viewData('enrollment')['values'];
+
+    expect($values['address']['current_street_name'])->toBeNull()
+        ->and($values['medical']['medical_conditions'])->toBe([])
+        ->and($values['medical']['exposed_to_covid'])->toBeFalse()
+        ->and($values['special_needs']['pwd_id_number'])->toBeNull();
 });
 
 test('a value an old record already holds is offered as a choice instead of being lost', function () {
@@ -111,11 +115,13 @@ test('a value an old record already holds is offered as a choice instead of bein
         'chronic_conditions' => ['TUBERCOLOSIS', 'SOMETHING THE OLD FORM ALLOWED'],
     ]);
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.edit', $enrollment))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('choices.chronic_conditions', fn ($choices) => collect($choices)->pluck('value')->contains('SOMETHING THE OLD FORM ALLOWED')
-                && collect($choices)->pluck('label', 'value')->get('TUBERCOLOSIS') === 'Tuberculosis'));
+    $response = $this->actingAs($this->admin)
+        ->get(route('verification.edit', $enrollment));
+
+    $choices = collect($response->viewData('choices')['chronic_conditions']);
+
+    expect($choices->pluck('value')->contains('SOMETHING THE OLD FORM ALLOWED'))->toBeTrue()
+        ->and($choices->pluck('label', 'value')->get('TUBERCOLOSIS'))->toBe('Tuberculosis');
 });
 
 /*

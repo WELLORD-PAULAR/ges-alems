@@ -5,7 +5,6 @@ use App\Enums\VerificationStatus;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 require_once __DIR__.'/Helpers.php';
 
@@ -352,13 +351,15 @@ test('the recent changes on the edit page read clearly, newest first, and stop a
 
     assignTeacherToEnrollment($this->teacher, $enrollment);
 
-    $this->actingAs($this->teacher)
-        ->get(route('verification.edit', $enrollment))
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('history', 10)
-            ->where('history.0.summary', 'Status changed from Processing to Dropped. Section 3-Peace was cleared.')
-            ->where('history.0.who', $this->admin->name)
-            ->where('history.1.summary', 'Status changed from Processing to Verified.'));
+    $response = $this->actingAs($this->teacher)
+        ->get(route('verification.edit', $enrollment));
+
+    $history = $response->viewData('history');
+
+    expect(count($history))->toBe(10)
+        ->and($history[0]['summary'])->toBe('Status changed from Processing to Dropped. Section 3-Peace was cleared.')
+        ->and($history[0]['who'])->toBe($this->admin->name)
+        ->and($history[1]['summary'])->toBe('Status changed from Processing to Verified.');
 });
 
 test('the history shows a cleared section in plain words', function () {
@@ -370,10 +371,10 @@ test('the history shows a cleared section in plain words', function () {
         'new_value' => null,
     ]);
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.edit', $enrollment))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('history.0.summary', 'Section 3-Peace was cleared because the grade level or school year changed.'));
+    $response = $this->actingAs($this->admin)
+        ->get(route('verification.edit', $enrollment));
+
+    expect($response->viewData('history')[0]['summary'])->toBe('Section 3-Peace was cleared because the grade level or school year changed.');
 });
 
 test('a log entry outlives the account and the enrollment it refers to', function () {
@@ -402,9 +403,10 @@ test('the history still names the person after their account is deleted', functi
     $this->actingAs($actor)->put(route('verification.update', $enrollment), statusPayload($enrollment, 'VERIFIED'));
     $actor->delete();
 
-    $this->actingAs($this->admin)
-        ->get(route('verification.edit', $enrollment))
-        ->assertInertia(fn (Assert $page) => $page->where('history.0.who', 'Registrar Rosa'));
+    $response = $this->actingAs($this->admin)
+        ->get(route('verification.edit', $enrollment));
+
+    expect($response->viewData('history')[0]['who'])->toBe('Registrar Rosa');
 });
 
 test('an audit log entry is written once and has no update time', function () {
