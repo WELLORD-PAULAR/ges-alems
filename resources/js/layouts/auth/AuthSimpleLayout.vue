@@ -11,7 +11,7 @@ defineProps<{
 
 <template>
     <div
-        class="flex min-h-svh w-full flex-col items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 sm:px-6"
+        class="flex min-h-svh w-full flex-col items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 sm:px-6 dark:bg-slate-950 dark:text-slate-100"
     >
         <div class="flex w-full max-w-md flex-col gap-7">
             <!-- Branding -->
@@ -29,12 +29,12 @@ defineProps<{
 
                 <div class="space-y-2 text-center">
                     <h1
-                        class="text-2xl font-bold tracking-tight text-slate-900"
+                        class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
                     >
                         {{ title }}
                     </h1>
 
-                    <p class="text-sm text-slate-500">
+                    <p class="text-sm text-slate-500 dark:text-slate-400">
                         {{ description }}
                     </p>
                 </div>
@@ -44,7 +44,7 @@ defineProps<{
             <slot />
 
             <!-- Footer -->
-            <p class="text-center text-xs text-slate-400">
+            <p class="text-center text-xs text-slate-400 dark:text-slate-500">
                 GEMS-ALEMS · Account Authentication
             </p>
         </div>

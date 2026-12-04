@@ -23,19 +23,21 @@ defineProps<{
             class="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4 py-12"
         >
             <section
-                class="w-full rounded-xl border border-slate-200 bg-slate-100 p-8 text-center shadow-sm sm:p-12"
+                class="w-full rounded-xl border border-slate-200 bg-slate-100 p-8 text-center shadow-sm sm:p-12 dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-700"
+                    class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-400"
                 >
                     <Check class="h-8 w-8" aria-hidden="true" />
                 </div>
 
-                <h1 class="mb-4 text-2xl font-bold text-red-700 sm:text-3xl">
+                <h1
+                    class="mb-4 text-2xl font-bold text-red-700 sm:text-3xl dark:text-red-400"
+                >
                     Enrollment Submitted Successfully!
                 </h1>
 
-                <p class="mb-4 text-slate-900">
+                <p class="mb-4 text-slate-900 dark:text-slate-100">
                     Thank you for submitting your enrollment application. Your
                     information has been received and is now awaiting
                     verification by the school.
@@ -43,7 +45,7 @@ defineProps<{
 
                 <dl
                     v-if="submission"
-                    class="mx-auto mb-6 max-w-md rounded-lg border border-slate-200 bg-white p-4 text-left text-sm text-slate-900"
+                    class="mx-auto mb-6 max-w-md rounded-lg border border-slate-200 bg-white p-4 text-left text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     data-test="submission-summary"
                 >
                     <div class="flex justify-between gap-4 py-1">
@@ -74,11 +76,17 @@ defineProps<{
                     </div>
                 </dl>
 
-                <p v-if="submission" class="mb-8 text-sm text-slate-700">
+                <p
+                    v-if="submission"
+                    class="mb-8 text-sm text-slate-700 dark:text-slate-300"
+                >
                     Please write down or screenshot your reference number. This
                     summary is shown only once.
                 </p>
-                <p v-else class="mb-8 text-sm text-slate-700">
+                <p
+                    v-else
+                    class="mb-8 text-sm text-slate-700 dark:text-slate-300"
+                >
                     Please keep your enrollment information available in case
                     the school needs to verify any details.
                 </p>

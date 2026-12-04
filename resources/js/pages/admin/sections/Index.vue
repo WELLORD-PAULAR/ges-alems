@@ -45,7 +45,7 @@ defineOptions({
 });
 
 const selectClass =
-    'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
+    'h-10 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
 
 const editing = ref<SectionRow | null>(null);
 const formKey = ref(0);
@@ -84,21 +84,27 @@ function remove(section: SectionRow): void {
 <template>
     <Head title="Sections" />
 
-    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
+    <div
+        class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8 dark:bg-slate-950 dark:text-slate-100"
+    >
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+            <h1
+                class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100"
+            >
                 Section Management
             </h1>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Create and manage grade-level sections for each school year.
             </p>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[22rem_1fr]">
             <section
-                class="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
-                <div class="border-b border-slate-100 pb-4">
+                <div
+                    class="border-b border-slate-100 pb-4 dark:border-slate-800"
+                >
                     <Heading
                         variant="small"
                         :title="editing ? 'Edit section' : 'Add section'"
@@ -123,7 +129,10 @@ function remove(section: SectionRow): void {
                     @success="resetForm"
                 >
                     <div class="grid gap-2">
-                        <Label for="name" class="text-slate-700">
+                        <Label
+                            for="name"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             Section name
                         </Label>
                         <Input
@@ -133,13 +142,16 @@ function remove(section: SectionRow): void {
                             required
                             maxlength="50"
                             placeholder="e.g. 3-Peace"
-                            class="border-slate-300 bg-white focus-visible:border-red-700 focus-visible:ring-red-700/20"
+                            class="border-slate-300 bg-white focus-visible:border-red-700 focus-visible:ring-red-700/20 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.name" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="grade_level" class="text-slate-700">
+                        <Label
+                            for="grade_level"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             Grade level
                         </Label>
                         <select
@@ -161,7 +173,10 @@ function remove(section: SectionRow): void {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="school_year" class="text-slate-700">
+                        <Label
+                            for="school_year"
+                            class="text-slate-700 dark:text-slate-300"
+                        >
                             School year
                         </Label>
                         <select
@@ -187,7 +202,7 @@ function remove(section: SectionRow): void {
 
                         <p
                             v-if="editing && inUse(editing)"
-                            class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800"
+                            class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
                         >
                             The grade level and school year are locked while
                             students or assignments use this section. You can
@@ -196,7 +211,7 @@ function remove(section: SectionRow): void {
                     </div>
 
                     <div
-                        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4"
+                        class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800"
                     >
                         <Button
                             type="submit"
@@ -210,7 +225,7 @@ function remove(section: SectionRow): void {
                             v-if="editing"
                             type="button"
                             variant="outline"
-                            class="border-slate-300 text-slate-700 hover:bg-slate-100"
+                            class="border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                             @click="resetForm"
                         >
                             Cancel
@@ -220,10 +235,10 @@ function remove(section: SectionRow): void {
             </section>
 
             <section
-                class="min-w-0 space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="min-w-0 space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 pb-4"
+                    class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800"
                 >
                     <div>
                         <div class="flex items-center gap-2">
@@ -234,7 +249,7 @@ function remove(section: SectionRow): void {
                             />
                             <Badge
                                 variant="secondary"
-                                class="border border-red-100 bg-red-50 text-red-800"
+                                class="border border-red-100 bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300"
                             >
                                 {{ sections.length }} total
                             </Badge>
@@ -244,7 +259,7 @@ function remove(section: SectionRow): void {
                     <div class="grid min-w-40 gap-1.5">
                         <Label
                             for="filter"
-                            class="text-xs font-medium text-slate-600"
+                            class="text-xs font-medium text-slate-600 dark:text-slate-400"
                         >
                             Filter by school year
                         </Label>
@@ -266,10 +281,12 @@ function remove(section: SectionRow): void {
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <div
+                    class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700"
+                >
                     <table class="w-full text-sm">
                         <thead
-                            class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase"
+                            class="bg-red-50/70 text-left text-xs tracking-wide text-slate-600 uppercase dark:bg-red-950/40 dark:text-slate-400"
                         >
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Grade</th>
@@ -284,13 +301,17 @@ function remove(section: SectionRow): void {
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody
+                            class="divide-y divide-slate-100 dark:divide-slate-800"
+                        >
                             <tr v-if="sections.length === 0">
                                 <td
                                     colspan="5"
-                                    class="px-4 py-10 text-center text-slate-500"
+                                    class="px-4 py-10 text-center text-slate-500 dark:text-slate-400"
                                 >
-                                    <div class="font-medium text-slate-700">
+                                    <div
+                                        class="font-medium text-slate-700 dark:text-slate-300"
+                                    >
                                         No sections found
                                     </div>
                                     <p class="mt-1 text-xs">
@@ -302,20 +323,20 @@ function remove(section: SectionRow): void {
                             <tr
                                 v-for="section in sections"
                                 :key="section.id"
-                                class="transition-colors hover:bg-red-50/30"
+                                class="transition-colors hover:bg-red-50/30 dark:hover:bg-red-950/30"
                             >
                                 <td
-                                    class="px-4 py-3 font-medium whitespace-nowrap text-slate-700"
+                                    class="px-4 py-3 font-medium whitespace-nowrap text-slate-700 dark:text-slate-300"
                                 >
                                     {{ section.grade_label }}
                                 </td>
                                 <td
-                                    class="px-4 py-3 font-semibold whitespace-nowrap text-slate-900"
+                                    class="px-4 py-3 font-semibold whitespace-nowrap text-slate-900 dark:text-slate-100"
                                 >
                                     {{ section.name }}
                                 </td>
                                 <td
-                                    class="px-4 py-3 whitespace-nowrap text-slate-600"
+                                    class="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-400"
                                 >
                                     {{ section.school_year }}
                                 </td>
@@ -323,7 +344,7 @@ function remove(section: SectionRow): void {
                                     <div class="flex flex-wrap gap-1.5">
                                         <Badge
                                             variant="secondary"
-                                            class="bg-slate-100 text-slate-700"
+                                            class="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300"
                                         >
                                             {{ section.enrollments_count }}
                                             students
@@ -331,7 +352,7 @@ function remove(section: SectionRow): void {
                                         <Badge
                                             v-if="section.assignments_count > 0"
                                             variant="outline"
-                                            class="border-red-200 bg-red-50 text-red-800"
+                                            class="border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
                                         >
                                             {{ section.assignments_count }}
                                             assignments

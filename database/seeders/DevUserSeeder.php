@@ -37,7 +37,7 @@ class DevUserSeeder extends Seeder
             );
         }
 
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             [
                 'email' => 'admin@gems-ames.test',
             ],
@@ -46,11 +46,15 @@ class DevUserSeeder extends Seeder
                 'password' => Hash::make($adminPassword),
                 'role' => Role::Admin,
                 'is_active' => true,
-                'email_verified_at' => now(),
             ]
         );
 
-        User::updateOrCreate(
+        // `email_verified_at` is intentionally not mass-assignable, so it must
+        // be set explicitly or the account is stuck behind the verified
+        // middleware (and mail is only logged locally).
+        $admin->forceFill(['email_verified_at' => now()])->save();
+
+        $teacher = User::updateOrCreate(
             [
                 'email' => 'teacher@gems-ames.test',
             ],
@@ -59,8 +63,9 @@ class DevUserSeeder extends Seeder
                 'password' => Hash::make($teacherPassword),
                 'role' => Role::Teacher,
                 'is_active' => true,
-                'email_verified_at' => now(),
             ]
         );
+
+        $teacher->forceFill(['email_verified_at' => now()])->save();
     }
 }

@@ -72,25 +72,35 @@ function remove(teacher: TeacherRow): void {
 <template>
     <Head title="Teachers" />
 
-    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
+    <div
+        class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8 dark:bg-slate-950 dark:text-slate-100"
+    >
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+            <h1
+                class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
+            >
                 Teacher Management
             </h1>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Manage teacher information and their staff login accounts.
             </p>
         </div>
 
         <div class="grid items-start gap-6 lg:grid-cols-[24rem_1fr]">
             <section
-                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
-                <div class="mb-5 border-b border-slate-100 pb-4">
-                    <h2 class="text-lg font-semibold text-slate-900">
+                <div
+                    class="mb-5 border-b border-slate-100 pb-4 dark:border-slate-800"
+                >
+                    <h2
+                        class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                    >
                         {{ editing ? 'Edit teacher' : 'Add teacher' }}
                     </h2>
-                    <p class="mt-1 text-sm leading-relaxed text-slate-500">
+                    <p
+                        class="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400"
+                    >
                         {{
                             editing
                                 ? `Editing ${editing.full_name}`
@@ -114,7 +124,7 @@ function remove(teacher: TeacherRow): void {
                     <div class="grid gap-2">
                         <Label
                             for="first_name"
-                            class="font-medium text-slate-700"
+                            class="font-medium text-slate-700 dark:text-slate-300"
                         >
                             First name
                         </Label>
@@ -124,7 +134,7 @@ function remove(teacher: TeacherRow): void {
                             :default-value="editing?.first_name ?? ''"
                             required
                             maxlength="50"
-                            class="border-slate-300 bg-white focus-visible:ring-red-700"
+                            class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.first_name" />
                     </div>
@@ -132,7 +142,7 @@ function remove(teacher: TeacherRow): void {
                     <div class="grid gap-2">
                         <Label
                             for="middle_name"
-                            class="font-medium text-slate-700"
+                            class="font-medium text-slate-700 dark:text-slate-300"
                         >
                             Middle name
                         </Label>
@@ -141,7 +151,7 @@ function remove(teacher: TeacherRow): void {
                             name="middle_name"
                             :default-value="editing?.middle_name ?? ''"
                             maxlength="50"
-                            class="border-slate-300 bg-white focus-visible:ring-red-700"
+                            class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.middle_name" />
                     </div>
@@ -149,7 +159,7 @@ function remove(teacher: TeacherRow): void {
                     <div class="grid gap-2">
                         <Label
                             for="last_name"
-                            class="font-medium text-slate-700"
+                            class="font-medium text-slate-700 dark:text-slate-300"
                         >
                             Last name
                         </Label>
@@ -159,7 +169,7 @@ function remove(teacher: TeacherRow): void {
                             :default-value="editing?.last_name ?? ''"
                             required
                             maxlength="50"
-                            class="border-slate-300 bg-white focus-visible:ring-red-700"
+                            class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.last_name" />
                     </div>
@@ -167,7 +177,7 @@ function remove(teacher: TeacherRow): void {
                     <div class="grid gap-2">
                         <Label
                             for="employee_no"
-                            class="font-medium text-slate-700"
+                            class="font-medium text-slate-700 dark:text-slate-300"
                         >
                             Employee number
                         </Label>
@@ -177,43 +187,47 @@ function remove(teacher: TeacherRow): void {
                             :default-value="editing?.employee_no ?? ''"
                             maxlength="30"
                             placeholder="Optional, must be unique"
-                            class="border-slate-300 bg-white focus-visible:ring-red-700"
+                            class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                         />
                         <InputError :message="errors.employee_no" />
                     </div>
 
                     <div
                         v-if="editing"
-                        class="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                        class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950"
                     >
                         <p
-                            class="text-xs font-medium tracking-wide text-slate-500 uppercase"
+                            class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400"
                         >
                             Linked login account
                         </p>
-                        <p class="mt-1 text-sm font-medium text-slate-800">
+                        <p
+                            class="mt-1 text-sm font-medium text-slate-800 dark:text-slate-200"
+                        >
                             {{ editing.email }}
                         </p>
-                        <p class="mt-1 text-xs text-slate-500">
+                        <p
+                            class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                        >
                             The linked login account cannot be changed here.
                         </p>
                     </div>
 
                     <fieldset
                         v-else
-                        class="space-y-4 rounded-lg border border-slate-200 p-4"
+                        class="space-y-4 rounded-lg border border-slate-200 p-4 dark:border-slate-700"
                     >
                         <legend
-                            class="px-2 text-sm font-semibold text-slate-800"
+                            class="px-2 text-sm font-semibold text-slate-800 dark:text-slate-200"
                         >
                             Login account
                         </legend>
 
                         <label
-                            class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-red-200 hover:bg-red-50/40"
+                            class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-red-200 hover:bg-red-50/40 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-950/40"
                             :class="
                                 mode === 'existing'
-                                    ? 'border-red-300 bg-red-50/50'
+                                    ? 'border-red-300 bg-red-50/50 dark:border-red-800 dark:bg-red-950/40'
                                     : ''
                             "
                         >
@@ -227,11 +241,13 @@ function remove(teacher: TeacherRow): void {
                             />
                             <span>
                                 <span
-                                    class="block text-sm font-medium text-slate-800"
+                                    class="block text-sm font-medium text-slate-800 dark:text-slate-200"
                                 >
                                     Link an existing teacher account
                                 </span>
-                                <span class="mt-1 block text-xs text-slate-500">
+                                <span
+                                    class="mt-1 block text-xs text-slate-500 dark:text-slate-400"
+                                >
                                     Use an existing account that has not been
                                     linked.
                                 </span>
@@ -244,14 +260,14 @@ function remove(teacher: TeacherRow): void {
                         >
                             <Label
                                 for="user_id"
-                                class="font-medium text-slate-700"
+                                class="font-medium text-slate-700 dark:text-slate-300"
                             >
                                 Select account
                             </Label>
                             <select
                                 id="user_id"
                                 name="user_id"
-                                class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20"
+                                class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
                             >
                                 <option value="">Select an account</option>
                                 <option
@@ -264,7 +280,7 @@ function remove(teacher: TeacherRow): void {
                             </select>
                             <p
                                 v-if="accounts.length === 0"
-                                class="text-xs text-slate-500"
+                                class="text-xs text-slate-500 dark:text-slate-400"
                             >
                                 No unlinked teacher accounts. Create a login
                                 instead.
@@ -273,10 +289,10 @@ function remove(teacher: TeacherRow): void {
                         </div>
 
                         <label
-                            class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-red-200 hover:bg-red-50/40"
+                            class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-red-200 hover:bg-red-50/40 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-950/40"
                             :class="
                                 mode === 'new'
-                                    ? 'border-red-300 bg-red-50/50'
+                                    ? 'border-red-300 bg-red-50/50 dark:border-red-800 dark:bg-red-950/40'
                                     : ''
                             "
                         >
@@ -290,11 +306,13 @@ function remove(teacher: TeacherRow): void {
                             />
                             <span>
                                 <span
-                                    class="block text-sm font-medium text-slate-800"
+                                    class="block text-sm font-medium text-slate-800 dark:text-slate-200"
                                 >
                                     Create a login now
                                 </span>
-                                <span class="mt-1 block text-xs text-slate-500">
+                                <span
+                                    class="mt-1 block text-xs text-slate-500 dark:text-slate-400"
+                                >
                                     Create a new account for this teacher.
                                 </span>
                             </span>
@@ -307,7 +325,7 @@ function remove(teacher: TeacherRow): void {
                             <div class="grid gap-2">
                                 <Label
                                     for="email"
-                                    class="font-medium text-slate-700"
+                                    class="font-medium text-slate-700 dark:text-slate-300"
                                 >
                                     Email
                                 </Label>
@@ -316,14 +334,14 @@ function remove(teacher: TeacherRow): void {
                                     name="email"
                                     type="email"
                                     autocomplete="off"
-                                    class="border-slate-300 bg-white focus-visible:ring-red-700"
+                                    class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                                 />
                                 <InputError :message="errors.email" />
                             </div>
                             <div class="grid gap-2">
                                 <Label
                                     for="password"
-                                    class="font-medium text-slate-700"
+                                    class="font-medium text-slate-700 dark:text-slate-300"
                                 >
                                     Temporary password
                                 </Label>
@@ -332,7 +350,7 @@ function remove(teacher: TeacherRow): void {
                                     name="password"
                                     type="password"
                                     autocomplete="new-password"
-                                    class="border-slate-300 bg-white focus-visible:ring-red-700"
+                                    class="border-slate-300 bg-white focus-visible:ring-red-700 dark:border-slate-600 dark:bg-slate-900"
                                 />
                                 <InputError :message="errors.password" />
                             </div>
@@ -354,7 +372,7 @@ function remove(teacher: TeacherRow): void {
                             v-if="editing"
                             type="button"
                             variant="outline"
-                            class="border-slate-300 text-slate-700 hover:bg-slate-100"
+                            class="border-slate-300 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                             @click="resetForm"
                         >
                             Cancel
@@ -364,31 +382,37 @@ function remove(teacher: TeacherRow): void {
             </section>
 
             <section
-                class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="mb-5 flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between"
+                    class="mb-5 flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
                 >
                     <div>
-                        <h2 class="text-lg font-semibold text-slate-900">
+                        <h2
+                            class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                        >
                             Teachers
                         </h2>
-                        <p class="mt-1 text-sm text-slate-500">
+                        <p
+                            class="mt-1 text-sm text-slate-500 dark:text-slate-400"
+                        >
                             Sorted by last name, then first name.
                         </p>
                     </div>
                     <span
-                        class="w-fit rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700"
+                        class="w-fit rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-400"
                     >
                         {{ teachers.length }}
                         {{ teachers.length === 1 ? 'teacher' : 'teachers' }}
                     </span>
                 </div>
 
-                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <div
+                    class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700"
+                >
                     <table class="w-full text-left text-sm">
                         <thead
-                            class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase"
+                            class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase dark:bg-red-950/40 dark:text-slate-400"
                         >
                             <tr>
                                 <th class="px-4 py-3 font-semibold">Name</th>
@@ -401,13 +425,17 @@ function remove(teacher: TeacherRow): void {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody
+                            class="divide-y divide-slate-100 dark:divide-slate-800"
+                        >
                             <tr v-if="teachers.length === 0">
                                 <td
                                     colspan="4"
-                                    class="px-4 py-10 text-center text-slate-500"
+                                    class="px-4 py-10 text-center text-slate-500 dark:text-slate-400"
                                 >
-                                    <p class="font-medium text-slate-700">
+                                    <p
+                                        class="font-medium text-slate-700 dark:text-slate-300"
+                                    >
                                         No teachers yet
                                     </p>
                                     <p class="mt-1 text-xs">
@@ -418,19 +446,21 @@ function remove(teacher: TeacherRow): void {
                             <tr
                                 v-for="teacher in teachers"
                                 :key="teacher.id"
-                                class="transition hover:bg-red-50/30"
+                                class="transition hover:bg-red-50/30 dark:hover:bg-red-950/30"
                             >
                                 <td
-                                    class="px-4 py-3 font-medium whitespace-nowrap text-slate-900"
+                                    class="px-4 py-3 font-medium whitespace-nowrap text-slate-900 dark:text-slate-100"
                                 >
                                     {{ teacher.full_name }}
                                 </td>
                                 <td
-                                    class="px-4 py-3 font-mono whitespace-nowrap text-slate-600"
+                                    class="px-4 py-3 font-mono whitespace-nowrap text-slate-600 dark:text-slate-400"
                                 >
                                     {{ teacher.employee_no ?? '-' }}
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">
+                                <td
+                                    class="px-4 py-3 text-slate-600 dark:text-slate-400"
+                                >
                                     {{ teacher.email }}
                                 </td>
                                 <td class="px-4 py-3">

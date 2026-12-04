@@ -30,12 +30,29 @@ parallel.
 1. `composer install`
 2. `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`)
 3. `php artisan key:generate`
-4. `php artisan migrate`
-5. `npm install`
-6. `npm run build` (or `npm run dev` while working)
-7. Point your host at `public/` — with Herd the site is `http://ges-alems.test/`
-8. Log in with a seeded development account (Slice 2)
-9. Run `composer test` before opening a PR
+4. Set `DEV_ADMIN_PASSWORD` and `DEV_TEACHER_PASSWORD` in `.env` (any local passwords)
+5. `php artisan migrate`
+6. `php artisan db:seed` (subjects, sections and the two dev accounts)
+7. `npm install`
+8. `npm run build` (or `npm run dev` while working)
+9. Point your host at `public/` — with Herd the site is `http://ges-alems.test/`
+10. Log in as `admin@gems-ames.test` or `teacher@gems-ames.test` with the passwords from step 4
+11. Run `composer test` before opening a PR
+
+### Updating an existing checkout
+
+After pulling a slice that adds migrations or seed data, run:
+
+```bash
+php artisan migrate
+php artisan db:seed
+npm run build
+```
+
+`php artisan db:seed` is safe to re-run: lookup and reference data are
+upserted, and the demo accounts are only created in `local`/`testing`.
+Stop `npm run dev` before building if you want `public/build` to be used
+for a handoff instead of the Vite dev server.
 
 ## Common commands
 
@@ -132,9 +149,14 @@ verification and PDF routes for admins and teachers, and through the admin-only
 masterlist export. Reads and exports of these fields are recorded in
 `audit_logs` without copying the medical values into the log.
 
-For production, set `APP_ENV=production` and `APP_DEBUG=false`, provide a unique
-`APP_KEY`, serve the app over HTTPS, and enable secure session cookies. The
-`.env.example` uses `APP_DEBUG=false` as the safe default; local developers can
-override it in their untracked `.env`. Complete the backup/restore rehearsal,
-legacy-data reconciliation, staff sign-off and rollback plan in the slice
-checklist before switching traffic.
+For production, set `APP_ENV=production`, `APP_DEBUG=false` and
+`APP_TIMEZONE=Asia/Manila`, provide a unique `APP_KEY`, serve the app over
+HTTPS, and set `SESSION_SECURE_COOKIE=true`. The `.env.example` uses
+`APP_DEBUG=false` as the safe default; local developers can override it in
+their untracked `.env`. Responses include baseline security headers
+(`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+`Permissions-Policy`) and no longer advertise the PHP version. Public
+registration is disabled: staff accounts are created by an admin or seeded
+locally, and every admin/teacher route requires a verified email address.
+Complete the backup/restore rehearsal, legacy-data reconciliation, staff
+sign-off and rollback plan in the slice checklist before switching traffic.

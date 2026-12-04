@@ -12,7 +12,6 @@ Route::inertia('/', 'Welcome')
     ->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
     Route::get('enrollments/{enrollment}/pdf', [EnrollmentPdfController::class, 'download'])
         ->name('enrollments.pdf');
 });
@@ -49,6 +48,7 @@ Route::get('/dashboard', function (Request $request) {
 
 Route::middleware([
     'auth',
+    'verified',
     'role:admin',
 ])
     ->prefix('admin')
@@ -69,6 +69,7 @@ Route::middleware([
 
 Route::middleware([
     'auth',
+    'verified',
     'role:teacher',
 ])
     ->prefix('teacher')

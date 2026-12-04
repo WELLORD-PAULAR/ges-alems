@@ -74,9 +74,10 @@ function clearFilters(): void {
 }
 
 const selectClass =
-    'h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 shadow-sm outline-none transition hover:border-slate-400 focus:border-red-700 focus:ring-2 focus:ring-red-700/15';
+    'h-10 w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm text-slate-800 dark:text-slate-200 shadow-sm outline-none transition hover:border-slate-400 focus:border-red-700 focus:ring-2 focus:ring-red-700/15';
 
-const optionClass = 'bg-white text-slate-800';
+const optionClass =
+    'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200';
 </script>
 
 <template>
@@ -86,7 +87,7 @@ const optionClass = 'bg-white text-slate-800';
         <div class="mb-6">
             <h1 class="text-2xl font-bold">Teacher Dashboard</h1>
 
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 View students enrolled in your assigned sections.
             </p>
         </div>
@@ -103,20 +104,26 @@ const optionClass = 'bg-white text-slate-800';
         <!-- Student Overview -->
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold text-slate-900">
+                <h2
+                    class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                >
                     Student Overview
                 </h2>
 
-                <p class="text-sm text-slate-500">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
                     Enrollment verification status for your assigned sections.
                 </p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-3">
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <p class="text-sm font-medium text-slate-500">Verified</p>
+                    <p
+                        class="text-sm font-medium text-slate-500 dark:text-slate-400"
+                    >
+                        Verified
+                    </p>
 
                     <p class="mt-2 text-3xl font-bold text-green-600">
                         {{ counts.verified }}
@@ -124,9 +131,13 @@ const optionClass = 'bg-white text-slate-800';
                 </div>
 
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <p class="text-sm font-medium text-slate-500">Pending</p>
+                    <p
+                        class="text-sm font-medium text-slate-500 dark:text-slate-400"
+                    >
+                        Pending
+                    </p>
 
                     <p class="mt-2 text-3xl font-bold text-yellow-600">
                         {{ counts.pending }}
@@ -134,9 +145,13 @@ const optionClass = 'bg-white text-slate-800';
                 </div>
 
                 <div
-                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+                    class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <p class="text-sm font-medium text-slate-500">Rejected</p>
+                    <p
+                        class="text-sm font-medium text-slate-500 dark:text-slate-400"
+                    >
+                        Rejected
+                    </p>
 
                     <p class="mt-2 text-3xl font-bold text-red-600">
                         {{ counts.rejected }}
@@ -148,22 +163,24 @@ const optionClass = 'bg-white text-slate-800';
         <!-- Student Filters -->
         <section class="space-y-4">
             <div>
-                <h2 class="text-lg font-semibold text-slate-900">
+                <h2
+                    class="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                >
                     Student Records
                 </h2>
 
-                <p class="text-sm text-slate-500">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
                     Filter students by grade level and verification status.
                 </p>
             </div>
 
             <div
-                class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end"
+                class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end dark:border-slate-700 dark:bg-slate-900"
             >
                 <div class="grid flex-1 gap-2">
                     <label
                         for="grade-filter"
-                        class="text-sm font-medium text-slate-700"
+                        class="text-sm font-medium text-slate-700 dark:text-slate-300"
                     >
                         Grade Level
                     </label>
@@ -193,7 +210,7 @@ const optionClass = 'bg-white text-slate-800';
                 <div class="grid flex-1 gap-2">
                     <label
                         for="status-filter"
-                        class="text-sm font-medium text-slate-700"
+                        class="text-sm font-medium text-slate-700 dark:text-slate-300"
                     >
                         Verification Status
                     </label>
@@ -226,7 +243,7 @@ const optionClass = 'bg-white text-slate-800';
                 <button
                     type="button"
                     @click="clearFilters"
-                    class="h-10 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                    class="h-10 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-red-800 dark:hover:bg-red-950/40"
                 >
                     Clear Filters
                 </button>
@@ -237,23 +254,25 @@ const optionClass = 'bg-white text-slate-800';
         <section class="space-y-4">
             <!-- Verified Students -->
             <div
-                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4"
+                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
                 >
                     <div>
-                        <h3 class="font-semibold text-green-700">
+                        <h3
+                            class="font-semibold text-green-700 dark:text-green-400"
+                        >
                             Verified Students
                         </h3>
 
-                        <p class="text-xs text-slate-500">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
                             Students with verified enrollment records.
                         </p>
                     </div>
 
                     <span
-                        class="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700"
+                        class="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700 dark:bg-green-950/60 dark:text-green-400"
                     >
                         {{ groups.verified.length }}
                     </span>
@@ -261,19 +280,23 @@ const optionClass = 'bg-white text-slate-800';
 
                 <div
                     v-if="groups.verified.length"
-                    class="divide-y divide-slate-100"
+                    class="divide-y divide-slate-100 dark:divide-slate-800"
                 >
                     <div
                         v-for="student in groups.verified"
                         :key="student.id"
-                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between dark:hover:bg-slate-800"
                     >
                         <div>
-                            <p class="font-medium text-slate-800">
+                            <p
+                                class="font-medium text-slate-800 dark:text-slate-200"
+                            >
                                 {{ student.student_name }}
                             </p>
 
-                            <p class="text-sm text-slate-500">
+                            <p
+                                class="text-sm text-slate-500 dark:text-slate-400"
+                            >
                                 {{ student.grade_label }}
                                 <span v-if="student.section_name">
                                     · {{ student.section_name }}
@@ -283,7 +306,7 @@ const optionClass = 'bg-white text-slate-800';
 
                         <div class="flex flex-wrap items-center gap-2">
                             <span
-                                class="w-fit rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700"
+                                class="w-fit rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-950/60 dark:text-green-400"
                             >
                                 Verified
                             </span>
@@ -292,7 +315,7 @@ const optionClass = 'bg-white text-slate-800';
                                 type="button"
                                 disabled
                                 title="Available in a future update"
-                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500"
                             >
                                 View Enrollment
                             </button>
@@ -301,7 +324,7 @@ const optionClass = 'bg-white text-slate-800';
                                 type="button"
                                 disabled
                                 title="Available in Slice 11"
-                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500"
                             >
                                 Download PDF
                             </button>
@@ -309,24 +332,27 @@ const optionClass = 'bg-white text-slate-800';
                     </div>
                 </div>
 
-                <p v-else class="p-6 text-center text-sm text-slate-500">
+                <p
+                    v-else
+                    class="p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+                >
                     No verified students found.
                 </p>
             </div>
 
             <!-- Pending Students -->
             <div
-                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4"
+                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
                 >
                     <div>
                         <h3 class="font-semibold text-yellow-700">
                             Pending Students
                         </h3>
 
-                        <p class="text-xs text-slate-500">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
                             Students awaiting enrollment verification.
                         </p>
                     </div>
@@ -340,19 +366,23 @@ const optionClass = 'bg-white text-slate-800';
 
                 <div
                     v-if="groups.pending.length"
-                    class="divide-y divide-slate-100"
+                    class="divide-y divide-slate-100 dark:divide-slate-800"
                 >
                     <div
                         v-for="student in groups.pending"
                         :key="student.id"
-                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between dark:hover:bg-slate-800"
                     >
                         <div>
-                            <p class="font-medium text-slate-800">
+                            <p
+                                class="font-medium text-slate-800 dark:text-slate-200"
+                            >
                                 {{ student.student_name }}
                             </p>
 
-                            <p class="text-sm text-slate-500">
+                            <p
+                                class="text-sm text-slate-500 dark:text-slate-400"
+                            >
                                 {{ student.grade_label }}
                                 <span v-if="student.section_name">
                                     · {{ student.section_name }}
@@ -371,7 +401,7 @@ const optionClass = 'bg-white text-slate-800';
                                 type="button"
                                 disabled
                                 title="Available in a future update"
-                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500"
                             >
                                 View Enrollment
                             </button>
@@ -380,7 +410,7 @@ const optionClass = 'bg-white text-slate-800';
                                 type="button"
                                 disabled
                                 title="Available in Slice 11"
-                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500"
                             >
                                 Download PDF
                             </button>
@@ -388,30 +418,35 @@ const optionClass = 'bg-white text-slate-800';
                     </div>
                 </div>
 
-                <p v-else class="p-6 text-center text-sm text-slate-500">
+                <p
+                    v-else
+                    class="p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+                >
                     No pending students found.
                 </p>
             </div>
 
             <!-- Rejected Students -->
             <div
-                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
             >
                 <div
-                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4"
+                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
                 >
                     <div>
-                        <h3 class="font-semibold text-red-700">
+                        <h3
+                            class="font-semibold text-red-700 dark:text-red-400"
+                        >
                             Rejected Students
                         </h3>
 
-                        <p class="text-xs text-slate-500">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
                             Students with rejected enrollment records.
                         </p>
                     </div>
 
                     <span
-                        class="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-700"
+                        class="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-400"
                     >
                         {{ groups.rejected.length }}
                     </span>
@@ -419,19 +454,23 @@ const optionClass = 'bg-white text-slate-800';
 
                 <div
                     v-if="groups.rejected.length"
-                    class="divide-y divide-slate-100"
+                    class="divide-y divide-slate-100 dark:divide-slate-800"
                 >
                     <div
                         v-for="student in groups.rejected"
                         :key="student.id"
-                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                        class="flex flex-col gap-3 p-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between dark:hover:bg-slate-800"
                     >
                         <div>
-                            <p class="font-medium text-slate-800">
+                            <p
+                                class="font-medium text-slate-800 dark:text-slate-200"
+                            >
                                 {{ student.student_name }}
                             </p>
 
-                            <p class="text-sm text-slate-500">
+                            <p
+                                class="text-sm text-slate-500 dark:text-slate-400"
+                            >
                                 {{ student.grade_label }}
                                 <span v-if="student.section_name">
                                     · {{ student.section_name }}
@@ -441,7 +480,7 @@ const optionClass = 'bg-white text-slate-800';
 
                         <div class="flex flex-wrap items-center gap-2">
                             <span
-                                class="w-fit rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700"
+                                class="w-fit rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-400"
                             >
                                 Rejected
                             </span>
@@ -450,7 +489,7 @@ const optionClass = 'bg-white text-slate-800';
                                 type="button"
                                 disabled
                                 title="Available in a future update"
-                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500"
                             >
                                 View Enrollment
                             </button>
@@ -459,7 +498,7 @@ const optionClass = 'bg-white text-slate-800';
                                 type="button"
                                 disabled
                                 title="Available in Slice 11"
-                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60"
+                                class="cursor-not-allowed rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500"
                             >
                                 Download PDF
                             </button>
@@ -467,7 +506,10 @@ const optionClass = 'bg-white text-slate-800';
                     </div>
                 </div>
 
-                <p v-else class="p-6 text-center text-sm text-slate-500">
+                <p
+                    v-else
+                    class="p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+                >
                     No rejected students found.
                 </p>
             </div>

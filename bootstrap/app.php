@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -33,6 +34,9 @@ return Application::configure(
                 AddLinkHeadersForPreloadedAssets::class,
             ]
         );
+
+        // Security headers for every response, including error pages.
+        $middleware->append(SecurityHeaders::class);
 
         /*
          * Role middleware aliases.
