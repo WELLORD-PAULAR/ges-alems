@@ -39,6 +39,21 @@ parallel.
 10. Log in as `admin@gems-ames.test` or `teacher@gems-ames.test` with the passwords from step 4
 11. Run `composer test` before opening a PR
 
+### Updating an existing checkout
+
+After pulling a slice that adds migrations or seed data, run:
+
+```bash
+php artisan migrate
+php artisan db:seed
+npm run build
+```
+
+`php artisan db:seed` is safe to re-run: lookup and reference data are
+upserted, and the demo accounts are only created in `local`/`testing`.
+Stop `npm run dev` before building if you want `public/build` to be used
+for a handoff instead of the Vite dev server.
+
 ## Common commands
 
 | Command                            | What it does                         |
@@ -134,9 +149,14 @@ verification and PDF routes for admins and teachers, and through the admin-only
 masterlist export. Reads and exports of these fields are recorded in
 `audit_logs` without copying the medical values into the log.
 
-For production, set `APP_ENV=production` and `APP_DEBUG=false`, provide a unique
-`APP_KEY`, serve the app over HTTPS, and enable secure session cookies. The
-`.env.example` uses `APP_DEBUG=false` as the safe default; local developers can
-override it in their untracked `.env`. Complete the backup/restore rehearsal,
-legacy-data reconciliation, staff sign-off and rollback plan in the slice
-checklist before switching traffic.
+For production, set `APP_ENV=production`, `APP_DEBUG=false` and
+`APP_TIMEZONE=Asia/Manila`, provide a unique `APP_KEY`, serve the app over
+HTTPS, and set `SESSION_SECURE_COOKIE=true`. The `.env.example` uses
+`APP_DEBUG=false` as the safe default; local developers can override it in
+their untracked `.env`. Responses include baseline security headers
+(`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+`Permissions-Policy`) and no longer advertise the PHP version. Public
+registration is disabled: staff accounts are created by an admin or seeded
+locally, and every admin/teacher route requires a verified email address.
+Complete the backup/restore rehearsal, legacy-data reconciliation, staff
+sign-off and rollback plan in the slice checklist before switching traffic.
