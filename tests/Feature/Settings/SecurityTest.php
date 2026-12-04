@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 
 test('security page is displayed', function () {
@@ -18,16 +17,16 @@ test('security page is displayed', function () {
 
     $user = User::factory()->create();
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('settings/Security')
-            ->where('canManagePasskeys', true)
-            ->where('passkeys', [])
-            ->where('canManageTwoFactor', true)
-            ->where('twoFactorEnabled', false),
-        );
+        ->assertOk()
+        ->assertViewIs('settings.security');
+
+    expect($response->viewData('canManagePasskeys'))->toBeTrue()
+        ->and($response->viewData('passkeys'))->toBe([])
+        ->and($response->viewData('canManageTwoFactor'))->toBeTrue()
+        ->and($response->viewData('twoFactorEnabled'))->toBeFalse();
 });
 
 test('security page requires password confirmation when enabled', function () {
@@ -53,18 +52,19 @@ test('security page renders without two factor when feature is disabled', functi
 
     $user = User::factory()->create();
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('settings/Security')
-            ->where('canManagePasskeys', false)
-            ->where('passkeys', [])
-            ->where('canManageTwoFactor', false)
-            ->missing('twoFactorEnabled')
-            ->missing('requiresConfirmation'),
-        );
+        ->assertViewIs('settings.security');
+
+    $data = $response->viewData();
+
+    expect($data['canManagePasskeys'])->toBeFalse()
+        ->and($data['passkeys'])->toBe([])
+        ->and($data['canManageTwoFactor'])->toBeFalse()
+        ->and($data['twoFactorEnabled'] ?? 'missing')->toBe('missing')
+        ->and($data['requiresConfirmation'] ?? 'missing')->toBe('missing');
 });
 
 test('password can be updated', function () {
