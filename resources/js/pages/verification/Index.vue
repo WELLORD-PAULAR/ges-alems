@@ -2,7 +2,6 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import VerificationController from '@/actions/App/Http/Controllers/VerificationController';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,7 +64,7 @@ defineOptions({
 });
 
 const selectClass =
-    'h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30';
+    'h-10 rounded-md border border-slate-300 bg-white px-3 text-sm !text-black shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
 
 const toneClass: Record<string, string> = {
     success:
@@ -155,26 +154,30 @@ function arrow(key: string): string {
 <template>
     <Head title="Verification" />
 
-    <div class="space-y-6 p-6">
-        <Heading
-            variant="small"
-            title="Enrollment verification"
-            description="Review enrollments and keep their details correct. Only an admin can change a status."
-        />
+    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                Enrollment Verification
+            </h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Review enrollments and keep their details correct. Only an
+                admin can change a status.
+            </p>
+        </div>
 
-        <div class="flex flex-wrap gap-1 border-b">
+        <div class="flex flex-wrap gap-1 border-b border-slate-200">
             <button
                 type="button"
-                class="-mb-px border-b-2 px-4 py-2 text-sm font-medium"
+                class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition"
                 :class="
                     filters.status === null
-                        ? 'border-primary text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                        ? 'border-red-700 text-slate-900'
+                        : 'border-transparent text-slate-500 hover:text-slate-900'
                 "
                 @click="go({ status: null })"
             >
                 All
-                <span class="ml-1 text-xs text-muted-foreground">
+                <span class="ml-1 text-xs text-slate-500">
                     ({{ total }})
                 </span>
             </button>
@@ -182,24 +185,26 @@ function arrow(key: string): string {
                 v-for="status in statuses"
                 :key="status.value"
                 type="button"
-                class="-mb-px border-b-2 px-4 py-2 text-sm font-medium"
+                class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition"
                 :class="
                     filters.status === status.value
-                        ? 'border-primary text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                        ? 'border-red-700 text-slate-900'
+                        : 'border-transparent text-slate-500 hover:text-slate-900'
                 "
                 @click="go({ status: status.value })"
             >
                 {{ status.label }}
-                <span class="ml-1 text-xs text-muted-foreground">
+                <span class="ml-1 text-xs text-slate-500">
                     ({{ status.count }})
                 </span>
             </button>
         </div>
 
-        <div class="flex flex-wrap items-end gap-3">
+        <div
+            class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
             <div class="grid gap-1">
-                <Label for="grade">Grade</Label>
+                <Label for="grade" class="text-slate-700">Grade</Label>
                 <select
                     id="grade"
                     :value="filters.grade ?? ''"
@@ -218,7 +223,7 @@ function arrow(key: string): string {
             </div>
 
             <div class="grid gap-1">
-                <Label for="school_year">School year</Label>
+                <Label for="school_year" class="text-slate-700">School year</Label>
                 <select
                     id="school_year"
                     :value="filters.school_year ?? ''"
@@ -237,7 +242,7 @@ function arrow(key: string): string {
             </div>
 
             <div class="grid gap-1">
-                <Label for="sex">Sex</Label>
+                <Label for="sex" class="text-slate-700">Sex</Label>
                 <select
                     id="sex"
                     :value="filters.sex ?? ''"
@@ -256,51 +261,66 @@ function arrow(key: string): string {
             </div>
 
             <div class="grid gap-1">
-                <Label for="search">Search</Label>
+                <Label for="search" class="text-slate-700">Search</Label>
                 <Input
                     id="search"
                     v-model="search"
                     type="search"
                     placeholder="Name or LRN"
-                    class="w-56"
+                    class="w-56 border-slate-300 bg-white !text-black focus-visible:ring-red-700 dark:bg-white"
                     @keyup.enter="go({ q: search })"
                 />
             </div>
 
-            <Button type="button" @click="go({ q: search })">Search</Button>
-            <Button type="button" variant="outline" @click="reset">
+            <Button
+                type="button"
+                class="bg-red-700 text-white hover:bg-red-800"
+                @click="go({ q: search })"
+            >
+                Search
+            </Button>
+            <Button
+                type="button"
+                variant="outline"
+                class="border-slate-300 text-slate-700 hover:bg-slate-100"
+                @click="reset"
+            >
                 Reset
             </Button>
         </div>
 
-        <div class="overflow-x-auto rounded-lg border">
-            <table class="w-full text-sm">
-                <thead class="bg-muted/50 text-left text-muted-foreground">
+        <div
+            class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
+            <table class="w-full text-left text-sm text-slate-700">
+                <thead
+                    class="bg-red-50/70 text-xs tracking-wide text-slate-600 uppercase"
+                >
                     <tr>
                         <th
                             v-for="column in columns"
                             :key="column.key"
-                            class="px-4 py-2 font-medium"
+                            class="px-4 py-3 font-semibold"
                         >
                             <button
                                 type="button"
-                                class="font-medium hover:text-foreground"
+                                class="font-semibold uppercase hover:text-slate-900"
                                 @click="sortBy(column.key)"
                             >
                                 {{ column.label }}{{ arrow(column.key) }}
                             </button>
                         </th>
-                        <th class="px-4 py-2 font-medium">Section</th>
-                        <th class="px-4 py-2 text-right font-medium">
+                        <th class="px-4 py-3 font-semibold">Section</th>
+                        <th class="px-4 py-3 text-right font-semibold">
                             Actions
                         </th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-slate-100">
                     <tr v-if="enrollments.length === 0">
                         <td
                             colspan="9"
-                            class="px-4 py-6 text-center text-muted-foreground"
+                            class="px-4 py-10 text-center text-slate-500"
                         >
                             No enrollments match these filters.
                         </td>
@@ -308,17 +328,19 @@ function arrow(key: string): string {
                     <tr
                         v-for="row in enrollments"
                         :key="row.id"
-                        class="border-t"
+                        class="transition hover:bg-red-50/30"
                     >
-                        <td class="px-4 py-2">{{ row.name }}</td>
-                        <td class="px-4 py-2 font-mono">
+                        <td class="px-4 py-3 font-medium text-slate-900">
+                            {{ row.name }}
+                        </td>
+                        <td class="px-4 py-3 font-mono">
                             {{ row.lrn ?? '-' }}
                         </td>
-                        <td class="px-4 py-2">{{ row.sex ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ row.birth_date ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ row.grade_label }}</td>
-                        <td class="px-4 py-2">{{ row.school_year }}</td>
-                        <td class="px-4 py-2">
+                        <td class="px-4 py-3">{{ row.sex ?? '-' }}</td>
+                        <td class="px-4 py-3">{{ row.birth_date ?? '-' }}</td>
+                        <td class="px-4 py-3">{{ row.grade_label }}</td>
+                        <td class="px-4 py-3">{{ row.school_year }}</td>
+                        <td class="px-4 py-3">
                             <Badge
                                 variant="outline"
                                 :class="toneClass[row.status.tone]"
@@ -326,11 +348,11 @@ function arrow(key: string): string {
                                 {{ row.status.label }}
                             </Badge>
                         </td>
-                        <td class="px-4 py-2">{{ row.section ?? '-' }}</td>
-                        <td class="px-4 py-2 text-right">
+                        <td class="px-4 py-3">{{ row.section ?? '-' }}</td>
+                        <td class="px-4 py-3 text-right">
                             <Link
                                 :href="VerificationController.edit.url(row.id)"
-                                class="text-primary underline-offset-4 hover:underline"
+                                class="font-medium text-red-700 underline-offset-4 hover:underline"
                             >
                                 Edit
                             </Link>
@@ -341,7 +363,7 @@ function arrow(key: string): string {
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <p class="text-muted-foreground">
+            <p class="text-slate-500">
                 <template v-if="pagination.total > 0">
                     Showing {{ pagination.from }} to {{ pagination.to }} of
                     {{ pagination.total }}
@@ -353,18 +375,20 @@ function arrow(key: string): string {
                     type="button"
                     size="sm"
                     variant="outline"
+                    class="border-slate-300 text-slate-700 hover:bg-slate-100"
                     :disabled="pagination.page <= 1"
                     @click="go({ page: String(pagination.page - 1) })"
                 >
                     Previous
                 </Button>
-                <span class="text-muted-foreground">
+                <span class="text-slate-500">
                     Page {{ pagination.page }} of {{ pagination.last_page }}
                 </span>
                 <Button
                     type="button"
                     size="sm"
                     variant="outline"
+                    class="border-slate-300 text-slate-700 hover:bg-slate-100"
                     :disabled="pagination.page >= pagination.last_page"
                     @click="go({ page: String(pagination.page + 1) })"
                 >
