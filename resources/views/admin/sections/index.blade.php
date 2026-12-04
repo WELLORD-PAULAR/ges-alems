@@ -19,7 +19,6 @@
         <label for="school_year_filter" class="block text-sm font-medium">School year</label>
         <select id="school_year_filter" name="school_year" class="mt-1 h-11 w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-sm">
             <option value="all" @selected($filter == 'all')>All years</option>
-            <option value="{{ $currentSchoolYear }}" @selected($filter == $currentSchoolYear)>{{ $currentSchoolYear }}</option>
             @foreach ($schoolYears as $y)<option value="{{ $y }}" @selected($filter == $y)>{{ $y }}</option>@endforeach
         </select>
     </div>
