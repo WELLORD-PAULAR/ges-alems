@@ -8,8 +8,6 @@ use App\Support\SchoolYear;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class DashboardController extends Controller
 {
@@ -49,7 +47,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function teacher(Request $request): Response
+    public function teacher(Request $request): View
     {
         $schoolYear = SchoolYear::current();
         $teacher = $request->user()->teacher;
@@ -121,7 +119,7 @@ class DashboardController extends Controller
             'rejected' => $students->where('status', 'REJECTED')->values(),
         ];
 
-        return Inertia::render('teacher/Dashboard', [
+        return view('teacher.dashboard', [
             'schoolYear' => $schoolYear,
             'filters' => [
                 'grade' => $gradeFilter,
