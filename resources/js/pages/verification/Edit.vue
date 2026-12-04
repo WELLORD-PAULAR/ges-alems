@@ -461,7 +461,12 @@ const sections: Section[] = [
                 options: 'manifestations',
                 wide: true,
             },
-            { name: 'has_pwd_id', label: 'Has a PWD ID', type: 'yesno' },
+            {
+                name: 'pwd_id_number',
+                label: 'PWD ID number (00-0000-000-0000000, blank if none)',
+                type: 'text',
+                maxlength: 19,
+            },
         ],
     },
 ];

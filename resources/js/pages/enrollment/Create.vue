@@ -197,6 +197,21 @@ function sanitizeLrn(event: Event): void {
     input.value = input.value.replace(/\D/g, '').slice(0, 12);
 }
 
+// Format a PWD ID number as the user types: digits only, hyphens added for
+// them, at most 16 digits (00-0000-000-0000000). The server re-checks it.
+function formatPwdId(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 16);
+    const groups = [
+        digits.slice(0, 2),
+        digits.slice(2, 6),
+        digits.slice(6, 9),
+        digits.slice(9, 16),
+    ];
+
+    input.value = groups.filter((group) => group !== '').join('-');
+}
+
 // Copy current address into permanent address
 function copyCurrentAddress(event: Event): void {
     const button = event.currentTarget as HTMLButtonElement;
@@ -1805,20 +1820,31 @@ function copyCurrentAddress(event: Event): void {
                     <!-- PWD ID -->
                     <div>
                         <Label
-                            for="has_pwd_id"
+                            for="pwd_id_number"
                             class="font-semibold text-slate-900"
                         >
-                            Does the learner have a PWD ID?
+                            PWD ID number
                         </Label>
 
-                        <select
-                            id="has_pwd_id"
-                            name="has_pwd_id"
-                            :class="selectClass"
-                        >
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
+                        <p class="mb-1 text-sm text-slate-700">
+                            Leave blank if the learner has no PWD ID.
+                        </p>
+
+                        <Input
+                            id="pwd_id_number"
+                            name="pwd_id_number"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="19"
+                            pattern="\d{2}-\d{4}-\d{3}-\d{7}"
+                            title="Use the format 00-0000-000-0000000"
+                            placeholder="00-0000-000-0000000"
+                            autocomplete="off"
+                            :class="fieldClass"
+                            @input="formatPwdId"
+                        />
+
+                        <InputError :message="errors.pwd_id_number" />
                     </div>
                 </div>
             </section>

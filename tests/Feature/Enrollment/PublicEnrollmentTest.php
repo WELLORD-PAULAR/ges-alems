@@ -227,7 +227,7 @@ test('medical and special needs information is saved correctly', function () {
         'shpcd_subtype' => 'NONE',
         'vi_subtype' => 'NONE',
         'manifestations' => ['Difficulty concentrating'],
-        'has_pwd_id' => '1',
+        'pwd_id_number' => '13-7404-000-0000001',
     ]))
         ->assertRedirect(route('enrollment.success'))
         ->assertSessionHasNoErrors();
@@ -265,6 +265,7 @@ test('medical and special needs information is saved correctly', function () {
         ->and($specialNeeds->shpcd_subtype)->toBe('NONE')
         ->and($specialNeeds->vi_subtype)->toBe('NONE')
         ->and($specialNeeds->manifestations)->toBe(['Difficulty concentrating'])
+        ->and($specialNeeds->pwd_id_number)->toBe('13-7404-000-0000001')
         ->and($specialNeeds->has_pwd_id)->toBeTrue();
 });
 
@@ -297,3 +298,39 @@ test('the entire enrollment is rolled back when saving special needs fails', fun
     expect(DB::table('enrollment_medical')->count())->toBe(0);
     expect(DB::table('enrollment_special_needs')->count())->toBe(0);
 });
+
+/*
+|--------------------------------------------------------------------------
+| PWD ID number
+|--------------------------------------------------------------------------
+*/
+
+test('a learner with no PWD ID number is enrolled and recorded as having no PWD ID', function (?string $blank) {
+    $this->post(route('enrollment.store'), enrollmentPayload(['pwd_id_number' => $blank]))
+        ->assertRedirect(route('enrollment.success'))
+        ->assertSessionHasNoErrors();
+
+    $specialNeeds = EnrollmentSpecialNeed::query()->firstOrFail();
+
+    expect($specialNeeds->pwd_id_number)->toBeNull()
+        ->and($specialNeeds->has_pwd_id)->toBeFalse();
+})->with([
+    'blank' => [''],
+    'missing' => [null],
+]);
+
+test('a malformed PWD ID number is rejected and nothing is saved', function (mixed $value) {
+    $this->post(route('enrollment.store'), enrollmentPayload(['pwd_id_number' => $value]))
+        ->assertSessionHasErrors('pwd_id_number');
+
+    expect(Enrollment::query()->count())->toBe(0)
+        ->and(EnrollmentSpecialNeed::query()->count())->toBe(0);
+})->with([
+    'no hyphens' => ['1374040000000001'],
+    'too short' => ['13-7404-000-000001'],
+    'too long' => ['13-7404-000-00000011'],
+    'letters' => ['13-7404-000-000000A'],
+    'wrong grouping' => ['137-404-000-0000001'],
+    'text' => ['I have one'],
+    'array' => [['13-7404-000-0000001']],
+]);

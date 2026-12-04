@@ -4,6 +4,7 @@ namespace App\Http\Requests\Enrollment;
 
 use App\Enums\GradeLevel;
 use App\Enums\Sex;
+use App\Rules\PwdIdNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -149,7 +150,7 @@ class StoreEnrollmentRequest extends FormRequest
             'vi_subtype' => ['nullable', 'string', 'max:20'],
             'manifestations' => ['nullable', 'array'],
             'manifestations.*' => ['string', 'max:100'],
-            'has_pwd_id' => ['nullable', 'boolean'],
+            'pwd_id_number' => ['nullable', 'string', new PwdIdNumber],
 
             /*
             |--------------------------------------------------------------------------
@@ -172,6 +173,7 @@ class StoreEnrollmentRequest extends FormRequest
             'current_province.required' => 'Please enter the current province.',
             'website.prohibited' => 'The submission could not be accepted.',
             'lrn.unique' => 'This LRN is already registered.',
+            'pwd_id_number.string' => 'The PWD ID number must use the format 00-0000-000-0000000.',
         ];
     }
 

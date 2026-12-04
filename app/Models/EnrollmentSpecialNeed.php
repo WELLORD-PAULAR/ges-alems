@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $enrollment_id
  * @property list<string>|null $diagnosis
  * @property list<string>|null $manifestations
- * @property bool $has_pwd_id
+ * @property bool $has_pwd_id Derived: true whenever a PWD ID number is saved (legacy rows may be true with no number).
+ * @property string|null $pwd_id_number
  */
 #[Fillable([
     'enrollment_id',
@@ -23,11 +24,34 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'vi_subtype',
     'manifestations',
     'has_pwd_id',
+    'pwd_id_number',
 ])]
 class EnrollmentSpecialNeed extends Model
 {
     /** @use HasFactory<EnrollmentSpecialNeedFactory> */
     use HasFactory;
+
+    /**
+     * Saving a PWD ID number is what says the learner has one, so the flag
+     * follows the number instead of being asked separately. A row that never
+     * touches the number (a legacy row with the flag and no number) keeps its flag.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $specialNeed): void {
+            if (! $specialNeed->isDirty('pwd_id_number')) {
+                return;
+            }
+
+            if ($specialNeed->pwd_id_number !== null) {
+                $specialNeed->has_pwd_id = true;
+            } elseif ($specialNeed->exists) {
+                // Only clearing an existing number clears the flag. A new row
+                // with no number keeps whatever flag it was given (legacy rows).
+                $specialNeed->has_pwd_id = false;
+            }
+        });
+    }
 
     /**
      * @return array<string, string>

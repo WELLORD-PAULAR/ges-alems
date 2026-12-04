@@ -75,7 +75,7 @@ final class EnrollmentUpdater
     ];
 
     public const SPECIAL_NEEDS_FIELDS = [
-        'diagnosis', 'shpcd_subtype', 'vi_subtype', 'manifestations', 'has_pwd_id',
+        'diagnosis', 'shpcd_subtype', 'vi_subtype', 'manifestations', 'pwd_id_number',
     ];
 
     /** Stored as JSON lists. */
@@ -83,7 +83,7 @@ final class EnrollmentUpdater
         'learning_modality', 'medical_conditions', 'chronic_conditions', 'diagnosis', 'manifestations',
     ];
 
-    public const BOOLEAN_FIELDS = ['exposed_to_covid', 'has_pwd_id'];
+    public const BOOLEAN_FIELDS = ['exposed_to_covid'];
 
     /**
      * @param  array<string, mixed>  $data  The validated request data.

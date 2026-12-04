@@ -145,8 +145,8 @@ class EnrollmentController extends Controller
                     'shpcd_subtype',
                     'vi_subtype',
                     'manifestations',
+                    'pwd_id_number',
                 ]),
-                'has_pwd_id' => $data['has_pwd_id'] ?? false,
             ]);
         });
 

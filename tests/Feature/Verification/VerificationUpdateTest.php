@@ -101,7 +101,7 @@ test('groups with no record yet still open with empty values', function () {
             ->where('enrollment.values.address.current_street_name', null)
             ->where('enrollment.values.medical.medical_conditions', [])
             ->where('enrollment.values.medical.exposed_to_covid', false)
-            ->where('enrollment.values.special_needs.has_pwd_id', false));
+            ->where('enrollment.values.special_needs.pwd_id_number', null));
 });
 
 test('a value an old record already holds is offered as a choice instead of being lost', function () {
@@ -325,7 +325,7 @@ test('an empty group does not create an empty record', function () {
             'address' => ['current_street_name' => '', 'permanent_country' => null],
             'parents' => [],
             'medical' => ['medical_conditions' => [], 'exposed_to_covid' => '0'],
-            'special_needs' => ['diagnosis' => [], 'has_pwd_id' => '0'],
+            'special_needs' => ['diagnosis' => [], 'pwd_id_number' => ''],
         ]))
         ->assertSessionHasNoErrors();
 
@@ -346,7 +346,7 @@ test('medical lists, dates and yes/no answers are saved in their stored shapes',
                 'surgery_date' => '2024-05-01',
                 'exposed_to_covid' => '1',
             ],
-            'special_needs' => ['has_pwd_id' => '1', 'manifestations' => ['DiS']],
+            'special_needs' => ['pwd_id_number' => '13-7404-000-0000001', 'manifestations' => ['DiS']],
         ]))
         ->assertSessionHasNoErrors();
 
@@ -356,6 +356,7 @@ test('medical lists, dates and yes/no answers are saved in their stored shapes',
         ->and($medical->chronic_conditions)->toBe(['DIABETES MELLITUS'])
         ->and($medical->surgery_date?->format('Y-m-d'))->toBe('2024-05-01')
         ->and($medical->exposed_to_covid)->toBeTrue()
+        ->and($enrollment->specialNeeds()->firstOrFail()->pwd_id_number)->toBe('13-7404-000-0000001')
         ->and($enrollment->specialNeeds()->firstOrFail()->has_pwd_id)->toBeTrue();
 });
 
@@ -407,4 +408,50 @@ test('nothing is saved when any part of the form is invalid', function () {
 
     expect($enrollment->student->refresh()->first_name)->toBe($original)
         ->and(EnrollmentAddress::query()->count())->toBe(0);
+});
+
+test('only a well-formed PWD ID number can be saved, and the flag follows it', function () {
+    $enrollment = Enrollment::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
+            'special_needs' => ['pwd_id_number' => '1374040000000001'],
+        ]))
+        ->assertSessionHasErrors('special_needs.pwd_id_number');
+
+    expect(EnrollmentSpecialNeed::query()->count())->toBe(0);
+
+    $this->actingAs($this->admin)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
+            'special_needs' => ['pwd_id_number' => '13-7404-000-0000001'],
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect($enrollment->specialNeeds()->firstOrFail())
+        ->pwd_id_number->toBe('13-7404-000-0000001')
+        ->has_pwd_id->toBeTrue();
+
+    // Clearing the number clears the flag.
+    $this->actingAs($this->admin)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
+            'special_needs' => ['pwd_id_number' => ''],
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect($enrollment->specialNeeds()->firstOrFail())
+        ->pwd_id_number->toBeNull()
+        ->has_pwd_id->toBeFalse();
+});
+
+test('a legacy record flagged as having a PWD ID but with no number keeps its flag when saved', function () {
+    $enrollment = Enrollment::factory()->create();
+    EnrollmentSpecialNeed::factory()->create(['enrollment_id' => $enrollment->id, 'has_pwd_id' => true]);
+
+    $this->actingAs($this->admin)
+        ->put(route('verification.update', $enrollment), verifPayload($enrollment, [
+            'special_needs' => ['pwd_id_number' => ''],
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect($enrollment->specialNeeds()->firstOrFail()->has_pwd_id)->toBeTrue();
 });
