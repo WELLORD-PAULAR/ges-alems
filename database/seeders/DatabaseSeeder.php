@@ -14,7 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(ReferenceDataSeeder::class);
+        $this->call([
+            LookupSeeder::class,
+            ReferenceDataSeeder::class,
+        ]);
 
         if (app()->environment([
             'local',

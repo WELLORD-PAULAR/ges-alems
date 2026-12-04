@@ -42,6 +42,17 @@ interface LookupOption {
 const props = defineProps<{
     gradeLevels: Option[];
     sexOptions: Option[];
+    /** The same choices the verification edit form offers. */
+    options: {
+        address_status: Option[];
+        emergency_contact: Option[];
+        medical_conditions: Option[];
+        chronic_conditions: Option[];
+        diagnosis: Option[];
+        shpcd_subtype: Option[];
+        vi_subtype: Option[];
+        manifestations: Option[];
+    };
     lookups: {
         motherTongues: LookupOption[];
         religions: LookupOption[];
@@ -195,6 +206,21 @@ const selectClass =
 function sanitizeLrn(event: Event): void {
     const input = event.target as HTMLInputElement;
     input.value = input.value.replace(/\D/g, '').slice(0, 12);
+}
+
+// Format a PWD ID number as the user types: digits only, hyphens added for
+// them, at most 16 digits (00-0000-000-0000000). The server re-checks it.
+function formatPwdId(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 16);
+    const groups = [
+        digits.slice(0, 2),
+        digits.slice(2, 6),
+        digits.slice(6, 9),
+        digits.slice(9, 16),
+    ];
+
+    input.value = groups.filter((group) => group !== '').join('-');
 }
 
 // Copy current address into permanent address
@@ -482,6 +508,28 @@ function copyCurrentAddress(event: Event): void {
                         <InputError :message="errors.place_of_birth" />
                     </div>
 
+                    <div class="md:col-span-2">
+                        <Label for="psa_bcn">
+                            PSA Birth Certificate Number
+                        </Label>
+
+                        <Input
+                            id="psa_bcn"
+                            name="psa_bcn"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="20"
+                            placeholder="If available"
+                            :class="fieldClass"
+                        />
+
+                        <p class="text-sm text-slate-700">
+                            Optional. Leave blank if not yet available.
+                        </p>
+
+                        <InputError :message="errors.psa_bcn" />
+                    </div>
+
                     <!-- Mother Tongue -->
                     <div>
                         <Label for="mother_tongue_search">
@@ -745,10 +793,13 @@ function copyCurrentAddress(event: Event): void {
                                 :class="selectClass"
                             >
                                 <option value="">Select address status</option>
-                                <option value="OWNED">Owned</option>
-                                <option value="RENTED">Rented</option>
-                                <option value="SHARED">Shared</option>
-                                <option value="OTHER">Other</option>
+                                <option
+                                    v-for="option in options.address_status"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
+                                </option>
                             </select>
 
                             <InputError
@@ -892,10 +943,13 @@ function copyCurrentAddress(event: Event): void {
                                 :class="selectClass"
                             >
                                 <option value="">Select address status</option>
-                                <option value="OWNED">Owned</option>
-                                <option value="RENTED">Rented</option>
-                                <option value="SHARED">Shared</option>
-                                <option value="OTHER">Other</option>
+                                <option
+                                    v-for="option in options.address_status"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
+                                </option>
                             </select>
 
                             <InputError
@@ -1228,15 +1282,22 @@ function copyCurrentAddress(event: Event): void {
 
                         <div>
                             <Label for="emergency_contact"
-                                >Emergency Contact Number</Label
+                                >Emergency Contact</Label
                             >
-                            <Input
+                            <select
                                 id="emergency_contact"
                                 name="emergency_contact"
-                                type="tel"
-                                maxlength="10"
-                                :class="fieldClass"
-                            />
+                                :class="selectClass"
+                            >
+                                <option value="">Select who to contact</option>
+                                <option
+                                    v-for="option in options.emergency_contact"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
+                                </option>
+                            </select>
                             <InputError :message="errors.emergency_contact" />
                         </div>
                     </div>
@@ -1327,63 +1388,17 @@ function copyCurrentAddress(event: Event): void {
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <label
+                            v-for="option in options.medical_conditions"
+                            :key="option.value"
                             class="flex items-center gap-2 text-sm text-slate-900"
                         >
                             <input
                                 type="checkbox"
                                 name="medical_conditions[]"
-                                value="Asthma"
+                                :value="option.value"
                                 class="h-4 w-4 accent-red-700"
                             />
-                            Asthma
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="medical_conditions[]"
-                                value="Diabetes"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Diabetes
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="medical_conditions[]"
-                                value="Epilepsy"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Epilepsy / Seizures
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="medical_conditions[]"
-                                value="Heart Condition"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Heart Condition
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="medical_conditions[]"
-                                value="Hypertension"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Hypertension
+                            {{ option.label }}
                         </label>
                     </div>
 
@@ -1498,63 +1513,17 @@ function copyCurrentAddress(event: Event): void {
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <label
+                            v-for="option in options.chronic_conditions"
+                            :key="option.value"
                             class="flex items-center gap-2 text-sm text-slate-900"
                         >
                             <input
                                 type="checkbox"
                                 name="chronic_conditions[]"
-                                value="Cancer"
+                                :value="option.value"
                                 class="h-4 w-4 accent-red-700"
                             />
-                            Cancer
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="chronic_conditions[]"
-                                value="Kidney Disease"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Kidney Disease
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="chronic_conditions[]"
-                                value="Liver Disease"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Liver Disease
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="chronic_conditions[]"
-                                value="Chronic Respiratory Disease"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Chronic Respiratory Disease
-                        </label>
-
-                        <label
-                            class="flex items-center gap-2 text-sm text-slate-900"
-                        >
-                            <input
-                                type="checkbox"
-                                name="chronic_conditions[]"
-                                value="Chronic Heart Disease"
-                                class="h-4 w-4 accent-red-700"
-                            />
-                            Chronic Heart Disease
+                            {{ option.label }}
                         </label>
                     </div>
 
@@ -1668,50 +1637,36 @@ function copyCurrentAddress(event: Event): void {
                         </p>
 
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <label class="flex items-center gap-2">
+                            <label
+                                v-for="option in options.diagnosis"
+                                :key="option.value"
+                                class="flex items-center gap-2"
+                            >
                                 <input
                                     type="checkbox"
                                     name="diagnosis[]"
-                                    value="ADHD"
+                                    :value="option.value"
                                     class="rounded border-slate-300 text-red-600 focus:ring-red-600"
                                 />
-                                ADHD
-                            </label>
-
-                            <label class="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    name="diagnosis[]"
-                                    value="LD"
-                                    class="rounded border-slate-300 text-red-600 focus:ring-red-600"
-                                />
-                                Learning Disability (LD)
-                            </label>
-
-                            <label class="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    name="diagnosis[]"
-                                    value="NONE"
-                                    class="rounded border-slate-300 text-red-600 focus:ring-red-600"
-                                />
-                                None
+                                {{ option.label }}
                             </label>
                         </div>
+                        <InputError :message="errors.diagnosis" />
 
                         <div class="mt-3">
-                            <Label for="diagnosis_other" class="text-slate-900">
+                            <Label
+                                for="diagnosis_others"
+                                class="text-slate-900"
+                            >
                                 Other Diagnosis
                             </Label>
-
-                            <input
-                                id="diagnosis_other"
-                                name="diagnosis[]"
-                                type="text"
+                            <Input
+                                id="diagnosis_others"
+                                name="diagnosis_others"
                                 maxlength="100"
-                                placeholder="Specify other diagnosis"
-                                class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
+                                :class="fieldClass"
                             />
+                            <InputError :message="errors.diagnosis_others" />
                         </div>
                     </div>
 
@@ -1724,19 +1679,21 @@ function copyCurrentAddress(event: Event): void {
                             SHPCD Subtype
                         </Label>
 
-                        <p class="text-sm text-slate-700">
-                            Enter the subtype if applicable. Enter NONE if not
-                            applicable.
-                        </p>
-
-                        <input
+                        <select
                             id="shpcd_subtype"
                             name="shpcd_subtype"
-                            type="text"
-                            maxlength="20"
-                            placeholder="Enter subtype or NONE"
-                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
-                        />
+                            :class="selectClass"
+                        >
+                            <option value="">None</option>
+                            <option
+                                v-for="option in options.shpcd_subtype"
+                                :key="option.value"
+                                :value="option.value"
+                            >
+                                {{ option.label }}
+                            </option>
+                        </select>
+                        <InputError :message="errors.shpcd_subtype" />
                     </div>
 
                     <!-- Visual Impairment Subtype -->
@@ -1748,19 +1705,21 @@ function copyCurrentAddress(event: Event): void {
                             Visual Impairment (VI) Subtype
                         </Label>
 
-                        <p class="text-sm text-slate-700">
-                            Enter the subtype if applicable. Enter NONE if not
-                            applicable.
-                        </p>
-
-                        <input
+                        <select
                             id="vi_subtype"
                             name="vi_subtype"
-                            type="text"
-                            maxlength="20"
-                            placeholder="Enter subtype or NONE"
-                            class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
-                        />
+                            :class="selectClass"
+                        >
+                            <option value="">None</option>
+                            <option
+                                v-for="option in options.vi_subtype"
+                                :key="option.value"
+                                :value="option.value"
+                            >
+                                {{ option.label }}
+                            </option>
+                        </select>
+                        <InputError :message="errors.vi_subtype" />
                     </div>
 
                     <!-- Manifestations -->
@@ -1770,34 +1729,41 @@ function copyCurrentAddress(event: Event): void {
                         </Label>
 
                         <p class="mb-3 text-sm text-slate-700">
-                            Specify any known manifestations, if applicable.
+                            Select any known manifestations, if applicable.
                         </p>
 
-                        <label class="flex items-center gap-2">
-                            <input
-                                type="checkbox"
-                                name="manifestations[]"
-                                value="NONE"
-                                class="rounded border-slate-300 text-red-600 focus:ring-red-600"
-                            />
-                            None
-                        </label>
+                        <div class="grid grid-cols-1 gap-3">
+                            <label
+                                v-for="option in options.manifestations"
+                                :key="option.value"
+                                class="flex items-center gap-2"
+                            >
+                                <input
+                                    type="checkbox"
+                                    name="manifestations[]"
+                                    :value="option.value"
+                                    class="rounded border-slate-300 text-red-600 focus:ring-red-600"
+                                />
+                                {{ option.label }}
+                            </label>
+                        </div>
+                        <InputError :message="errors.manifestations" />
 
                         <div class="mt-3">
                             <Label
-                                for="manifestations_other"
+                                for="manifestations_others"
                                 class="text-slate-900"
                             >
                                 Other Manifestations
                             </Label>
-
-                            <input
-                                id="manifestations_other"
-                                name="manifestations[]"
-                                type="text"
+                            <Input
+                                id="manifestations_others"
+                                name="manifestations_others"
                                 maxlength="100"
-                                placeholder="Specify manifestations"
-                                class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black shadow-sm placeholder:text-slate-400 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none"
+                                :class="fieldClass"
+                            />
+                            <InputError
+                                :message="errors.manifestations_others"
                             />
                         </div>
                     </div>
@@ -1805,20 +1771,31 @@ function copyCurrentAddress(event: Event): void {
                     <!-- PWD ID -->
                     <div>
                         <Label
-                            for="has_pwd_id"
+                            for="pwd_id_number"
                             class="font-semibold text-slate-900"
                         >
-                            Does the learner have a PWD ID?
+                            PWD ID number
                         </Label>
 
-                        <select
-                            id="has_pwd_id"
-                            name="has_pwd_id"
-                            :class="selectClass"
-                        >
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
+                        <p class="mb-1 text-sm text-slate-700">
+                            Leave blank if the learner has no PWD ID.
+                        </p>
+
+                        <Input
+                            id="pwd_id_number"
+                            name="pwd_id_number"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="19"
+                            pattern="\d{2}-\d{4}-\d{3}-\d{7}"
+                            title="Use the format 00-0000-000-0000000"
+                            placeholder="00-0000-000-0000000"
+                            autocomplete="off"
+                            :class="fieldClass"
+                            @input="formatPwdId"
+                        />
+
+                        <InputError :message="errors.pwd_id_number" />
                     </div>
                 </div>
             </section>

@@ -21,6 +21,7 @@ class EnrollmentSpecialNeedFactory extends Factory
             'diagnosis' => ['NONE'],
             'manifestations' => ['NONE'],
             'has_pwd_id' => false,
+            'pwd_id_number' => null,
         ];
     }
 }

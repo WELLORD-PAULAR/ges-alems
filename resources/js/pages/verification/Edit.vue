@@ -2,7 +2,6 @@
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import VerificationController from '@/actions/App/Http/Controllers/VerificationController';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -71,7 +70,7 @@ defineOptions({
 });
 
 const selectClass =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30';
+    'h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm !text-black shadow-sm transition outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/20';
 
 /** The three parent blocks have the same seven fields. */
 function personFields(prefix: string, who: string): Field[] {
@@ -444,6 +443,12 @@ const sections: Section[] = [
                 wide: true,
             },
             {
+                name: 'diagnosis_others',
+                label: 'Diagnosis: others',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
                 name: 'shpcd_subtype',
                 label: 'SHP/CD type',
                 type: 'select',
@@ -462,7 +467,18 @@ const sections: Section[] = [
                 options: 'manifestations',
                 wide: true,
             },
-            { name: 'has_pwd_id', label: 'Has a PWD ID', type: 'yesno' },
+            {
+                name: 'manifestations_others',
+                label: 'Manifestations: others',
+                type: 'text',
+                maxlength: 100,
+            },
+            {
+                name: 'pwd_id_number',
+                label: 'PWD ID number (00-0000-000-0000000, blank if none)',
+                type: 'text',
+                maxlength: 19,
+            },
         ],
     },
 ];
@@ -520,20 +536,23 @@ function formatWhen(iso: string): string {
 <template>
     <Head :title="`Edit ${enrollment.student_name}`" />
 
-    <div class="mx-auto max-w-5xl space-y-6 p-6">
+    <div class="min-h-full space-y-6 bg-slate-50 p-6 text-slate-900 sm:p-8">
         <div class="flex flex-wrap items-start justify-between gap-3">
-            <Heading
-                variant="small"
-                :title="enrollment.student_name"
-                :description="
-                    enrollment.section
-                        ? `Section: ${enrollment.section}`
-                        : 'Not placed in a section'
-                "
-            />
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                    {{ enrollment.student_name }}
+                </h1>
+                <p class="mt-1 text-sm text-slate-500">
+                    {{
+                        enrollment.section
+                            ? `Section: ${enrollment.section}`
+                            : 'Not placed in a section'
+                    }}
+                </p>
+            </div>
             <Link
                 :href="index()"
-                class="text-sm text-primary underline-offset-4 hover:underline"
+                class="text-sm font-medium text-red-700 underline-offset-4 hover:underline"
             >
                 Back to the list
             </Link>
@@ -542,14 +561,22 @@ function formatWhen(iso: string): string {
         <Form
             v-bind="VerificationController.update.form(enrollment.id)"
             :options="{ preserveScroll: true }"
-            class="space-y-8"
+            class="space-y-6"
             v-slot="{ errors, processing }"
         >
-            <section class="space-y-3 rounded-lg border p-4">
-                <h2 class="text-sm font-semibold">Verification status</h2>
+            <section
+                class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+                <h2
+                    class="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900"
+                >
+                    Verification status
+                </h2>
 
                 <div v-if="canChangeStatus" class="grid max-w-sm gap-2">
-                    <Label for="verification">Status</Label>
+                    <Label for="verification" class="text-slate-700"
+                        >Status</Label
+                    >
                     <select
                         id="verification"
                         name="verification"
@@ -569,7 +596,7 @@ function formatWhen(iso: string): string {
                             }}
                         </option>
                     </select>
-                    <p class="text-xs text-muted-foreground">
+                    <p class="text-xs text-slate-500">
                         Only the statuses this student can move to are listed.
                         Becoming Withdrawn, Dropped or Transferred Out clears
                         their section.
@@ -584,7 +611,7 @@ function formatWhen(iso: string): string {
                     >
                         {{ enrollment.status.label }}
                     </Badge>
-                    <p class="text-xs text-muted-foreground">
+                    <p class="text-xs text-slate-500">
                         Only an admin can change a student's status.
                     </p>
                     <InputError :message="errors.verification" />
@@ -594,9 +621,13 @@ function formatWhen(iso: string): string {
             <section
                 v-for="section in sections"
                 :key="section.key"
-                class="space-y-4 rounded-lg border p-4"
+                class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
             >
-                <h2 class="text-sm font-semibold">{{ section.title }}</h2>
+                <h2
+                    class="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900"
+                >
+                    {{ section.title }}
+                </h2>
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div
@@ -605,7 +636,10 @@ function formatWhen(iso: string): string {
                         class="grid content-start gap-2"
                         :class="field.wide ? 'sm:col-span-2' : ''"
                     >
-                        <Label :for="`${section.key}-${field.name}`">
+                        <Label
+                            :for="`${section.key}-${field.name}`"
+                            class="text-slate-700"
+                        >
                             {{ field.label }}
                         </Label>
 
@@ -619,6 +653,7 @@ function formatWhen(iso: string): string {
                             :default-value="textValue(section.key, field.name)"
                             :maxlength="field.maxlength"
                             :required="field.required"
+                            class="border-slate-300 bg-white !text-black focus-visible:ring-red-700 dark:bg-white"
                         />
 
                         <textarea
@@ -685,10 +720,11 @@ function formatWhen(iso: string): string {
                                     field.options ?? ''
                                 ] ?? []"
                                 :key="option.value"
-                                class="flex items-center gap-2 text-sm"
+                                class="flex items-center gap-2 text-sm text-slate-700"
                             >
                                 <input
                                     type="checkbox"
+                                    class="accent-red-700"
                                     :name="`${section.key}[${field.name}][]`"
                                     :value="option.value"
                                     :checked="
@@ -713,31 +749,35 @@ function formatWhen(iso: string): string {
                 <Button
                     type="submit"
                     :disabled="processing"
+                    class="bg-red-700 text-white hover:bg-red-800"
                     data-test="save-enrollment-button"
                 >
                     Save changes
                 </Button>
                 <Link
                     :href="index()"
-                    class="text-sm text-muted-foreground hover:text-foreground"
+                    class="text-sm text-slate-500 hover:text-slate-900"
                 >
                     Cancel
                 </Link>
             </div>
         </Form>
 
-        <section class="space-y-3 rounded-lg border p-4">
-            <h2 class="text-sm font-semibold">Recent changes</h2>
-            <p
-                v-if="history.length === 0"
-                class="text-sm text-muted-foreground"
+        <section
+            class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
+            <h2
+                class="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900"
             >
+                Recent changes
+            </h2>
+            <p v-if="history.length === 0" class="text-sm text-slate-500">
                 No status or section changes have been recorded yet.
             </p>
-            <ul v-else class="space-y-2 text-sm">
+            <ul v-else class="space-y-2 text-sm text-slate-700">
                 <li v-for="entry in history" :key="entry.id">
                     <span>{{ entry.summary }}</span>
-                    <span class="text-muted-foreground">
+                    <span class="text-slate-500">
                         By {{ entry.who }} on {{ formatWhen(entry.when) }}
                     </span>
                 </li>

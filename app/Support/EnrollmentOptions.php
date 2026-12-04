@@ -157,6 +157,41 @@ final class EnrollmentOptions
     }
 
     /**
+     * The same choice lists for an enrollment that does not exist yet, so the
+     * public enrollment form offers exactly what the edit form does.
+     *
+     * @return array<string, list<array{value: string, label: string}>>
+     */
+    public static function defaults(): array
+    {
+        return [
+            'learning_classification' => self::merge(self::LEARNING_CLASSIFICATIONS, []),
+            'learning_modality' => self::merge(self::LEARNING_MODALITIES, []),
+            'address_status' => self::merge(self::ADDRESS_STATUSES, []),
+            'emergency_contact' => self::merge(self::EMERGENCY_CONTACTS, []),
+            'medical_conditions' => self::merge(self::MEDICAL_CONDITIONS, []),
+            'chronic_conditions' => self::merge(self::CHRONIC_CONDITIONS, []),
+            'diagnosis' => self::merge(self::DIAGNOSES, []),
+            'shpcd_subtype' => self::merge(self::SHPCD_SUBTYPES, []),
+            'vi_subtype' => self::merge(self::VI_SUBTYPES, []),
+            'manifestations' => self::merge(self::MANIFESTATIONS, []),
+        ];
+    }
+
+    /**
+     * Just the accepted values for a new enrollment, for validation.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function allowedForNew(): array
+    {
+        return array_map(
+            fn (array $choices): array => array_column($choices, 'value'),
+            self::defaults(),
+        );
+    }
+
+    /**
      * Just the accepted values, for validation.
      *
      * @return array<string, list<string>>

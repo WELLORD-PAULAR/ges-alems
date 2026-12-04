@@ -4,6 +4,8 @@ namespace App\Http\Requests\Enrollment;
 
 use App\Enums\GradeLevel;
 use App\Enums\Sex;
+use App\Rules\PwdIdNumber;
+use App\Support\EnrollmentOptions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -20,6 +22,9 @@ class StoreEnrollmentRequest extends FormRequest
      */
     public function rules(): array
     {
+        // The same choices the verification edit form accepts.
+        $allowed = EnrollmentOptions::allowedForNew();
+
         return [
             /*
             |--------------------------------------------------------------------------
@@ -34,9 +39,9 @@ class StoreEnrollmentRequest extends FormRequest
             'last_school_id' => ['nullable', 'string', 'max:10'],
             'attended_early_learning_program_name' => ['nullable', 'string', 'max:100'],
             'four_ps_household_number' => ['nullable', 'string', 'max:30'],
-            'learning_classification' => ['nullable', 'string', 'max:20'],
+            'learning_classification' => ['nullable', Rule::in($allowed['learning_classification'])],
             'learning_modality' => ['nullable', 'array'],
-            'learning_modality.*' => ['string', 'max:50'],
+            'learning_modality.*' => ['string', Rule::in($allowed['learning_modality'])],
 
             /*
             |--------------------------------------------------------------------------
@@ -50,6 +55,8 @@ class StoreEnrollmentRequest extends FormRequest
             'birth_date' => ['required', 'date', 'before:today'],
             'sex' => ['required', Rule::enum(Sex::class)],
             'place_of_birth' => ['nullable', 'string', 'max:100'],
+            // Digits, spaces and hyphens, as written on a PSA birth certificate.
+            'psa_bcn' => ['nullable', 'string', 'max:20', 'regex:/^\d[\d \-]*$/'],
 
             'mother_tongue_id' => ['nullable', 'integer', 'exists:mother_tongues,id'],
             'religion_id' => ['nullable', 'integer', 'exists:religions,id'],
@@ -67,7 +74,7 @@ class StoreEnrollmentRequest extends FormRequest
             'current_province' => ['required', 'string', 'max:100'],
             'current_country' => ['nullable', 'string', 'max:100'],
             'current_zip_code' => ['nullable', 'string', 'max:10'],
-            'current_address_status' => ['nullable', 'string', 'max:30'],
+            'current_address_status' => ['nullable', Rule::in($allowed['address_status'])],
 
             'permanent_house_number' => ['nullable', 'string', 'max:20'],
             'permanent_street_name' => ['nullable', 'string', 'max:100'],
@@ -76,7 +83,7 @@ class StoreEnrollmentRequest extends FormRequest
             'permanent_province' => ['nullable', 'string', 'max:100'],
             'permanent_country' => ['nullable', 'string', 'max:100'],
             'permanent_zip_code' => ['nullable', 'string', 'max:10'],
-            'permanent_address_status' => ['nullable', 'string', 'max:30'],
+            'permanent_address_status' => ['nullable', Rule::in($allowed['address_status'])],
 
             /*
             |--------------------------------------------------------------------------
@@ -107,7 +114,7 @@ class StoreEnrollmentRequest extends FormRequest
             'guardian_relationship_status' => ['nullable', 'string', 'max:50'],
             'guardian_communication' => ['nullable', 'string', 'max:50'],
 
-            'emergency_contact' => ['nullable', 'string', 'max:10'],
+            'emergency_contact' => ['nullable', Rule::in($allowed['emergency_contact'])],
 
             /*
             |--------------------------------------------------------------------------
@@ -120,7 +127,7 @@ class StoreEnrollmentRequest extends FormRequest
             'allergy_others' => ['nullable', 'string', 'max:100'],
 
             'medical_conditions' => ['nullable', 'array'],
-            'medical_conditions.*' => ['string', 'max:100'],
+            'medical_conditions.*' => ['string', Rule::in($allowed['medical_conditions'])],
             'medical_conditions_others' => ['nullable', 'string', 'max:100'],
 
             'surgery_date' => ['nullable', 'date', 'before_or_equal:today'],
@@ -131,7 +138,7 @@ class StoreEnrollmentRequest extends FormRequest
             'medication_dosage_schedule' => ['nullable', 'string', 'max:100'],
 
             'chronic_conditions' => ['nullable', 'array'],
-            'chronic_conditions.*' => ['string', 'max:100'],
+            'chronic_conditions.*' => ['string', Rule::in($allowed['chronic_conditions'])],
             'cancer_type' => ['nullable', 'string', 'max:100'],
             'chronic_conditions_others' => ['nullable', 'string', 'max:100'],
 
@@ -144,12 +151,14 @@ class StoreEnrollmentRequest extends FormRequest
             |--------------------------------------------------------------------------
             */
             'diagnosis' => ['nullable', 'array'],
-            'diagnosis.*' => ['string', 'max:100'],
-            'shpcd_subtype' => ['nullable', 'string', 'max:20'],
-            'vi_subtype' => ['nullable', 'string', 'max:20'],
+            'diagnosis.*' => ['string', Rule::in($allowed['diagnosis'])],
+            'diagnosis_others' => ['nullable', 'string', 'max:100'],
+            'shpcd_subtype' => ['nullable', Rule::in($allowed['shpcd_subtype'])],
+            'vi_subtype' => ['nullable', Rule::in($allowed['vi_subtype'])],
             'manifestations' => ['nullable', 'array'],
-            'manifestations.*' => ['string', 'max:100'],
-            'has_pwd_id' => ['nullable', 'boolean'],
+            'manifestations.*' => ['string', Rule::in($allowed['manifestations'])],
+            'manifestations_others' => ['nullable', 'string', 'max:100'],
+            'pwd_id_number' => ['nullable', 'string', new PwdIdNumber],
 
             /*
             |--------------------------------------------------------------------------
@@ -172,6 +181,8 @@ class StoreEnrollmentRequest extends FormRequest
             'current_province.required' => 'Please enter the current province.',
             'website.prohibited' => 'The submission could not be accepted.',
             'lrn.unique' => 'This LRN is already registered.',
+            'psa_bcn.regex' => 'The birth certificate number may only contain digits, spaces and hyphens.',
+            'pwd_id_number.string' => 'The PWD ID number must use the format 00-0000-000-0000000.',
         ];
     }
 

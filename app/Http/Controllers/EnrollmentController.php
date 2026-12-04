@@ -6,10 +6,12 @@ use App\Enums\GradeLevel;
 use App\Enums\Sex;
 use App\Enums\VerificationStatus;
 use App\Http\Requests\Enrollment\StoreEnrollmentRequest;
+use App\Models\Enrollment;
 use App\Models\IndigenousGroup;
 use App\Models\MotherTongue;
 use App\Models\Religion;
 use App\Models\Student;
+use App\Support\EnrollmentOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,7 @@ class EnrollmentController extends Controller
         return Inertia::render('enrollment/Create', [
             'gradeLevels' => GradeLevel::options(),
             'sexOptions' => Sex::options(),
+            'options' => EnrollmentOptions::defaults(),
             'lookups' => [
                 'motherTongues' => MotherTongue::query()
                     ->orderBy('name')
@@ -41,7 +44,7 @@ class EnrollmentController extends Controller
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($data): void {
+        $enrollment = DB::transaction(function () use ($data): Enrollment {
             $student = Student::create(Arr::only($data, [
                 'first_name',
                 'middle_name',
@@ -50,6 +53,7 @@ class EnrollmentController extends Controller
                 'birth_date',
                 'sex',
                 'place_of_birth',
+                'psa_bcn',
                 'mother_tongue_id',
                 'religion_id',
                 'indigenous_group_id',
@@ -142,19 +146,33 @@ class EnrollmentController extends Controller
             $enrollment->specialNeeds()->create([
                 ...Arr::only($data, [
                     'diagnosis',
+                    'diagnosis_others',
                     'shpcd_subtype',
                     'vi_subtype',
                     'manifestations',
+                    'manifestations_others',
+                    'pwd_id_number',
                 ]),
-                'has_pwd_id' => $data['has_pwd_id'] ?? false,
             ]);
+
+            return $enrollment;
         });
 
-        return to_route('enrollment.success');
+        // Flashed, so the confirmation shows once and is gone on refresh.
+        return to_route('enrollment.success')->with('submission', [
+            'reference' => sprintf('ENR-%06d', $enrollment->id),
+            'name' => $enrollment->student->fullName(),
+            'lrn' => $enrollment->lrn,
+            'school_year' => $enrollment->school_year,
+            'submitted_on' => $enrollment->created_at?->format('F j, Y'),
+        ]);
     }
 
     public function success(): Response
     {
-        return Inertia::render('enrollment/Success');
+        return Inertia::render('enrollment/Success', [
+            // Null when the page is opened directly or refreshed.
+            'submission' => session('submission'),
+        ]);
     }
 }
